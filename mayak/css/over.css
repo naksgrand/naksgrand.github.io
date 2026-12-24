@@ -1,0 +1,21 @@
+/* Итоги боя: деревянные таблички с результатами, лента рекорда, «Ещё раз» ровно по центру */
+#over{gap:12px;--pw:104px}
+#totalNote.rec{background:center/100% 100% no-repeat;width:270px;height:49px;display:grid;place-items:center;padding-bottom:7px;font:400 18px/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;margin-top:-4px;text-shadow:0 2px 0 rgba(80,12,6,.6);animation:unroll .35s .1s backwards ease-out}
+@keyframes unroll{from{transform:scaleX(.2);opacity:0}}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 10px;margin-top:12px}
+.plaque{position:relative;width:var(--pw);aspect-ratio:.911;background:center/100% 100% no-repeat;animation:hang .3s calc(var(--i)*60ms + .1s) backwards ease-out}
+@keyframes hang{from{transform:translateY(-16px) scale(.8);opacity:0}70%{transform:translateY(2px) scale(1.04);opacity:1}}
+.plaque .ico{position:absolute;left:50%;top:-13%;width:52%;height:57%;transform:translateX(-50%)}
+.plaque small{position:absolute;left:0;right:0;top:44.5%;font-size:calc(var(--pw)*.15);font-weight:700;line-height:1.15;text-shadow:0 1px 0 var(--deep),0 2px 0 var(--deep),1px 1px 0 var(--deep),-1px 1px 0 var(--deep),0 -1px 0 var(--deep)}
+.plaque b{position:absolute;left:10%;right:10%;top:64%;height:25%;display:grid;place-items:center;font:400 calc(var(--pw)*.225)/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;color:#2f1e00;font-variant-numeric:tabular-nums}
+.plaque b.long{font-size:calc(var(--pw)*.165)}
+/* боковые колонки одинаковой ширины, поэтому главная кнопка всегда посередине экрана */
+.ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;width:100%;align-items:end}
+.ends>div{display:flex;gap:10px}.ends>div:first-child{justify-content:flex-end}
+.ends>div .f{flex-direction:column;justify-content:flex-end;gap:2px;width:100px;min-height:68px;padding:0 4px 11px;font-size:15px}
+.ends i[data-icon]{width:36px;height:36px;margin-top:-6px}
+#over #again{min-width:200px}
+@media(max-height:480px){#over{--pw:88px;gap:7px}#totalNote{margin-top:-4px}#totalNote.rec{width:204px;height:37px;font-size:14px;padding-bottom:6px;margin-top:-8px}#stats{margin-top:9px}#over #total{font-size:40px}#over h2{font-size:24px}#advice{max-width:740px;font-size:14px}#goal{font-size:14px}.ends>div .f{min-height:62px;padding-bottom:9px}.ends i[data-icon]{width:32px;height:32px}}
+@media(max-width:700px) and (orientation:landscape){#over{--pw:80px}.ends>div .f{width:86px;font-size:14px}#over #again{min-width:0;padding:0 26px 8px;font-size:23px}}
+@media(max-width:700px) and (orientation:portrait){#stats{max-width:340px}.ends{display:flex;flex-wrap:wrap;gap:10px;width:min(100%,350px)}.ends>div{display:contents}#over #again{order:-1;width:100%}.ends>div .f{flex:1;width:auto;font-size:14px}}
+@media(min-width:1100px) and (min-height:640px){#over{--pw:132px;gap:18px}#totalNote.rec{width:330px;height:60px;font-size:22px}.ends>div .f{width:124px;min-height:80px;font-size:17px}.ends i[data-icon]{width:44px;height:44px}}

@@ -1,0 +1,23 @@
+/* Окно «Язык» и подгонка надписей под другие языки. --cjk: шрифт заголовков для китайского, японского и корейского (fonts-lang.css) */
+:root{--cjk:"Mayak JA"}
+:lang(zh){--cjk:"Mayak ZH"}:lang(ko){--cjk:"Mayak KO"}
+#logo h1{font-size:calc(var(--w)*.094*var(--fit,1))}
+#langs{display:flex;align-items:center;justify-content:center;background:rgba(9,36,44,.72);z-index:5}
+#langList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px;overflow:hidden auto;touch-action:pan-y}
+.tongue{border:0;background:none;color:var(--ink);position:relative;isolation:isolate;min-height:56px;padding:6px 12px;font-size:19px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tongue::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(176deg,#2f7286 0 47%,var(--sea) 47.6%);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.tongue:hover::before{filter:brightness(1.1)}
+.tongue:focus-visible{outline:3px solid var(--sea);outline-offset:-1px}
+.tongue[aria-pressed=true]{color:#2f1e00}.tongue[aria-pressed=true]::before{background:linear-gradient(176deg,#ffd04a 0 47%,var(--coat) 47.6%)}
+.tongue.auto{grid-column:span 2}
+.tongue small{font-size:14px;font-weight:500}
+@media(orientation:portrait) and (max-width:700px){#langList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:480px){.tongue{min-height:50px}}
+#top>*{flex:none;white-space:nowrap}
+.tile{padding-inline:4px}:root:not(:lang(ru)) .tile small{font-size:13px}
+@media(max-width:900px) and (orientation:landscape){#top{gap:7px}#top .openQuests{padding-inline:8px 12px}}
+@media(min-width:1100px) and (min-height:640px){.tongue{min-height:68px;font-size:22px}:root:not(:lang(ru)) .tile small{font-size:15px}}
+@media(max-width:700px){:root:not(:lang(ru)) .tile small{font-size:12px}}
+@media(orientation:portrait) and (max-width:700px){.tab{flex:auto}:root:not(:lang(ru)) .tab{font-size:14px;padding:0 4px}:lang(de) #stands button{font-size:12px;padding:0 2px;flex:auto;min-width:0}:lang(de) #stands .wide{font-size:11px}}
+/* стоймя в верхней строке четыре кнопки: «Задания» остаётся значком */
+@media(orientation:portrait) and (max-width:700px){#top{gap:7px}#top .openQuests{width:52px;padding:0 0 var(--e)}#top .openQuests>span:not(.new){display:none}#top .sq{width:52px}#purse0{font-size:16px;padding:0 10px 5px 7px;gap:5px}#purse0 .ico{width:24px;height:24px}:root:not(:lang(ru)) .panel .bar h2{font-size:22px}:root:lang(de) .panel .bar h2{font-size:18px}}

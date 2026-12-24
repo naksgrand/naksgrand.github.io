@@ -1,0 +1,67 @@
+/* Задания и достижения: доска объявлений с бумажными листками */
+.new{position:absolute;right:-7px;top:-9px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;background:var(--red);color:var(--ink);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);font:400 15px/1 "Dela Gothic One",var(--cjk),sans-serif}
+#quests{display:flex;flex-direction:column;gap:10px;z-index:4;background:rgba(9,36,44,.96)}
+#qTabs{display:flex;gap:8px;flex:1}
+#qTabs button{border:0;background:none;padding:0 4px;min-height:48px;font:400 clamp(17px,2.9vw,32px)/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;opacity:.6;border-bottom:4px solid transparent;margin-right:10px}
+#qTabs button[aria-selected=true]{opacity:1;border-color:var(--coat)}
+#qPurse{font-size:20px;color:#ffd75e;min-height:46px}
+#board{flex:1;min-height:0;overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e0b878 transparent;padding:16px 18px 18px;--cut:14px;color:var(--brown);
+  background:repeating-linear-gradient(180deg,rgba(255,220,160,.1) 0 2px,transparent 2px 44px,rgba(40,18,4,.42) 44px 47px),linear-gradient(100deg,#94623a 0 34%,#8a5932 34.1% 71%,#7f512c 71.1%);
+  box-shadow:inset 0 0 0 6px #5b3719,inset 0 -6px 0 6px #46290f;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.gemDay{display:flex;align-items:center;gap:10px;color:#e3ccff;font-weight:700;font-size:15px;line-height:1.2;margin:0 0 8px}
+.pips{display:flex;gap:3px}.pips i{width:22px;height:22px;opacity:.35;filter:grayscale(1)}.pips i.on{opacity:1;filter:none}.pips .ico{display:block;width:100%;height:100%}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:7px}
+.qHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:#ffe2ad;min-height:24px}
+.qHead h3{flex:none;font-size:clamp(16px,2vw,22px)}
+.qHead small{font-size:14px;font-weight:500;text-align:right;line-height:1.2}.qHead small .ico{display:inline-block;width:16px;height:16px;vertical-align:-2px}
+.slip{position:relative;isolation:isolate;display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:6px 10px;min-height:64px}
+.slip::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#fff8e3 0 24%,transparent 24.2%),var(--paper);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.slip.ready::before{background:linear-gradient(112deg,#fff3c4 0 24%,transparent 24.2%),#ffe08a}
+.slip.paid::before{background:#cdb98f}
+.slip .pic{width:48px;height:48px;display:grid;place-items:center;background:var(--sea);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic .ico{width:30px;height:30px}
+.slip b{display:block;font-size:15px;line-height:1.2}
+.slip p{font-size:14px;line-height:1.2;margin-top:1px}
+.meter{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter span{flex:1;height:10px;background:rgba(74,51,22,.24);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.meter i{display:block;height:100%;background:var(--sea)}
+.ready .meter i{background:#5b9a2c}
+.pay{display:flex;align-items:center;justify-content:center;gap:5px;min-width:62px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.pay .ico{width:20px;height:20px}
+button.pay.f{min-height:52px;padding:4px 12px 8px;--c:9px;font-size:16px;flex-direction:column;gap:2px;line-height:1.1}
+.pay span:not(.ico){display:flex;align-items:center;gap:4px}
+.side{display:flex;align-items:center;gap:2px}
+.swapQ{border:0;background:none;width:44px;height:48px;padding:12px;margin-left:-4px}
+.swapQ .ic{filter:brightness(.6)}
+.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
+.medals .slip{grid-template-columns:52px 1fr auto}
+.medal{position:relative;width:52px;height:58px}
+.medal>svg{position:absolute;inset:0}
+.medal .ico{position:absolute;left:14px;top:21px;width:24px;height:24px}
+.medal.none .ico{opacity:.55;filter:grayscale(1)}
+.slip.in{animation:in .22s ease-out}
+/* сообщение в бою: внизу по центру, между пальцами */
+#toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + var(--sb));transform:translate(-50%,24px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:min(340px,86vw);padding:6px 16px 6px 8px;color:#2f1e00;isolation:isolate}
+#toast::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#ffdf7a 0 24%,transparent 24.2%),linear-gradient(176deg,#ffd04a 0 47%,var(--coat) 47.6%);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* вне боя сообщение сверху, на паузе и в итогах не показывается: там есть счётчик наград на кнопке */
+body:not(.play) #toast{bottom:auto;top:calc(8px + var(--st))}
+#pause:not([hidden])~#toast,#over:not([hidden])~#toast{visibility:hidden}
+#toast .pic{width:40px;height:40px;flex:none;display:grid;place-items:center;background:var(--sea);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+#toast .medal{width:40px;height:45px;flex:none}#toast .medal .ico{left:11px;top:16px;width:18px;height:18px}
+#toast small{display:block;font-size:14px;font-weight:500;line-height:1.15}
+#toast b{display:block;font-size:15px;line-height:1.15}
+@media(max-height:480px){#quests{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb));gap:6px}#board{padding:12px 14px 14px}#quests .f.sq{width:50px;min-height:50px}}
+@media(orientation:portrait) and (max-width:700px){
+  .cols,.medals{grid-template-columns:1fr}.col+.col{margin-top:10px}
+  #quests .bar{flex-wrap:wrap}#qTabs{order:9;flex:1 0 100%}#qPurse{margin-right:auto}
+  .openQuests.top>span:not(.new){display:none}.openQuests.top{padding:0 14px 5px}
+  .play #toast{bottom:calc(250px + var(--sb))}
+}
+@media(min-width:1100px) and (min-height:640px){
+  .slip{min-height:84px;grid-template-columns:64px 1fr auto;padding:9px 14px;gap:14px}.slip .pic{width:64px;height:64px}.pic .ico{width:38px;height:38px}.slip b{font-size:18px}.slip p,.meter,.qHead small{font-size:16px}.col{gap:10px}
+  #board{padding:24px 28px}.cols{gap:28px}.pay{font-size:20px;min-width:84px}button.pay.f{font-size:18px}.medals{gap:10px 20px}.medals .slip{grid-template-columns:56px 1fr auto}
+  #qPurse{font-size:24px;min-height:54px}
+}

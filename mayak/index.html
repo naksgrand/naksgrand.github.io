@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Последний маяк</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5c86a0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
+<link rel="stylesheet" href="css/fonts-lang.css?v=c6f905916d">
+<link rel="stylesheet" href="css/ui.css?v=c9bcadcd69">
+<link rel="stylesheet" href="css/menu.css?v=a7ab3aed1e">
+<link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
+<link rel="stylesheet" href="css/quests.css?v=4bc9469a0f">
+<link rel="stylesheet" href="css/lessons.css?v=f0bfb97686">
+<link rel="stylesheet" href="css/over.css?v=103f65c3be">
+<link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
+<link rel="stylesheet" href="css/lang.css?v=a8424549eb">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Маяк">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=6339699709">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=a83e713039">
+<link rel="manifest" href="manifest.webmanifest?v=8cd001ba91">
+</head>
+<body>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="left">
+    <div id="hp"><i data-icon="heart"></i><div id="hpBar"><s><u></u><b></b></s></div><span class="big"></span></div>
+    <div id="gunBox"><i data-icon="ammo"></i><canvas id="mag" aria-hidden="true"></canvas><div id="ammoN" class="big"></div></div>
+    <div id="ammoText"></div>
+  </div>
+  <div id="mid"><div id="info" class="big"></div><div id="waveBar"><s><i></i></s></div><div id="bossBar"><s><u></u><b></b></s></div></div>
+  <div id="right">
+    <div><div id="score" class="big">0</div><div id="coins" class="big"></div><div id="combo" class="big"></div></div>
+    <button id="tPause" class="f sq" aria-label="Пауза"><i data-icon="pause"></i></button>
+  </div>
+  <div id="banner"><div class="big"></div><p></p></div>
+</div>
+<div id="lesson" role="status" hidden><div id="lessonText"></div><button id="lessonSkip">Пропустить</button><u><i id="lessonBar"></i></u></div>
+<div id="touch" hidden>
+  <div class="home l" id="h0"></div><div class="home rt" id="h1"></div>
+  <div class="stick" id="s0"><i></i><b>Бежать</b></div><div class="stick" id="s1"><i></i><b>Стрелять</b></div>
+  <button id="tAxe" class="f red" aria-label="Удар"><img alt="" src="data:,"></button>
+</div>
+
+<section class="screen" id="menu">
+  <div id="logo"><h1><span>Последний</span><b>маяк</b></h1><div id="record"></div></div>
+  <div id="top"><button class="f openQuests top" aria-label="Задания"><i data-icon="scroll"></i><span>Задания</span></button><div id="purse0" class="f chip"></div><button id="openLang" class="f sq" aria-label="Язык"><i data-icon="globe"></i></button><button class="f sq openSet" aria-label="Настройки"><i data-icon="gear"></i></button></div>
+  <div id="picks"><button id="maps" class="f tile"></button><button id="guns" class="f tile"></button><button id="heroes" class="f tile openLeaders"></button></div>
+  <div id="deals" aria-label="Специальные предложения"></div>
+  <button id="who" class="f"></button>
+  <button id="start" class="f gold go"><i class="shine"></i><svg class="tri" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3l21 13L7 29z" fill="#2f1e00"/><path d="M7 3l21 13H7z" fill="#5a3d08"/></svg>Играть</button>
+  <div id="turn"><i data-icon="phone"></i>Поверните телефон боком: так удобнее</div>
+</section>
+
+<section class="screen dim" id="armory" hidden>
+  <div class="bar"><h2>Магазин</h2><div id="stands" class="seg"><button data-stand="coins">Стрелковое</button><button data-stand="blades">Холодное</button><button data-stand="donate" class="wide">Специальное предложение</button><button data-stand="gems">Алмазы</button></div><div id="purse" class="f chip"></div><button id="go" class="f gold">Играть</button><button id="back" class="f sq closeBtn" aria-label="В меню"><i data-icon="close"></i></button></div>
+  <div id="stall">
+    <div id="show"><figure><img alt=""></figure><h3></h3><p></p><dl></dl><button id="deal" class="f"></button></div>
+    <div id="goods"></div>
+  </div>
+</section>
+
+<section class="screen dim" id="atlas" hidden>
+  <div class="bar"><h2>Карты</h2><button id="go2" class="f gold">Играть</button><button id="shut" class="f sq closeBtn" aria-label="В меню"><i data-icon="close"></i></button></div>
+  <div id="cards"></div>
+</section>
+
+<section class="screen dim" id="crew" hidden>
+  <div class="bar"><h2>Герои</h2><div id="purse3" class="f chip"></div><button id="go3" class="f gold">Играть</button><button id="dismiss" class="f sq closeBtn" aria-label="В меню"><i data-icon="close"></i></button></div>
+  <div id="cast">
+    <div id="star"><figure><img alt=""></figure><div><h3></h3><p></p><dl></dl><ul><li class="plus"></li><li class="minus"></li></ul><button id="hire" class="f"></button></div></div>
+    <div id="mates"></div>
+  </div>
+</section>
+
+<section class="screen dim center" id="pause" hidden>
+  <h2>Пауза</h2>
+  <button id="resume" class="f gold go mid">Продолжить</button>
+  <div class="row"><button class="f openQuests"><i data-icon="scroll"></i>Задания</button><button class="f openSet"><i data-icon="gear"></i>Настройки</button><button id="restart" class="f"><i data-icon="again"></i>Заново</button><button id="quit" class="f"><i data-icon="home"></i>В меню</button></div>
+</section>
+
+<section class="screen dim center" id="over" hidden>
+  <button id="overTop" class="f openLeaders" aria-label="Рекорды"><i data-icon="trophy"></i><span>Рекорды</span></button>
+  <h2>Маяк погас</h2>
+  <div id="total" class="big"></div><p id="totalNote"></p>
+  <div id="stats"></div>
+  <p id="advice"></p>
+  <p id="goal"></p>
+  <div class="ends"><div><button id="quit2" class="f"><i data-icon="home"></i>В меню</button><button class="f openQuests"><i data-icon="scroll"></i>Задания</button></div><button id="again" class="f gold go mid">Ещё раз</button><div><button id="guns2" class="f"><i data-icon="shop"></i>Магазин</button><button id="maps2" class="f"><i data-icon="map"></i>Карта</button></div></div>
+</section>
+
+<section class="screen" id="settings" role="dialog" aria-label="Настройки" hidden>
+  <div class="panel">
+    <div class="bar"><h2>Настройки</h2><button class="resetBtn">Сбросить</button><button class="f sq red closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <div class="tabs" role="tablist"></div>
+    <div class="rows"></div>
+  </div>
+</section>
+<section class="screen" id="langs" role="dialog" aria-label="Язык" hidden>
+  <div class="panel">
+    <div class="bar"><h2>Язык</h2><button class="f sq red closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <div id="langList"></div>
+  </div>
+</section>
+<section class="screen" id="quests" role="dialog" aria-label="Задания и достижения" hidden>
+  <div class="bar"><div id="qTabs" role="tablist"></div><div id="qPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <div id="board"></div>
+</section>
+<section class="screen" id="offer" role="dialog" tabindex="-1" aria-label="Специальное предложение" hidden>
+  <div class="bar"><h2>Специальное предложение</h2><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <div class="stall"></div>
+  <button class="f gold go2shop">Посмотреть в магазине</button>
+</section>
+<section class="screen" id="leaders" role="dialog" aria-label="Рекорды" hidden>
+  <div class="bar"><div id="lTabs" role="tablist"></div><div id="lMap"><button id="lPrev" aria-label="Предыдущая карта">‹</button><span id="lMapName" role="status"></span><button id="lNext" aria-label="Следующая карта">›</button></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <div id="lBoard">
+    <div id="lPodium"></div>
+    <div id="lList"><form id="lNick"><label for="nick">Ваше имя</label><input id="nick" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Впишите имя"><button class="f gold">Готово</button></form><p id="lNote"></p><ol id="lRows"></ol></div>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+<div id="fps" hidden></div>
+<script src="js/three.min.js?v=170c6789f4"></script>
+<script src="js/config.js?v=1271fff36d"></script>
+<script src="js/words.js?v=41d78a70bc"></script>
+<script src="js/lang.js?v=e5b0f5653d"></script>
+<script src="js/models.js?v=f1ee1d1c74"></script>
+<script src="js/zombies.js?v=a21c7e8267"></script>
+<script src="js/guns.js?v=b4c70e11e3"></script>
+<script src="js/heroes.js?v=faf4092106"></script>
+<script src="js/bosses.js?v=27be35a3fa"></script>
+<script src="js/maps.js?v=0311bae197"></script>
+<script src="js/map-pics.js?v=7fa4ce6573"></script>
+<script src="js/synth.js?v=1e65d9dc4c"></script>
+<script src="js/sfx.js?v=ccf4d6d76b"></script>
+<script src="js/music.js?v=d1e08537bb"></script>
+<script src="js/sound.js?v=b215c7e879"></script>
+<script src="js/icon-pics.js?v=ddbe45dc03"></script>
+<script src="js/icons.js?v=bd220e43d4"></script>
+<script src="js/ammo.js?v=0d24a493bc"></script>
+<script src="js/settings.js?v=38dd92f3e8"></script>
+<script src="js/hero-pics.js?v=224310df85"></script>
+<script src="js/crew.js?v=f8041943eb"></script>
+<script src="js/quests.js?v=9586152514"></script>
+<script src="js/leaders.js?v=b2164d3210"></script>
+<script src="js/lessons.js?v=d6564de671"></script>
+<script src="js/fx.js?v=96bcfad290"></script>
+<script src="js/decor.js?v=d1b950ab17"></script>
+<script src="js/game.js?v=2a9e283472"></script>
+<script>
+addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

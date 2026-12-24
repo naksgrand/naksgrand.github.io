@@ -1,0 +1,56 @@
+/* Рекорды: слева пьедестал, справа таблица */
+#leaders{display:flex;flex-direction:column;gap:10px;z-index:4;background:rgba(9,36,44,.96)}
+#lTabs{display:flex;gap:8px;flex:1}
+#lTabs button{border:0;background:none;padding:0 4px;min-height:48px;font:400 clamp(17px,2.9vw,32px)/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;opacity:.6;border-bottom:4px solid transparent;margin-right:10px;white-space:nowrap}
+#lTabs button[aria-selected=true]{opacity:1;border-color:var(--coat)}
+#lMap{display:flex;align-items:center;background:var(--sea);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#lMap button{border:0;background:none;width:46px;height:46px;font:400 24px/1 "Dela Gothic One",var(--cjk),sans-serif;color:var(--coat)}
+#lMap button:focus-visible{outline-offset:-5px}
+#lMapName{width:9.4em;text-align:center;font-weight:700;font-size:15px;line-height:1.1}
+#lBoard{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);gap:16px;padding:14px 16px 14px;--cut:14px;
+  background:repeating-linear-gradient(180deg,rgba(255,220,160,.1) 0 2px,transparent 2px 44px,rgba(40,18,4,.42) 44px 47px),linear-gradient(100deg,#94623a 0 34%,#8a5932 34.1% 71%,#7f512c 71.1%);
+  box-shadow:inset 0 0 0 6px #5b3719,inset 0 -6px 0 6px #46290f;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+#lPodium{display:grid;grid-template-columns:1fr 1.14fr 1fr;align-items:end;min-height:0;padding:0 2px}
+.stand{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-height:0;text-align:center;text-shadow:0 2px 0 rgba(40,18,4,.7)}
+.face{width:min(80%,21vh,150px);aspect-ratio:1;flex:none;display:grid;place-items:center;background:var(--m);clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);position:relative}
+.face::before{content:"";position:absolute;inset:5px;background:var(--sea);clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.face img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}.face .ico{position:relative;width:58%;height:58%}
+.stand b{font-size:14px;line-height:1.12;margin-top:5px;max-width:100%;padding:0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stand em{font:400 16px/1.1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;color:#ffd75e;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+/* гранёная тумба: скошенная верхняя грань и две боковые */
+.stand i{width:100%;flex:none;height:var(--h);display:grid;place-items:center;padding-top:8px;font:400 clamp(24px,8vh,46px)/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;color:#2f1e00;text-shadow:none;clip-path:polygon(9% 0,91% 0,100% 11px,100% 100%,0 100%,0 11px);background:linear-gradient(var(--l) 0 11px,transparent 11px),linear-gradient(100deg,var(--m) 0 62%,var(--k) 62.4%)}
+.p1{--h:34%;--m:#ffc832;--l:#fff0a8;--k:#e09a12}.p2{--h:24%;--m:#c3d0d6;--l:#fff;--k:#93a5ae}.p3{--h:16%;--m:#d98a4a;--l:#f4b883;--k:#a85c28}
+.stand.free .face,.stand.free b{opacity:.55}.stand.free .face::before{background:#46290f}
+#lList{min-height:0;overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e0b878 transparent;padding:2px 4px 4px 0}
+#lNick{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+#lNick label{flex:none;font-size:15px}
+#nick{flex:1;height:46px;border:0;padding:0 12px;font:700 17px/1 "Golos Text",system-ui,sans-serif;color:#2f1e00;background:var(--paper);user-select:text;-webkit-user-select:text;touch-action:auto;border-radius:0;box-shadow:inset 0 3px 0 rgba(74,51,22,.25)}
+#nick::placeholder{color:#7d6844;opacity:1}
+#nick:focus-visible{outline-offset:-3px;outline-color:var(--sea)}
+#lNick .f{min-height:48px;padding:0 16px 5px;--c:9px}
+#lNote{font-size:15px;line-height:1.3;font-weight:500;color:#ffe2ad;margin:0 2px 8px}
+#lRows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;color:var(--brown)}
+#lRows li{position:relative;isolation:isolate;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;min-height:52px;padding:5px 14px 5px 8px}
+#lRows li::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#fff8e3 0 24%,transparent 24.2%),var(--paper);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#lRows li.mine::before{background:linear-gradient(112deg,#ffdf7a 0 24%,transparent 24.2%),linear-gradient(176deg,#ffd04a 0 47%,var(--coat) 47.6%)}
+.n{width:38px;height:38px;display:grid;place-items:center;font:400 16px/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;background:#cdb98f;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.n1{background:linear-gradient(130deg,#fff0a8 0 40%,#e09a12 40.5%)}.n2{background:linear-gradient(130deg,#fff 0 40%,#a9b9c1 40.5%)}.n3{background:linear-gradient(130deg,#f4b883 0 40%,#c77536 40.5%)}
+.who b{display:block;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.who u{text-decoration:none;display:inline-block;margin-left:7px;padding:2px 8px 3px;font-size:13px;line-height:1;background:var(--sea);color:var(--ink);clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%)}
+.who small{display:block;font-size:14px;line-height:1.2;font-weight:500}
+.pts{font:400 18px/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* третья плитка меню и угловая кнопка в итогах */
+#picks .tile{width:clamp(108px,15.5vw,200px)}
+#overTop{position:absolute;right:calc(var(--gap) + var(--sr));top:calc(var(--gap) + var(--st))}
+#overTop i{width:30px;height:30px}
+@media(max-height:480px){#leaders{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb));gap:6px}#leaders .f.sq{width:50px;min-height:50px}#lBoard{padding:11px 13px 12px}}
+@media(max-width:700px) and (orientation:landscape){#picks{gap:8px}#start{padding:0 24px 10px 20px}#lMapName{width:7.6em}}
+@media(orientation:portrait) and (max-width:700px){
+  #picks .tile{width:auto;font-size:16px;padding-inline:4px}#picks .tile small{font-size:13px}
+  #leaders .bar{flex-wrap:wrap}#lTabs{flex:1 0 60%}#lMap{order:9;flex:1 0 100%}#lMapName{flex:1}
+  #lBoard{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,30%) minmax(0,1fr)}.face{width:min(60%,8vh)}.stand i{font-size:22px;padding-top:9px}.p1{--h:36%}.p2{--h:28%}.p3{--h:21%}
+  #overTop span{display:none}#overTop{padding:0 13px 5px}
+}
+@media(min-width:1100px) and (min-height:640px){
+  #lBoard{padding:26px 30px;gap:34px}.stand b{font-size:19px}.stand em{font-size:26px;margin-bottom:12px}#lRows{gap:9px}#lRows li{min-height:68px;grid-template-columns:50px 1fr auto;gap:16px;padding:7px 22px 7px 12px}.n{width:50px;height:50px;font-size:20px}.who b{font-size:20px}.who small,#lNote{font-size:16px}.pts{font-size:25px}#lNick label,#lMapName{font-size:17px}#lNick{margin-bottom:12px}
+}
