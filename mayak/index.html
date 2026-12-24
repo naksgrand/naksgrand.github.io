@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=e1ad7e627f">
-<link rel="stylesheet" href="css/ui.css?v=a2cd58a64a">
+<link rel="stylesheet" href="css/fonts-lang.css?v=3925b30c4f">
+<link rel="stylesheet" href="css/ui.css?v=d049ce7c1a">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=997f8bae53">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
 <link rel="stylesheet" href="css/lang.css?v=19a89fff10">
-<link rel="stylesheet" href="css/intro.css?v=4bcae3781e">
+<link rel="stylesheet" href="css/intro.css?v=916c732f97">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Маяк">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6339699709">
@@ -139,13 +139,13 @@
     <div id="lList"><form id="lNick"><label for="nick">Ваше имя</label><input id="nick" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Впишите имя"><button class="f gold">Готово</button></form><p id="lNote"></p><ol id="lRows"></ol></div>
   </div>
 </section>
-<div id="intro" hidden><div id="say" role="status" hidden><span></span></div><button id="introSkip" class="f">Пропустить</button></div>
+<div id="intro" hidden><div id="introTitle" hidden><b></b></div><div id="say" role="status" hidden><span></span></div><button id="introSkip" class="f">Пропустить</button></div>
 <div id="iris" hidden></div>
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=61e22553db"></script>
-<script src="js/words.js?v=7996bdc37d"></script>
+<script src="js/config.js?v=9bae7f32bc"></script>
+<script src="js/words.js?v=2764f78500"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=8e40fa1d23"></script>
@@ -155,13 +155,13 @@
 <script src="js/maps.js?v=0311bae197"></script>
 <script src="js/map-pics.js?v=7fa4ce6573"></script>
 <script src="js/synth.js?v=1e65d9dc4c"></script>
-<script src="js/sfx.js?v=3e0f65b2d6"></script>
+<script src="js/sfx.js?v=c2e981f2e9"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=b215c7e879"></script>
 <script src="js/icon-pics.js?v=ee2ae1de51"></script>
 <script src="js/icons.js?v=bd220e43d4"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
-<script src="js/settings.js?v=bb89d1db80"></script>
+<script src="js/settings.js?v=d2a115e0a3"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/pack-pics.js?v=bd1caa28bb"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
@@ -171,8 +171,9 @@
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=d1b950ab17"></script>
-<script src="js/intro.js?v=0cfac12564"></script>
-<script src="js/game.js?v=8b55d458cd"></script>
+<script src="js/intro.js?v=9a891d303a"></script>
+<script src="js/tales.js?v=a536ae3d4f"></script>
+<script src="js/game.js?v=2a1e371b5f"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

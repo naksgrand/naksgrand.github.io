@@ -12,3 +12,9 @@
 #iris{position:fixed;inset:0;z-index:5;pointer-events:none}
 @media(min-width:1100px) and (min-height:640px){#say{max-width:460px}#say span{font-size:27px;padding:18px 26px 20px}#introSkip{font-size:19px;min-height:56px}}
 @media(prefers-reduced-motion:reduce){#say.in span,#say.in::after{animation:none}}
+/* название острова и надпись финала */
+#introTitle{position:absolute;left:calc(var(--gap) + var(--sl,0px) + 6px);bottom:calc(6.5% + 14px + var(--sb));max-width:60%}
+#introTitle b{display:block;font:400 clamp(24px,7.4vh,52px)/1.1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;color:#fff6dc;text-shadow:0 3px 0 rgba(11,15,24,.75),0 0 18px rgba(11,15,24,.55);text-wrap:balance}
+#introTitle.in b{animation:chapter .5s ease-out}
+@keyframes chapter{from{transform:translateX(-24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#introTitle.in b{animation:none}}

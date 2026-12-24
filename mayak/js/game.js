@@ -70,7 +70,7 @@ function lamplight(geo, x, y, z, rot, s, k = 1) {
 function mood(q) { // цвет неба, свет и вода: свои у каждой карты и у ночной сценки
   skyPlain.set(q.sky); scene.fog.color.set(q.sky); [scene.fog.near, scene.fog.far] = q.fog || [34, 85]; hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); hemi.intensity = q.hemi[2]; sun.color.set(q.sun[0]); sun.intensity = q.sun[1]; FX.map(q, shore);
 }
-// Огонь на Острове маяка: горит в меню, а в бою погас, потому что его украл Капитан Спрут (js/intro.js)
+// Огонь на Острове маяка: горит в меню, а в бою погас, потому что его украл Капитан Спрут (js/intro.js). После финала горит всегда
 let burning = true;
 function light(on) { if (!MAP.mark.beam) return; burning = lamp.visible = beams.visible = on; spot.intensity = on ? 130 : 0; }
 function buildMap(id) {
@@ -161,14 +161,15 @@ let ground = store.get('mayak-map'); if (!C.maps[ground] || !isOpen(ground)) gro
 buildMap(ground);
 
 // ================= герой =================
-const hero = { g: new T.Group(), legs: new T.Group(), top: new T.Group(), j: {} };
-hero.bend = {}; for (const k of JOINTS) { const o = hero.j[k] = mesh(MODELS.hero[k].geo); if (k.length === 4) { const b = hero.bend[k] = { value: new T.Vector2(0, k.startsWith('arm') ? -0.38 : -0.3) }; o.material = FX.lit(new T.MeshLambertMaterial({ vertexColors: true }), 'model', b); o.customDepthMaterial = FX.shadowBend(b); } (k.startsWith('leg') ? hero.legs : hero.top).add(o); }
+const makeRig = () => { const hero = { g: new T.Group(), legs: new T.Group(), top: new T.Group(), j: {} };
+hero.bend = {}; for (const k of JOINTS) { const o = hero.j[k] = mesh(MODELS.hero[k].geo); if (k.length === 4) { const b = hero.bend[k] = { value: new T.Vector2(0, k.startsWith('arm') ? -0.38 : -0.3) }; o.material = FX.lit(new T.MeshLambertMaterial({ vertexColors: true }), 'model', b); o.customDepthMaterial = FX.shadowBend(b); } (k.startsWith('leg') ? hero.legs : hero.top).add(o); } hero.g.add(hero.legs, hero.top); return hero; }, hero = makeRig();
 let H = C.heroes.keeper; // кто сейчас в бою: числа из heroes в config.js, модель из heroes.js
-function dress(id) { H = { ...C.heroes[id], id }; for (const k of JOINTS) { const p = MODELS.heroes[id][k]; hero.j[k].geometry = p.geo; hero.j[k].position.set(...p.pivot); } hero.g.scale.setScalar(H.size || 1); }
+function dressRig(o, id) { for (const k of JOINTS) { const p = MODELS.heroes[id][k]; o.j[k].geometry = p.geo; o.j[k].position.set(...p.pivot); } o.g.scale.setScalar(C.heroes[id].size || 1); }
+function dress(id) { H = { ...C.heroes[id], id }; dressRig(hero, id); }
 const gunM = mesh(MODELS.guns.rifle); gunM.position.set(-0.12, 1.12, 0.55); hero.top.add(gunM);
 const axeM = mesh(MODELS.blades.knife); hero.top.add(axeM);
 const muzzle = new T.Mesh(new T.IcosahedronGeometry(0.3, 0), new T.MeshBasicMaterial({ color: '#fff0a0' })); muzzle.position.set(-0.12, 1.15, 1.85); hero.top.add(muzzle);
-hero.g.add(hero.legs, hero.top); scene.add(hero.g);
+scene.add(hero.g);
 const slash = new T.Mesh(undefined, new T.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); slash.rotation.x = -Math.PI / 2; const slashG = new T.Group(); slashG.add(slash); scene.add(slashG);
 const ring = new T.Mesh(new T.RingGeometry(0.72, 0.86, 32), new T.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: 0.55, depthWrite: false })); ring.rotation.x = -Math.PI / 2; scene.add(ring);
 
@@ -233,13 +234,15 @@ function reset() {
     wave: 0, queue: [], spawnT: 0, rest: 1.2, score: 0, kills: 0, axeKills: 0, combo: 0, comboT: 0, time: 0, dead: 0,
     foes: [], bullets: [], bits: [], debris: [], decals: [], hearts: [],
     coins: 0, loot: 0, money: [], chain: 0, chainT: 0, boxT: -1, box: null, blasts: [], spits: [], fuses: [], boom: [], gun: null, own: owned.has(chosen) ? chosen : FIRST, rays: [], wells: [], waves: [], left: Infinity,
-    boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '' };
+    boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '', final: false };
   for (const b of barrels) setBarrel(b, true);
   equip(S.own); wield(edge);
 }
 // Берёт оружие в руки. left: сколько секунд оно остаётся у героя; своё остаётся всегда
 function equip(id, left = Infinity) {
-  S.gun = { ...C.gun, ...C.weapons[id], id, lent: left < Infinity }; S.gun.rate *= H.fire; S.gun.reload *= H.reload; S.left = left; S.ammo = S.gun.magazine; S.reload = 0; S.cool = 0.15;
+  S.gun = { ...C.gun, ...C.weapons[id], id, lent: left < Infinity }; S.gun.rate *= H.fire; S.gun.reload *= H.reload; S.left = left; S.ammo = S.gun.magazine; S.reload = 0; S.cool = 0.15; showInHands(id);
+}
+function showInHands(id) {
   gunM.geometry = MODELS.guns[id]; MODELS.guns[id].computeBoundingBox(); muzzle.position.z = 0.65 + MODELS.guns[id].boundingBox.max.z;
 }
 function wield(id) { // холодное оружие в руки
@@ -307,9 +310,9 @@ function heal(v) { S.hp = Math.min(S.max, S.hp + cure(v)); SOUND.play('heart'); 
 // ---------- боссы ----------
 // боссов держат только большие преграды (walls): деревья и камни им не помеха
 function callBoss() {
-  const { id, lap } = C.bossOf(S.wave), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
+  const { id, lap } = C.bossOf(S.wave, MAP.bosses), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
   do { const a = Math.hypot(S.x, S.z) > 12 ? Math.atan2(-S.z, -S.x) + rnd(-0.7, 0.7) : rnd(6.283); x = S.x + Math.cos(a) * 14; z = S.z + Math.sin(a) * 14; } while (++i < 30 && (Math.hypot(x, z) > R * 0.85 || walls.some(o => Math.hypot(x - o.x, z - o.z) < o.r + (o.flat || barrels.length ? 2.5 : 4.5))));
-  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp')); f.t = 0.4; f.last = '';
+  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (MAP.bossHp?.[id] || 1) * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp')); f.t = 0.4; f.last = '';
   banner(c.name, c.hint); SOUND.roar(f); shake = 0.9; buzz(120); burst(x, 0.3, z, MAP.dirt, 34, 8, 0.4);
 }
 function bossDown(f) {
@@ -318,6 +321,7 @@ function bossDown(f) {
   const n = 26, pay = Math.round(c.coins * rise('coins')); for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(pay / n) + (i < pay % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
   for (const s of [-1, 1]) S.hearts.push({ x: f.x + s * 1.6, z: f.z, t: 20 });
   shake = 1.1; stop = 0.3; SOUND.play('boom'); SOUND.play('win'); buzz(200); banner(tr('Победа!'), tr(f.type === 'jelly' ? '{0} повержена' : '{0} повержен', c.name));
+  if (f.type === 'captain' && MAP.id === MAP_IDS.at(-1)) S.final = INTRO.win(); // Спрут побеждён у Чёрного маяка: когда монеты собраны, идёт финал
   if (!beaten.has(f.type)) { beaten.add(f.type); store.set('mayak-bosses', [...beaten].join(',')); QUESTS.best('kinds', beaten.size); }
 }
 const later = (t, fn) => S.todo.push({ t, fn });
@@ -496,7 +500,7 @@ function step(dt) {
   S.hearts = S.hearts.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3 && S.hp < S.max) { heal(C.heal.heart); burst(h.x, 1, h.z, '#ff8a95', 10, 4); return false; } return h.t > 0; });
   S.comboT -= dt; if (S.comboT <= 0) S.combo = 0;
   // волны
-  if (S.teach) LESSONS.step(dt); else if (!S.dead) { LESSONS.watch(dt); if (S.rest > 0) { S.rest -= dt; if (S.wave && !S.money.length) S.rest = Math.min(S.rest, C.rest); if (S.rest <= 0) { S.rest = 0; nextWave(); } }
+  if (S.teach) LESSONS.step(dt); else if (!S.dead) { LESSONS.watch(dt); if (S.rest > 0) { S.rest -= dt; if (S.wave && !S.money.length) S.rest = Math.min(S.rest, C.rest); if (S.rest <= 0) { S.rest = 0; if (S.final) { S.final = false; S.rest = 1.2; curtain = true; } else nextWave(); } }
     else { S.spawnT -= dt; const w = S.plan; while (S.spawnT <= 0 && S.queue.length && S.foes.length < w.alive) { S.spawnT += w.every; spawn(S.queue.pop()); } S.spawnT = Math.max(S.spawnT, 0);
       if (!S.queue.length && !S.foes.length && S.bossT <= 0) { const won = !!C.bossOf(S.wave); QUESTS.add('waves'); if (MAP.id !== MAP_IDS[0]) QUESTS.add('on-' + MAP.id); if (!S.bled) QUESTS.best('clean', ++S.clean); S.rest = !S.money.length ? C.rest : won ? C.restBoss : C.restCoins; if (!won || !S.money.length) banner(tr('Волна отбита'), S.money.length ? tr('Соберите монеты') : S.hp < S.max ? tr('Здоровье +{0}', Math.min(cure(C.heal.wave), S.max - S.hp)) : ''); save(); if (!won) SOUND.play('cleared'); checkMap(); if (S.hp < S.max) S.hp = Math.min(S.max, S.hp + cure(C.heal.wave)); S.ammo = S.gun.magazine; S.reload = 0; } } }
   else { S.dead += dt; if (S.dead > 1.5 && mode === 'play') gameOver(); }
@@ -824,7 +828,7 @@ function pickMap(id) {
   if (!isOpen(id)) { SOUND.play('deny'); const e = $('cards').querySelector(`[data-id=${id}]`); if (e) { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); } return false; }
   if (id !== ground) { ground = id; store.set('mayak-map', id); buildMap(id); reset(); menuScene(); fx = MENU.x; fz = MENU.z; SOUND.play('ready'); labels(); fillAtlas(); $('cards').querySelector('.sel').focus({ preventScroll: true }); } return true;
 }
-function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('hud').hidden = idle() || m === 'over' || m === 'intro'; if (m !== 'intro') light(idle()); $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
+function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('hud').hidden = idle() || m === 'over' || m === 'intro'; if (m !== 'intro') light(idle() || INTRO.saw('end')); $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
 // Выход из боя через паузу: сначала предупреждение, что монеты боя пропадут. В обучении терять нечего, а погибшему герою бой засчитывается
 let leaving = null;
 function leave(go, again) {
@@ -834,9 +838,14 @@ function leave(go, again) {
 }
 function closeLeave() { $('leave').hidden = true; leaving = null; }
 function toMenu() { S.loot = 0; save(); QUESTS.fresh(); buildMap(ground); reset(); menuScene(); labels(); setMode('menu'); }
-// вступительная сценка: всегда Тихон, водяной пистолет, кухонный нож и Остров маяка
-function story(next) { SOUND.init(); SOUND.play('go'); S.loot = 0; save(); wide(); LESSONS.hide(); buildMap(MAP_IDS[0]); reset(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(next); }
-function start() { if (INTRO.due) { story(start); return; } SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
+// Сценка: 'start' (вступление), имя карты (плавание к ней) или 'end' (финал). В ней всегда Тихон, водяной пистолет и кухонный нож
+function tale(id, next, loot = 0) { SOUND.init(); SOUND.play('go'); LESSONS.hide(); buildMap(INTRO.map(id)); reset(); S.loot = loot; save(); wide(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(id, next); }
+// финал посреди боя: бой ждёт в стороне и потом продолжается с того же места
+let curtain = false;
+function finale() { const was = S, id = MAP.id; tale('end', () => { buildMap(id); S = was; dress(CREW.id); wield(edge); showInHands(S.gun.id); fx = S.x; fz = S.z; setMode('play'); }, was.loot); }
+function start() {
+  if (INTRO.due) { tale('start', start); return; } if (INTRO.won) { tale('end', start); return; } if (!LESSONS.due && ground !== MAP_IDS[0] && !INTRO.saw(ground)) { tale(ground, start); return; }
+  SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
 function gameOver() {
   bank += S.loot; S.loot = 0; save(); const rec = S.score > best; if (rec) { best = S.score; store.set('mayak-best', best); } const t = Math.floor(S.time), place = LEADERS.add({ s: S.score, w: S.wave, k: S.kills, m: MAP.id, g: chosen });
   $('total').textContent = num(S.score); $('totalNote').textContent = rec ? tr('Новый рекорд!') : tr('Рекорд: {0}', best) + (place > 1 ? ' · ' + tr('этот бой на {0}-м месте', place) : ''); $('totalNote').classList.toggle('rec', rec);
@@ -873,8 +882,8 @@ function initLessons() {
   LESSONS.init({ get S() { return S; }, touch: () => touchMode, place, zombie(d, a, o) { const p = place(d, a); Object.assign(spawn('walker', p.x, p.z), { free: true }, o); },
     coin(p) { S.money.push({ x: S.x + (p.x - S.x) * 0.7, y: 2.5, z: S.z + (p.z - S.z) * 0.7, vx: (p.x - S.x) * 1.6, vy: 5, vz: (p.z - S.z) * 1.6, v: 1, t: 0, sp: 0, pull: false, w: rnd(6) }); },
     gift(v) { gain(v); save(); SOUND.play('prize'); burst(S.x, 2.4, S.z, '#ffd24a', 26, 6, 0.22); } });
-  INTRO.init({ get S() { return S; }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k; if (!k) SOUND.map(MAP.id); } });
-  SETTINGS.onStory(() => { SETTINGS.close(); leave(() => story(() => { toMenu(); camK = 0; fx = MENU.x; fz = MENU.z; })); });
+  INTRO.init({ get S() { return S; }, get map() { return MAP; }, get crew() { return CREW.id; }, rig: makeRig, dress: dressRig, go(id) { S.foes = []; buildMap(id); }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k; if (!k) SOUND.map(MAP.id); } });
+  SETTINGS.onStory(id => { SETTINGS.close(); leave(() => tale(id, () => { toMenu(); camK = 0; fx = MENU.x; fz = MENU.z; })); });
   SETTINGS.onLearn(() => { SETTINGS.close(); leave(() => { LESSONS.repeat(); start(); }); });
 }
 const toggleAuto = () => { SETTINGS.set({ auto: !OPT().auto }); banner(tr('Автоприцел'), tr(OPT().auto ? 'включён' : 'выключен')); };
@@ -990,7 +999,7 @@ function soundscape(dt) {
 }
 function frame(dt) {
   soundscape(dt);
-  clock += dt; if (mode === 'play') { if (stop > 0) { stop -= dt; dt *= 0.08; } step(dt); } else if (mode === 'intro') INTRO.step(dt); else if (idle()) stroll(dt);
+  clock += dt; if (mode === 'play') { if (stop > 0) { stop -= dt; dt *= 0.08; } step(dt); if (curtain) { curtain = false; finale(); } } else if (mode === 'intro') INTRO.step(dt); else if (idle()) stroll(dt);
   INTRO.tick(dt);
   draw(mode === 'pause' ? 0 : dt); hud(dt);
 }
@@ -1006,5 +1015,5 @@ function loop(t) {
 }
 requestAnimationFrame(loop);
 // Для проверки из консоли: GAME.state, GAME.spawn('brute')
-window.GAME = { get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, equip, callBox, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+window.GAME = { tale, get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, equip, callBox, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
 }

@@ -35,7 +35,8 @@ const CONFIG = {
                rocks: { kind: 'geyser', every: [4, 7], count: 4, damage: 20, foeDamage: 12, radius: 2.5, flight: 1.5 } },
     cave:    { name: 'Кристальная пещера', on: 'в Кристальной пещере', about: 'Жёлтые кристаллы бьют током', need: 11, radius: 39, mix: { brute: 1.6, piglet: 1.5 }, hint: 'Стреляйте в жёлтые кристаллы, когда рядом зомби',
                barrel: { damage: 5, blast: 3, zap: 9 } }, // zap: на скольких зомби перескакивает молния
-    dark:    { name: 'Чёрный маяк', on: 'у Чёрного маяка', about: 'Гроза: молнии бьют рядом с вами', need: 12, radius: 40, mix: { bomber: 1.4, spitter: 1.4, brute: 1.4, diver: 1.3 }, hint: 'Не стойте в красных кругах: туда ударит молния',
+    dark:    { name: 'Чёрный маяк', on: 'у Чёрного маяка', about: 'Гроза, а на 10-й волне сам Капитан Спрут', need: 12, radius: 40, mix: { bomber: 1.4, spitter: 1.4, brute: 1.4, diver: 1.3 }, hint: 'Не стойте в красных кругах: туда ударит молния',
+               bosses: ['crab', 'captain', 'jelly', 'bosun'], bossHp: { captain: 0.4 }, // свой порядок боссов: Спрут приходит на 10-й волне (победа над ним ведёт к финалу истории), и здоровья у него тут меньше, чем на 20-й
                rocks: { kind: 'sky', every: [4, 7], count: 5, damage: 25, foeDamage: 10, radius: 1.9, flight: 1.3 } },
   },
   // Оружие. Общие значения лежат в gun, у каждого оружия записаны только отличия.
@@ -153,6 +154,8 @@ const CONFIG = {
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-24-story', date: '2026-12-24', title: 'История идёт дальше', text: 'Теперь у погони за Спрутом есть конец.', gems: 0,
+      news: ['На каждый новый остров Тихон плывёт в короткой сценке.', 'Капитан Спрут ждёт у Чёрного маяка на 10-й волне. Победите его и узнаете, чем всё кончится.', 'Сценки можно пересмотреть: Настройки, вкладка «История».'], fixed: [] },
     { id: '2026-12-24-coins', date: '2026-12-24', title: 'Монеты за бой', text: 'Небольшое, но важное изменение.', gems: 0,
       news: ['Монеты за бой попадают в кошелёк, когда герой погибает.', 'Если выйти из боя раньше, игра предупредит, что его монеты пропадут.', 'В бою видно, сколько зомби уже засчитано по заданию.'],
       fixed: ['Взрывуны, которые взорвались сами, теперь засчитываются в заданиях.'] },
@@ -219,8 +222,8 @@ const CONFIG = {
       days:   { name: 'Верный маяку', text: 'Выполните все три срочных задания {n|раз|раз|раза}', icon: 'heart', goals: [1, 15, 60] },
     },
   },
-  // Какой босс приходит в волну n: { id, lap } или null
-  bossOf(n) { const p = CONFIG.bossPlan, ids = Object.keys(CONFIG.bosses), k = (n - p.from) / p.every; return k < 0 || k % 1 ? null : { id: ids[k % ids.length], lap: Math.floor(k / ids.length) }; },
+  // Какой босс приходит в волну n: { id, lap } или null; ids: порядок боссов на этой карте
+  bossOf(n, ids = Object.keys(CONFIG.bosses)) { const p = CONFIG.bossPlan, k = (n - p.from) / p.every; return k < 0 || k % 1 ? null : { id: ids[k % ids.length], lap: Math.floor(k / ids.length) }; },
   // Состав волны n (с первой)
   wave(n) {
     const boss = CONFIG.bossOf(n), part = boss ? CONFIG.bosses[boss.id].crowd ?? CONFIG.bossPlan.crowd : 1, from = (w, k) => n < w ? 0 : Math.max(1, Math.round(k * part));
