@@ -740,11 +740,11 @@ set('hp', S.hp, (v, old) => { const e = $('hp'), k = `scaleX(${v / S.max})`; for
 }
 function banner(a, b = '') { const e = $('banner'); e.children[0].textContent = a; e.children[1].textContent = b; e.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => e.classList.remove('on'), 2300); }
 // ================= оружейная в главном меню =================
-const pics = {}, faces = {}; // faces: портреты врагов для заданий
+const pics = { ...PACK_PICS }, faces = {}; // faces: портреты врагов для заданий
 function drawPics() { // картинки оружия снимаются с тех же моделей, что и в игре, на прозрачном фоне
   const rr = new T.WebGLRenderer({ alpha: true, antialias: true }), sc = new T.Scene(), cm = new T.PerspectiveCamera(20, 1.75, 0.1, 50), key = new T.DirectionalLight('#ffe9c8', 3.6), m = new T.MeshLambertMaterial({ vertexColors: true }), o = new T.Mesh(undefined, m), v = new T.Vector3();
   rr.toneMapping = renderer.toneMapping; rr.toneMappingExposure = renderer.toneMappingExposure; rr.setSize(420, 240, false); key.position.set(3, 5, 6); sc.add(new T.HemisphereLight('#dff4f6', '#6a5a4a', 2.2), key, o);
-  for (const k of [...IDS, ...EDGES, ...Object.keys(C.wares), ...Object.keys(C.packs)]) { o.geometry = (MODELS.guns[k] || MODELS.blades[k] || MODELS.wares[k]).clone(); if (MODELS.blades[k]) o.geometry.rotateZ(-Math.PI / 2); // клинок виден плашмя
+  for (const k of [...IDS, ...EDGES, ...Object.keys(C.wares)]) { o.geometry = (MODELS.guns[k] || MODELS.blades[k] || MODELS.wares[k]).clone(); if (MODELS.blades[k]) o.geometry.rotateZ(-Math.PI / 2); // клинок виден плашмя
      o.rotation.set(0.32, 1.15, 0); o.position.set(0, 0, 0); o.updateMatrixWorld(); const bb = new T.Box3().setFromObject(o, true), s = bb.getSize(new T.Vector3()); bb.getCenter(v); o.position.copy(v).negate(); cm.position.z = Math.max(s.x / 1.75, s.y) / 2 / Math.tan(0.1745) * 1.06 + s.z / 2; rr.render(sc, cm); pics[k] = rr.domElement.toDataURL(); o.geometry.dispose(); }
   o.visible = false; rr.setSize(128, 128, false); cm.aspect = 1; cm.updateProjectionMatrix();
   for (const t of [...Object.keys(C.enemies), 'crab']) { const g = new T.Group(), bb = new T.Box3(); for (const k of JOINTS) { const p = MODELS.enemies[t][k], q = new T.Mesh(p.geo, m); q.position.set(...p.pivot); if (k.startsWith('arm')) q.rotation.x = -0.5; g.add(q); }
