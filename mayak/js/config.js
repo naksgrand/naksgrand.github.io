@@ -16,13 +16,14 @@ const CONFIG = {
   heal: { heart: 25, wave: 20 }, // сколько здоровья даёт сердечко и отбитая волна
   // Карты открываются по цепочке. need: сколько волн надо отбить за один бой на предыдущей карте (сами карты тоже всё труднее, см. rise); radius: размер; mix: во сколько раз больше или меньше таких врагов в волне; hint: подсказка в первой волне
   // on: название после слов «волн» (на острове, в порту...). Вид и расстановка каждой карты записаны в maps.js
+  // bosses: кто приходит на 5-й, 10-й, 15-й и 20-й волне
   // rocks: удары по отмеченным местам (kind: rock камни с горы, geyser гейзеры, sky молнии), ранят и героя, и врагов; в бою с боссом их нет
   maps: {
-    island:  { name: 'Остров маяка', on: 'на Острове маяка', about: 'Осенний остров с маяком', radius: 37.5, mix: {}, hint: '' },
+    island:  { name: 'Остров маяка', on: 'на Острове маяка', about: 'Осенний остров с маяком', radius: 37.5, mix: {}, hint: '', bosses: ['crab', 'pumpkin', 'stump', 'fakelight'] },
     port:    { name: 'Старый порт', on: 'в Старом порту', about: 'Красные бочки взрываются', need: 7, radius: 37, mix: { piglet: 1.3, diver: 1.5, spitter: 0.7 }, hint: 'Стреляйте в красные бочки, когда рядом зомби',
-               barrel: { damage: 8, blast: 3.8 } }, // бочки ранят только врагов и возвращаются с новой волной
+               bosses: ['rat', 'bosun', 'crane', 'dread'], barrel: { damage: 8, blast: 3.8 } }, // бочки ранят только врагов и возвращаются с новой волной
     ice:     { name: 'Ледяная бухта', on: 'в Ледяной бухте', about: 'На льду вас заносит', need: 8, radius: 39, mix: { runner: 1.35, brute: 1.3, walker: 0.9 }, hint: 'Осторожно: на голубом льду скользко',
-               grip: 3.2 }, // сцепление на льду, на земле оно 13
+               bosses: ['penguin', 'walrus', 'blizzard', 'mammoth'], grip: 3.2 }, // сцепление на льду, на земле оно 13
     volcano: { name: 'Огненная гора', on: 'на Огненной горе', about: 'С горы летят горящие камни', need: 9, radius: 40, mix: { bomber: 1.5, spitter: 1.4, walker: 0.9 }, hint: 'Уходите из красных кругов, лаву обходите',
                rocks: { kind: 'rock', every: [6, 10], count: 4, damage: 20, foeDamage: 8, radius: 2, flight: 1.7 } },
     beach:   { name: 'Пляж сокровищ', on: 'на Пляже сокровищ', about: 'Старые пушки стреляют за вас', need: 10, radius: 39, mix: { runner: 1.3, piglet: 1.4, diver: 0.7 }, hint: 'Подбегите к пушке, и она выстрелит по зомби',
@@ -140,17 +141,47 @@ const CONFIG = {
   // Боссы выходят по порядку: волна from, потом каждые every волн. После последнего круг начинается снова, здоровья больше в 1 + lapHp раза за круг.
   // Здоровье растёт и с силой своего оружия: (power оружия / ref босса) в степени gunHp. С сильным оружием бой всё равно короче, но не секундный. rage: доля здоровья, с которой босс в ярости; rageHearts: сколько сердечек он тогда роняет
   // crowd: какая доля обычных врагов приходит в волну с боссом (у босса может быть записана своя)
-  bossPlan: { from: 5, every: 5, lapHp: 0.8, gunHp: 0.6, rage: 0.5, rageHearts: 1, delay: 2.2, crowd: 0.5 },
-  // moves: приёмы (что они делают, записано в MOVES в game.js); pause: пауза между приёмами, сек; near и far: какое расстояние держит; coins: сколько монет рассыпает
+  bossPlan: { from: 5, every: 5, lapHp: 0.8, gunHp: 0.6, rage: 0.5, rageHearts: 1, delay: 2.2, crowd: 0.5, usual: ['crab', 'bosun', 'jelly', 'captain'] }, // usual: боссы карты, у которой нет своих (bosses в maps)
+  // Место босса на карте (rank): 0 приходит на 5-й волне, 1 на 10-й, 2 на 15-й, 3 на 20-й. Отсюда здоровье, урон и монеты, поэтому на всех картах боссы одинаково трудные и щедрые.
+  // ref: для какого по силе оружия рассчитано здоровье; pause: пауза между приёмами, сек; damage: удар при касании
+  bossRank: [
+    { hp: 60, crowd: 0.3, ref: 3.4, damage: 25, points: 1000, coins: 40, pause: 1.5, size: 1.4 },
+    { hp: 190, ref: 8, damage: 30, points: 2000, coins: 90, pause: 1.4, size: 1.45 },
+    { hp: 400, ref: 14, damage: 30, points: 3500, coins: 160, pause: 1.3, size: 1.5 },
+    { hp: 800, ref: 28, damage: 35, points: 6000, coins: 260, pause: 1.1, size: 1.55 },
+  ],
+  // moves: приёмы (что они делают, записано в MOVES в game.js и в файлах bosses-*.js); near и far: какое расстояние держит; orb: цвет снарядов; she: босс женского рода; любое число из bossRank можно записать своё
+  // look: как стоит и двигается, см. pose в boss-moves.js; voice и pitch: чей рёв и насколько он выше
   bosses: {
-    crab:    { name: 'Клешнерук', hp: 60, crowd: 0.3, ref: 3.4, speed: 2.7, damage: 25, radius: 1.8, reach: 2.7, points: 1000, coins: 40, push: 0, mass: 80, size: 1.45, big: true, boss: true,
-               near: 0, far: 3, pause: 1.5, moves: ['dash', 'clap', 'fan'], orb: '#7fd8ff', hint: 'Уходите вбок с красной полосы' },
-    bosun:   { name: 'Боцман Якорь', hp: 190, ref: 8, speed: 2.4, damage: 30, radius: 1.7, reach: 2.6, points: 2000, coins: 90, push: 0, mass: 80, size: 1.5, big: true, boss: true,
-               near: 0, far: 5, pause: 1.4, moves: ['anchor', 'spin', 'crew'], hint: 'Не стойте перед якорем' },
-    jelly:   { name: 'Королева медуз', hp: 400, ref: 14, speed: 2.6, damage: 30, radius: 1.8, reach: 2.6, points: 3500, coins: 160, push: 0, mass: 80, size: 1.5, big: true, boss: true,
-               near: 6, far: 10, pause: 1.3, moves: ['bolts', 'ring', 'brood'], orb: '#ff7ae0', hint: 'Не останавливайтесь: бьют молнии' },
-    captain: { name: 'Капитан Спрут', hp: 800, ref: 28, speed: 2.8, damage: 35, radius: 1.9, reach: 2.8, points: 6000, coins: 260, push: 0, mass: 80, size: 1.55, big: true, boss: true,
-               near: 4, far: 9, pause: 1.1, moves: ['tents', 'volley', 'dash', 'fan', 'crew'], orb: '#ffb52e', hint: 'Щупальца бьют из-под ног' },
+    // Остров маяка
+    crab:    { rank: 0, name: 'Клешнерук', speed: 2.7, radius: 1.8, reach: 2.7, size: 1.45, near: 0, far: 3, moves: ['dash', 'clap', 'fan'], orb: '#7fd8ff', hint: 'Уходите вбок с красной полосы' },
+    pumpkin: { rank: 1, name: 'Пугало Тыквоголов', speed: 2.9, radius: 1.4, reach: 2.4, near: 3, far: 8, moves: ['pitchfork', 'pumpkins', 'crows', 'strawhop'], orb: '#ff8a2c', hint: 'Тыквы взрываются огнём: не стойте рядом',
+               look: { gait: 'hop', arm: [-0.5, -1.2], wide: 0.35 }, voice: 'witch', pitch: 0.8 },
+    stump:   { rank: 2, name: 'Старый Пень', speed: 1.9, radius: 1.9, reach: 2.8, near: 0, far: 7, moves: ['roots', 'acorns', 'leaves', 'rootcage'], orb: '#ff9a3c', hint: 'Корни бегут по земле: отходите вбок',
+               look: { gait: 'many', arm: [-0.5, -0.5], wide: 0.3 }, voice: 'stone', pitch: 0.85 },
+    fakelight: { rank: 3, name: 'Лживый Маяк', speed: 2.3, radius: 1.9, reach: 2.8, near: 5, far: 10, moves: ['lightbeam', 'lampfan', 'bricks', 'stomps', 'nightcrew'], orb: '#ffe27a', hint: 'Бегите по кругу впереди луча',
+               look: { gait: 'step', arm: [-0.4, -0.4], wide: 0.25, stride: 0.45 }, voice: 'stone', pitch: 1.1 },
+    // Старый порт
+    rat:     { rank: 0, name: 'Крысиный Барон', speed: 3.4, radius: 1.5, reach: 2.4, near: 0, far: 5, moves: ['ratdash', 'cheese', 'rats'], orb: '#ffd24a', hint: 'Бросается дважды подряд: не расслабляйтесь',
+               look: { gait: 'step', arm: [-0.9, -0.9], wide: 0.15, lean: 0.22 }, voice: 'beast', pitch: 1.5 },
+    bosun:   { rank: 1, name: 'Боцман Якорь', speed: 2.4, radius: 1.7, reach: 2.6, size: 1.5, near: 0, far: 5, moves: ['anchor', 'spin', 'crew'], hint: 'Не стойте перед якорем' },
+    crane:   { rank: 2, name: 'Кран Крюкохват', speed: 2.2, radius: 1.9, reach: 2.8, near: 5, far: 10, moves: ['hook', 'crates', 'craneswing', 'magnet'], orb: '#ffc62a', hint: 'Крюк тащит к себе: сходите с полосы',
+               look: { gait: 'step', arm: [-0.3, -1.1], wide: 0.2, stride: 0.4 }, voice: 'stone', pitch: 0.7 },
+    dread:   { rank: 3, name: 'Броненосец Ржавый', speed: 2.1, radius: 2, reach: 2.9, near: 6, far: 11, moves: ['broadside', 'torpedoes', 'smoke', 'ram', 'sailors'], orb: '#ff7a3c', hint: 'Торпеды сами ищут вас: уворачивайтесь в последний миг',
+               look: { gait: 'step', arm: [-1.45, -1.45], wide: 0.1, swing: 0.05, stride: 0.4 }, voice: 'bosun', pitch: 0.75 },
+    // Ледяная бухта
+    penguin: { rank: 0, name: 'Генерал Пингвин', speed: 2.7, radius: 1.5, reach: 2.4, near: 0, far: 4, moves: ['bellyslide', 'snowballs', 'chicks'], orb: '#e8fbff', hint: 'Скользит на пузе туда и обратно',
+               look: { gait: 'step', arm: [0, 0], wide: 0.45, swing: 0, stride: 0.5, flap: 5, beat: 0.2 }, voice: 'bird', pitch: 0.75 },
+    walrus:  { rank: 1, name: 'Морж Бивень', speed: 2.3, radius: 1.8, reach: 2.7, near: 0, far: 6, moves: ['bodyslam', 'tuskspikes', 'icebreath'], orb: '#9fe4ff', hint: 'После прыжка на льду скользко: отходите дальше',
+               look: { gait: 'step', arm: [-0.4, -0.7], wide: 0.2 }, voice: 'beast', pitch: 0.7 },
+    blizzard: { rank: 2, name: 'Баба Вьюга', she: true, speed: 2.7, radius: 1.6, reach: 2.5, near: 4, far: 8, moves: ['snowstorm', 'icicles', 'snowspiral', 'icecage'], orb: '#bfefff', hint: 'Вьюга сдувает: бегите против ветра',
+               look: { gait: 'hover', arm: [-0.7, -0.7], wide: 0.35, bob: 0.5 }, voice: 'witch', pitch: 1 },
+    mammoth: { rank: 3, name: 'Мамонт Вековой', speed: 2.5, radius: 2.1, reach: 3, near: 0, far: 7, moves: ['stampede', 'icequake', 'trunkblow', 'avalanche', 'herd'], orb: '#d2f3fb', hint: 'Три рывка подряд, потом он устаёт',
+               look: { gait: 'step', gait4: true, arm: [0, 0], swing: 0.3, stride: 0.3, lean: 0.02 }, voice: 'beast', pitch: 0.5 },
+    // Морское дно
+    jelly:   { rank: 2, name: 'Королева медуз', she: true, speed: 2.6, radius: 1.8, reach: 2.6, near: 6, far: 10, moves: ['bolts', 'ring', 'brood'], orb: '#ff7ae0', hint: 'Не останавливайтесь: бьют молнии' },
+    // Чёрный маяк. Спрут здесь на 10-й волне, поэтому здоровья у него меньше обычного (bossHp у карты)
+    captain: { rank: 3, name: 'Капитан Спрут', speed: 2.8, radius: 1.9, reach: 2.8, near: 4, far: 9, moves: ['tents', 'volley', 'dash', 'fan', 'crew'], orb: '#ffb52e', hint: 'Щупальца бьют из-под ног' },
   },
   // Новогоднее событие (js/party.js, задания показывает js/quests.js). from и until: первый и последний день по часам устройства, дальше всё выключается само.
   // id: метка этого праздника в памяти браузера, для следующего года нужна новая. near: радиус круга у ёлки; toy: ёлочные шары (chance: доля зомби в колпаках, из которых падает шар, most: сколько лежит сразу, life: секунд)
@@ -169,6 +200,8 @@ const CONFIG = {
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-24-bosses', date: '2026-12-24', title: 'Новые боссы', text: 'Теперь у каждой карты будут свои боссы. Первые десять уже на месте.', gems: 0,
+      news: ['На Острове маяка ждут Пугало Тыквоголов, Старый Пень и Лживый Маяк.', 'В Старом порту: Крысиный Барон, Кран Крюкохват и Броненосец Ржавый.', 'В Ледяной бухте: Генерал Пингвин, Морж Бивень, Баба Вьюга и Мамонт Вековой.'], fixed: [] },
     { id: '2026-12-24-aim', date: '2026-12-24', title: 'Автоприцел стал умнее', text: 'Герой теперь замечает, что врага закрывает стена.', gems: 0,
       news: [], fixed: ['Автоприцел выбирает ближайшего врага, в которого можно попасть.', 'Зомби, стоящих вплотную к стене или камню, теперь легче подстрелить.'] },
     { id: '2026-12-24-promo', date: '2026-12-24', title: 'Промокоды', text: 'В почте появилась вкладка для промокодов.', gems: 0,
@@ -239,7 +272,7 @@ const CONFIG = {
       wave:   { name: 'Стойкий смотритель', text: 'Дойдите до {n}-й волны', icon: 'flag', goals: [5, 10, 20] },
       waves:  { name: 'Ночная вахта', text: 'Отбейте {n|волну|волн|волны}', icon: 'clock', goals: [30, 200, 1000] },
       boss:   { name: 'Охотник на боссов', text: 'Победите {n|босса|боссов}', icon: 'trophy', goals: [1, 10, 40] },
-      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [2, 3, 4] },
+      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [4, 8, 14] },
       tens:   { name: 'Путешественник', text: 'Дойдите до 10-й волны на {n|карте|картах}', icon: 'home', goals: [1, 2, 4] },
       guns:   { name: 'Оружейник', text: 'Соберите {n|оружие|видов оружия}', icon: 'gun', goals: [5, 10, 25] }, // огнестрельное и холодное, без оружия за деньги
       coins:  { name: 'Копилка', text: 'Соберите в бою {n|монету|монет|монеты}', icon: 'coin', goals: [500, 5000, 30000] },
@@ -253,7 +286,7 @@ const CONFIG = {
     },
   },
   // Какой босс приходит в волну n: { id, lap } или null; ids: порядок боссов на этой карте
-  bossOf(n, ids = Object.keys(CONFIG.bosses)) { const p = CONFIG.bossPlan, k = (n - p.from) / p.every; return k < 0 || k % 1 ? null : { id: ids[k % ids.length], lap: Math.floor(k / ids.length) }; },
+  bossOf(n, ids = CONFIG.bossPlan.usual) { const p = CONFIG.bossPlan, k = (n - p.from) / p.every; return k < 0 || k % 1 ? null : { id: ids[k % ids.length], lap: Math.floor(k / ids.length) }; },
   // Состав волны n (с первой)
   wave(n) {
     const boss = CONFIG.bossOf(n), part = boss ? CONFIG.bosses[boss.id].crowd ?? CONFIG.bossPlan.crowd : 1, from = (w, k) => n < w ? 0 : Math.max(1, Math.round(k * part));
@@ -270,3 +303,4 @@ const CONFIG = {
     };
   },
 };
+for (const k in CONFIG.bosses) { const b = CONFIG.bosses[k]; CONFIG.bosses[k] = { push: 0, mass: 80, big: true, boss: true, ...CONFIG.bossRank[b.rank], ...b }; }

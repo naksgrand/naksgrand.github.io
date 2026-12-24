@@ -80,7 +80,7 @@ const SOUND = (() => {
     shot(gun) { play('shot-' + gun); },
     coin(k) { play('coin', { rate: 2 ** ([0, 2, 4, 7, 9, 12][Math.min(5, Math.floor((k - 1) / 2))] / 12) }); }, // k: сколько монет подряд, тон растёт
     reload(gun) { play(gun === 'water' || gun === 'flame' ? 'refill' : ['tesla', 'beam', 'storm'].includes(gun) ? 'charge' : 'reload'); },
-    kill(f) { play('splash', { at: f }); play(f.c.boss ? 'roar-' + f.type : 'die-' + f.type, { at: f, rate: f.c.boss ? 0.8 : 1 }); },
-    roar(f) { play(f.c.boss ? 'roar-' + f.type : f.type === 'piglet' ? 'squeal' : 'bellow', { at: f.c.boss ? undefined : f, rate: f.rage ? 1.12 : 1 }); },
+    kill(f) { play('splash', { at: f }); play(f.c.boss ? 'roar-' + (f.c.voice || f.type) : 'die-' + f.type, { at: f, rate: f.c.boss ? 0.8 * (f.c.pitch || 1) : 1 }); },
+    roar(f) { play(f.c.boss ? 'roar-' + (f.c.voice || f.type) : f.type === 'piglet' ? 'squeal' : 'bellow', { at: f.c.boss ? undefined : f, rate: (f.rage ? 1.12 : 1) * (f.c.pitch || 1) }); },
   };
 })();

@@ -1,7 +1,12 @@
 // Модели боссов и их снарядов. Устроены как враги в models.js: шесть частей, смотрят в сторону +Z, ноги на высоте 0.
 // Здоровье, урон и приёмы боссов лежат в bosses в config.js, поведение в game.js.
 {
-  const T = THREE, { merge, box, ball, cyl, cone, wedge, seg, strand, tatter } = MODELS.kit, PI = Math.PI, rod = [PI / 2, 0, 0];
+  const T = THREE, { box, ball, cyl, cone, wedge, seg, strand, tatter } = MODELS.kit, PI = Math.PI, rod = [PI / 2, 0, 0];
+  // Боссов много, поэтому модель строится, только когда понадобилась, и по одной части: merge здесь лишь запоминает фигуры, склеивает их первое обращение к geo
+  const merge = parts => { const q = { parts, turn: 0, rotateX(a) { q.turn = a; return q; } }; return q; }, defs = {};
+  const boss = (id, make) => { defs[id] = { make, made: null, geo: {} }; const o = MODELS.enemies[id] = {}; for (const k of ['body', 'head', 'armL', 'armR', 'legL', 'legR']) { const d = defs[id], part = () => (d.made ||= make())[k]; o[k] = { get pivot() { return part().pivot; }, get geo() { if (!d.geo[k]) { const q = part().geo; d.geo[k] = MODELS.kit.merge(q.parts); if (q.turn) d.geo[k].rotateX(q.turn); q.parts = null; } return d.geo[k]; } }; } };
+  MODELS.forget = id => { const d = defs[id]; if (d) { d.made = null; d.geo = {}; } };
+  MODELS.props = {}; // летящие предметы боссов: { parts: () => [фигуры], c: цвет осколков, point: не вращается в полёте }
   const bright = (r, g, b) => new T.Color().setRGB(r, g, b), eye = bright(1.7, 1.35, 0.3), pupil = '#2a2018', maw = '#4a1d22', tooth = '#f0e2bd', brass = '#d99a2b', brassD = '#9c6a1c', iron = '#5a6072', ironD = '#3d4252', rust = '#a5603a', rustD = '#6f4230', weed = '#8c9a2a', weedD = '#6b7a20', weedL = '#a9b73c', rope = '#cc9850', shell = '#dcc4a2', shellD = '#8f7458', pearl = '#fff2e2', bone = '#f3e2bd';
   const barnacle = (x, y, z, r, rx = 0, rz = 0) => [[cyl(r * 0.6, r, r * 1.1, 6), shell, [x, y, z], [rx, 0, rz]], [cyl(r * 0.36, r * 0.36, r * 1.16, 6), shellD, [x, y, z], [rx, 0, rz]]];
   const ringOf = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI * 2, i)).flat(), both = f => [1, -1].flatMap(f), at = (a, r, y = 0) => [Math.sin(a) * r, y, Math.cos(a) * r];
@@ -17,7 +22,7 @@
   const cross = (x, y, z, c, r = [0, 0, 0], k = 1) => [0.8, -0.8].map(a => [box(0.26 * k, 0.05 * k, 0.04), c, [x, y, z], [r[0], r[1], r[2] + a]]);
 
   // ---------- Клешнерук: краб-отшельник, который носит на спине портовый буй ----------
-  const crab = (() => {
+  boss('crab', () => {
     const s = '#d8402f', sL = '#f2654a', sD = '#97291f', white = '#f0e4cc', red = '#c23a2b', skin = '#86b878', skinD = '#5c8a56', skinL = '#a5d092';
     const claw = (k, side) => { const y = v => -0.8 - v * k; return merge([
       [ball(0.34 * k, 0), sD, [0, 0, 0]], [cyl(0.2 * k, 0.27 * k, 0.4, 7), s, [0, -0.24, 0]], [cyl(0.24 * k, 0.18 * k, 0.12, 7), sL, [0, -0.42, 0]], [cyl(0.19 * k, 0.24 * k, 0.34, 7), sD, [0, -0.6, 0]], [ball(0.3 * k, 0), sL, [0, -0.82, 0]], [cone(0.1 * k, 0.26 * k, 4), bone, [side * 0.28 * k, -0.5, 0], [0, 0, side * -1.4]],
@@ -55,10 +60,10 @@
       armL: { pivot: [1.15, 1.3, 0.55], geo: claw(0.86, 1) }, armR: { pivot: [-1.15, 1.3, 0.55], geo: claw(1.42, -1) },
       legL: { pivot: [0.95, 0.95, -0.1], geo: legs(1) }, legR: { pivot: [-0.95, 0.95, -0.1], geo: legs(-1) },
     };
-  })();
+  });
 
   // ---------- Боцман Якорь: великан-утопленник с корабельным якорем ----------
-  const bosun = (() => {
+  boss('bosun', () => {
     const s = '#6fb07e', sD = '#4b8a60', sL = '#8cc896', cream = '#e6d3a6', navy = '#2f4d86', pants = '#2c3654', pantsD = '#212945', boot = '#6b4028', bootD = '#3b2418';
     const arm = (side, extra = []) => merge([
       [ball(0.5, 1), navy, [side * 0.05, 0, 0]], [cyl(0.44, 0.47, 0.13, 9), cream, [side * 0.04, -0.14, 0]], [cyl(0.41, 0.44, 0.16, 9), navy, [side * 0.03, -0.28, 0]], ...tatter(0.38, 0.38, -0.32, 0.22, 8, cream).map(([g, c, p, r, k]) => [g, c, [p[0] + side * 0.03, p[1], p[2]], r, k]), ...cross(side * 0.4, 0.02, 0.32, cream, [0, side * 0.9, 0]),
@@ -96,10 +101,10 @@
       armL: { pivot: [1.12, 2.38, 0], geo: arm(1) }, armR: { pivot: [-1.12, 2.38, 0], geo: arm(-1, anchor) },
       legL: { pivot: [0.42, 0.92, 0], geo: leg(1) }, legR: { pivot: [-0.42, 0.92, 0], geo: leg(-1) },
     };
-  })();
+  });
 
   // ---------- Королева медуз: парит над землёй и бьёт молниями ----------
-  const jelly = (() => {
+  boss('jelly', () => {
     const s = '#a85ad8', sL = '#e09af6', sD = '#6a35a8', deep = '#4a2380', pink = '#ff94cc', glow = bright(1.5, 0.85, 1.9), coral = '#f2604a', coralL = '#ff8a6a';
     const lash = (side, z, k) => merge([...arm8([[0, 0, 0], [side * 0.34, -0.42, z * 0.3], [side * 0.08, -0.95, z * 0.6], [side * 0.5, -1.4 * k, z * 0.7], [side * 0.36, -1.9 * k, z], [side * 0.62, -2.0 * k, z * 1.3]], 0.18, 0.06, sL, pink, [side * -0.6, 0, 0.8]), [ball(0.12, 0), glow, [side * 0.62, -2.0 * k, z * 1.3]],
       ...strand(curve([[side * -0.2, 0, z * 0.4], [side * -0.02, -0.55, z * 0.7], [side * -0.34, -1.1, z], [side * -0.06, -1.6 * k, z * 1.2], [side * -0.24, -1.85 * k, z * 1.35]], 7), 0.12, 0.035, pink, 5), [ball(0.08, 0), glow, [side * -0.24, -1.85 * k, z * 1.35]], ...strand(curve([[side * 0.2, -0.05, z * -0.3], [side * 0.55, -0.6, 0], [side * 0.4, -1.15, z * 0.2], [side * 0.72, -1.5 * k, z * 0.1]], 6), 0.08, 0.025, s, 4), [ball(0.07, 0), glow, [side * 0.72, -1.5 * k, z * 0.1]]]);
@@ -128,10 +133,10 @@
       armL: { pivot: [1.05, 1.95, 0.35], geo: lash(1, 0.35, 1) }, armR: { pivot: [-1.05, 1.95, 0.35], geo: lash(-1, 0.35, 1) },
       legL: { pivot: [0.7, 1.95, -0.7], geo: lash(1, -0.4, 0.95) }, legR: { pivot: [-0.7, 1.95, -0.7], geo: lash(-1, -0.4, 0.95) },
     };
-  })();
+  });
 
   // ---------- Капитан Спрут: осьминог в мундире, вместо руки пушка, в другой штурвал ----------
-  const captain = (() => {
+  boss('captain', () => {
     const s = '#e2664a', sL = '#ffd2a8', sD = '#b0432e', coat = '#3d2b63', coatD = '#291c47', lining = '#8a2f5e', gold = '#f0b832', white = '#f1ece6', wood = '#7a4526', woodL = '#9c6038', leather = '#5c3420';
     const legs = side => merge([[0.55, 0.35], [0.1, -0.1], [-0.6, 0.2]].flatMap(([z, k], i) => { const p = [[0, 0.1, z * 0.4], [side * (0.45 + k * 0.4), -0.26, z * 0.9], [side * (0.95 + k * 0.4), -0.6, z * 1.5], [side * (1.4 + k * 0.3), -0.68, z * 2.1], [side * (1.72 + k * 0.2), -0.42, z * 2.45], [side * (1.6 + k * 0.2), -0.16, z * 2.55], [side * (1.42 + k * 0.2), -0.28, z * 2.5]]; return arm8(p, 0.33, 0.07, i === 1 ? sD : s, sL, [side * 0.35, 0.35, 0.87], 7); }));
     const cuff = [[cyl(0.36, 0.43, 0.5, 9), coat, [0, -0.3, 0]], [cyl(0.5, 0.42, 0.24, 9), lining, [0, -0.52, 0]], [cyl(0.52, 0.51, 0.06, 9), gold, [0, -0.41, 0]], ...[0.3, 0.8].map(a => [ball(0.055, 0), gold, at(a, 0.49, -0.54)])];
@@ -169,11 +174,11 @@
       ]) },
       legL: { pivot: [0.5, 0.78, 0], geo: legs(1) }, legR: { pivot: [-0.5, 0.78, 0], geo: legs(-1) },
     };
-  })();
+  });
 
-  Object.assign(MODELS.enemies, { crab, bosun, jelly, captain });
+  MODELS.bossKit = { ...MODELS.kit, merge, boss, bright, eye, pupil, maw, tooth, brass, brassD, iron, ironD, rust, rustD, rope, bone, weed, weedL, weedD, pearl, barnacle, ringOf, both, at, curve, chain, beads, arm8, starfish, cross, rod, PI };
   // щупальце, которое бьёт из-под земли: основание на высоте 0
-  MODELS.tentacle = merge([...strand([[0, -0.4, 0], [0.12, 0.8, 0.05], [-0.18, 1.9, 0.1], [0.15, 2.8, 0.3], [0.05, 3.4, 0.8], [0.1, 3.3, 1.35]], 0.6, 0.12, '#e2664a', 7), ...[[0.05, 0.5, 0.55], [-0.02, 1.2, 0.5], [-0.12, 1.9, 0.48], [0.05, 2.5, 0.55]].map(([x, y, z], i) => [cyl(0.2 - i * 0.025, 0.24 - i * 0.025, 0.12, 7), '#ffd0a0', [x, y, z], [PI / 2 - 0.1, 0, 0]])]);
-  MODELS.orb = merge([[ball(0.42, 1), '#ffffff'], [ball(0.2, 0), '#ffffff', [0.16, 0.24, 0.2]]]); // шар босса, цвет задаётся в игре
-  MODELS.arrow = merge([[cone(0.42, 0.9, 3), '#ffffff', [0, 0, 0], [PI / 2, 0, 0], [1, 0.35, 1]]]); // стрелка, указывает на босса за краем экрана
+  MODELS.tentacle = MODELS.kit.merge([...strand([[0, -0.4, 0], [0.12, 0.8, 0.05], [-0.18, 1.9, 0.1], [0.15, 2.8, 0.3], [0.05, 3.4, 0.8], [0.1, 3.3, 1.35]], 0.6, 0.12, '#e2664a', 7), ...[[0.05, 0.5, 0.55], [-0.02, 1.2, 0.5], [-0.12, 1.9, 0.48], [0.05, 2.5, 0.55]].map(([x, y, z], i) => [cyl(0.2 - i * 0.025, 0.24 - i * 0.025, 0.12, 7), '#ffd0a0', [x, y, z], [PI / 2 - 0.1, 0, 0]])]);
+  MODELS.orb = MODELS.kit.merge([[ball(0.42, 1), '#ffffff'], [ball(0.2, 0), '#ffffff', [0.16, 0.24, 0.2]]]); // шар босса, цвет задаётся в игре
+  MODELS.arrow = MODELS.kit.merge([[cone(0.42, 0.9, 3), '#ffffff', [0, 0, 0], [PI / 2, 0, 0], [1, 0.35, 1]]]); // стрелка, указывает на босса за краем экрана
 }

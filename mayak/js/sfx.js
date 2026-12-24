@@ -63,6 +63,11 @@ const SFX = (() => {
     bosun: s => make(1.8, s).voice({ d: 1.5, f: k => 72 + 34 * Math.sin(k * 3), vowel: 'uoao', rough: 0.45, breath: 0.4, size: 1.35, a: 0.08 }).drive(2).ring({ t: 0.05, d: 1.6, f: 196, parts: [1, 2, 2.4, 3, 4.5], v: 0.35 }).room(0.4, 1.8).level(0.27), // с колоколом
     jelly: s => make(1.8, s).voice({ d: 1.6, f: k => 300 + 260 * Math.sin(k * 3) + 30 * Math.sin(k * 60), vowel: 'iuiu', rough: 0.15, breath: 0.3, a: 0.15 }).osc({ d: 1.6, f: k => 610 + 500 * Math.sin(k * 3), v: 0.25, a: 0.2, vib: [0.03, 7] }).noise({ d: 1.4, f: [300, 5000], type: 'bp', q: 1.5, v: 0.25, a: 0.5, trem: 22 }).room(0.6, 2, 0.8).level(0.24), // поёт и трещит током
     captain: s => make(2, s).voice({ d: 1.8, f: k => 58 + 26 * Math.sin(k * 3) , vowel: 'uaouo', rough: 0.6, breath: 0.6, size: 1.6, a: 0.1, gurgle: 0.45 }).voice({ d: 1.6, f: k => 117 + 45 * Math.sin(k * 3), vowel: 'aou', rough: 0.5, breath: 0.4, size: 1.3, v: 0.5, a: 0.1 }).drive(2.2).room(0.4, 1.9).level(0.29),
+    // общие голоса: у каждого босса в config.js записано, чей голос (voice) и насколько выше (pitch)
+    beast: s => make(1.7, s).voice({ d: 1.5, f: k => 120 - 55 * k + 26 * Math.sin(k * 9), vowel: 'aoua', rough: 0.95, breath: 0.9, size: 1.5, a: 0.05, gurgle: 0.35 }).drive(2.4).room(0.35, 1.7).level(0.28),
+    bird: s => { const b = make(1.5, s); for (let i = 0; i < 3; i++) b.voice({ t: i * 0.34, d: 0.32 + i * 0.12, f: k => 720 + 260 * Math.sin(k * 3) - 200 * k, vowel: 'eai', rough: 0.75, breath: 0.6, size: 0.9, a: 0.01 }); return b.drive(1.8).room(0.35, 1.7).level(0.23); }, // клёкот
+    witch: s => { const b = make(1.7, s); for (let i = 0; i < 6; i++) b.voice({ t: i * 0.2, d: 0.18, f: [430 + (i % 3) * 60 - i * 22, 300], vowel: 'aia', rough: 0.35, breath: 0.6, size: 1, a: 0.01 }); return b.room(0.5, 1.9, 0.7).level(0.24); }, // хохот
+    stone: s => { const b = make(1.9, s).noise({ d: 1.7, f: [420, 70], v: 1.8, a: 0.1, trem: 13 }).voice({ d: 1.6, f: k => 64 + 18 * Math.sin(k * 5), vowel: 'uou', rough: 0.9, breath: 1, size: 1.9, a: 0.08 }); for (let i = 0; i < 6; i++) b.noise({ t: 0.1 + i * 0.22, d: 0.07, f: [1500, 300], v: 1.1 }); return b.drive(2.2).room(0.4, 1.8).level(0.28); }, // скрежет
   };
 
   const list = {
