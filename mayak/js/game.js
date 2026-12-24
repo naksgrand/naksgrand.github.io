@@ -183,6 +183,8 @@ const plain = new T.MeshLambertMaterial(), glow = new T.MeshBasicMaterial();
 const bits = pool(new T.OctahedronGeometry(0.75, 0), plain, 420, false), shots = pool(new T.BoxGeometry(0.09, 0.09, 1.5), glow, 80, false);
 const blob = (() => { const g = new T.CircleGeometry(1, 14), p = g.attributes.position; for (let i = 1; i < p.count - 1; i++) { const k = 0.72 + 0.4 * Math.abs(Math.sin(i * 2.4)); p.setXY(i, p.getX(i) * k, p.getY(i) * k); } p.setXY(p.count - 1, p.getX(1), p.getY(1)); g.rotateX(-Math.PI / 2); return g; })();
 const decals = pool(blob, new T.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 130, false); decals.receiveShadow = true;
+// сердечко теряется в крови, а монетка в траве, поэтому у них обводка, а под сердечком ещё светлый круг
+const WHITE = new T.Color(1, 1, 1), DARK_MAPS = ['volcano', 'dark'], heartRims = pool(MODELS.heartRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 12, false), coinRims = pool(MODELS.coinRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 420, false), heartSpots = pool(new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff3dc', toneMapped: false, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 12, false), heartRings = pool(new T.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), 12, false);
 const hearts3 = pool(MODELS.heart, mat, 12, true), coins3 = pool(MODELS.coin, mat, 420, true);
 const fly = {}; for (const k in MODELS.shots) fly[k] = pool(MODELS.shots[k], MODELS.glowing.includes(k) ? new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) : mat, k === 'flame' || k === 'frost' ? 90 : 60, false); // снаряды с собственной моделью
 const rays = pool(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), 220, false); // лучи и молнии
@@ -569,10 +571,15 @@ function draw(dt) {
   drawRays(dt);
   S.blasts = S.blasts.filter(b => { if ((b.t += dt) < 0) return true; FX.boom(b.x, b.z, b.r, b.cold); boomLight = 1; flash.position.set(b.x, 2.4, b.z); flash.color.set(b.cold ? '#7fe8ff' : '#ffa040'); return false; }); blast3.count = 0;
   for (const w of S.wells) { const k = w.t / C.vortexTime; place(M, w.x, 0.9, w.z, clock * 5, clock * 7, 0, 0.5 + k * 0.5 + Math.sin(clock * 24) * 0.08); col.setRGB(0.3, 0.12, 0.62); push(blast3, M, col); FX.glow(w.x, 1, w.z, 2.6 + k, '#8a4cff', 0.7); } done(blast3);
-  coins3.count = 0; col.setRGB(1.35, 1.35, 1.35); for (const w of S.money) { place(M, w.x, w.y + Math.sin(clock * 4 + w.w) * 0.08, w.z, -0.35, clock * 3.2 + w.w, 0, (w.v > 1 ? 1.3 : 1.05) * Math.min(1, w.t * 6)); push(coins3, M, col); } done(coins3);
+  coins3.count = coinRims.count = 0; coinRims.material.color.set(DARK_MAPS.includes(MAP.id) ? '#fff6d8' : '#5a2c00'); col.setRGB(1.7, 1.7, 1.7); for (const w of S.money) { place(M, w.x, w.y + Math.sin(clock * 4 + w.w) * 0.08, w.z, -0.35, clock * 3.2 + w.w, 0, (w.v > 1 ? 1.4 : 1.15) * Math.min(1, w.t * 6)); push(coins3, M, col); push(coinRims, M, WHITE); } done(coins3); done(coinRims);
   drawBox();
   S.decals = S.decals.filter(d => (d.t += dt) < 14); decals.count = 0; for (const d of S.decals) { place(M, d.x, d.y, d.z, 0, d.r, 0, d.s * Math.min(1, 0.35 + d.t * 6) * Math.min(1, (14 - d.t) / 2)); push(decals, M, d.c); } done(decals);
-  hearts3.count = 0; col.setRGB(1, 1, 1); for (const h of S.hearts) if (h.t > 3 || h.t * 6 % 1 > 0.4) { place(M, h.x, 0.95 + Math.sin(clock * 4) * 0.15, h.z, 0, clock * 2, 0, 1.25); push(hearts3, M, col); } done(hearts3);
+  hearts3.count = heartRims.count = heartSpots.count = heartRings.count = 0; col.setRGB(1, 1, 1);
+  for (const h of S.hearts) if (h.t > 3 || h.t * 6 % 1 > 0.4) { // не крутится, а покачивается: ребром к игроку сердечко не узнать
+    const y = groundY(h.x, h.z) + 0.06, beat = Math.pow(Math.abs(Math.sin(clock * 3)), 6);
+    place(M, h.x, 0.95 + Math.sin(clock * 4) * 0.15, h.z, -0.35, Math.sin(clock * 2) * 0.6, 0, 1.3 + beat * 0.12); push(hearts3, M, col); push(heartRims, M, col);
+    place(M, h.x, y, h.z, 0, 0, 0, 0.95); push(heartSpots, M, col); place(M, h.x, y + 0.01, h.z, 0, 0, 0, 0.95 + beat * 0.12); push(heartRings, M, col);
+  } done(hearts3); done(heartRims); done(heartSpots); done(heartRings);
   // простые тени
 if (OPT().shadows !== 'none' || lower > 2) { const k = blobs() ? 0.62 : 0.4, q = blobs() ? 1.75 : 1.5; // мягкая тень у ног: с простыми тенями она единственная, с настоящими ставит фигуру на землю
     for (const f of S.foes) FX.shade(f.x, f.z, f.c.radius * q * Math.min(1, f.born * 1.6), k); if (!S.dead) FX.shade(S.x, S.z, 0.62 * q, k); if (S.box) FX.shade(S.box.x, S.box.z, 1.3, k); for (const b of barrels) if (b.live) FX.shade(b.x, b.z, 0.95, k); if (blobs()) for (const w of S.money) FX.shade(w.x, w.z, 0.4, 0.4); }

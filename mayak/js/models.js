@@ -195,6 +195,7 @@ const MODELS = (() => {
     return merge(p);
   })();
   const heart = merge([[ball(0.26, 1), '#ff4b5c', [-0.17, 0.12, 0]], [ball(0.26, 1), '#ff4b5c', [0.17, 0.12, 0]], [cone(0.4, 0.55, 8), '#ff4b5c', [0, -0.2, 0], [Math.PI, 0, 0], [1, 1, 0.6]]]);
+  const heartRim = merge([[ball(0.35, 1), '#ffffff', [-0.17, 0.12, 0]], [ball(0.35, 1), '#ffffff', [0.17, 0.12, 0]], [cone(0.53, 0.76, 8), '#ffffff', [0, -0.22, 0], [Math.PI, 0, 0], [1, 1, 0.66]]]); // чуть больше сердечка: рисуется изнанкой, получается белая обводка
 
   // ---------- остальное оружие: направлено вдоль +Z, начало у рукояти ----------
   const shotgun = merge([
@@ -225,6 +226,7 @@ const MODELS = (() => {
   const guns = { rifle: gun, shotgun, harpoon, minigun, rocket };
   // Монета со звездой маяка
   const coin = merge([[cyl(0.32, 0.32, 0.1, 10), '#f7b51d', [0, 0, 0], rod], [cyl(0.24, 0.24, 0.13, 10), '#ffdc62', [0, 0, 0], rod], ...[0, 0.785, 1.57, 2.356].map(a => [box(0.06, 0.34, 0.15), '#d98a10', [0, 0, 0], [0, 0, a]])]);
+  const coinRim = cyl(0.42, 0.42, 0.24, 14).rotateX(Math.PI / 2); // обводка монетки, рисуется изнанкой
   // Ящик с оружием и парашют к нему
   const airbox = (() => {
     const g = '#5b7a4a', d = '#3f5a36', p = [[box(1.3, 0.86, 0.96), g, [0, 0.47, 0]], [box(1.38, 0.16, 1.04), d, [0, 0.95, 0]], [box(1.38, 0.12, 1.04), d, [0, 0.08, 0]]];
@@ -240,6 +242,6 @@ const MODELS = (() => {
     return merge(p);
   })();
 
-  return { guns, shots: { harpoon: spear, rocket: shell }, kit: { merge, box, ball, cyl, cone, wedge, seg, strand, tatter }, coin, airbox, chute, hero, axe,
-    tree, rock, boat, crate, grass, tower, house, heart };
+  return { guns, shots: { harpoon: spear, rocket: shell }, kit: { merge, box, ball, cyl, cone, wedge, seg, strand, tatter }, coin, coinRim, airbox, chute, hero, axe,
+    tree, rock, boat, crate, grass, tower, house, heart, heartRim };
 })();
