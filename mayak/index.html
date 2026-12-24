@@ -9,15 +9,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=f0478cb658">
+<link rel="stylesheet" href="css/fonts-lang.css?v=c90a348ab5">
 <link rel="stylesheet" href="css/ui.css?v=0e8d36eb02">
-<link rel="stylesheet" href="css/menu.css?v=a7ab3aed1e">
+<link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=4bc9469a0f">
+<link rel="stylesheet" href="css/mail.css?v=7534820a83">
 <link rel="stylesheet" href="css/lessons.css?v=3a3f727223">
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
-<link rel="stylesheet" href="css/lang.css?v=a8424549eb">
+<link rel="stylesheet" href="css/lang.css?v=19a89fff10">
 <link rel="stylesheet" href="css/intro.css?v=4bcae3781e">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Маяк">
@@ -51,7 +52,7 @@
 
 <section class="screen" id="menu">
   <div id="logo"><h1><span>Последний</span><b>маяк</b></h1><div id="record"></div></div>
-  <div id="top"><button class="f openQuests top" aria-label="Задания"><i data-icon="scroll"></i><span>Задания</span></button><div id="purse0" class="f chip"></div><button id="openLang" class="f sq" aria-label="Язык"><i data-icon="globe"></i></button><button class="f sq openSet" aria-label="Настройки"><i data-icon="gear"></i></button></div>
+  <div id="top"><button class="f openQuests top" aria-label="Задания"><i data-icon="scroll"></i><span>Задания</span></button><div id="purse0" class="f chip"></div><button id="openMail" class="f sq" aria-label="Почта"><i data-icon="mail"></i></button><button id="openLang" class="f sq" aria-label="Язык"><i data-icon="globe"></i></button><button class="f sq openSet" aria-label="Настройки"><i data-icon="gear"></i></button></div>
   <div id="picks"><button id="maps" class="f tile"></button><button id="guns" class="f tile"></button><button id="heroes" class="f tile openLeaders"></button></div>
   <div id="deals" aria-label="Специальные предложения"></div>
   <button id="who" class="f"></button>
@@ -113,6 +114,10 @@
   <div class="bar"><div id="qTabs" role="tablist"></div><div id="qPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
   <div id="board"></div>
 </section>
+<section class="screen" id="mail" role="dialog" aria-label="Почта" hidden>
+  <div class="bar"><h2>Почта</h2><div id="mailPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <div id="post"><div id="mailList"></div><article id="letter" tabindex="0"></article></div>
+</section>
 <section class="screen" id="offer" role="dialog" tabindex="-1" aria-label="Специальное предложение" hidden>
   <div class="bar"><h2>Специальное предложение</h2><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
   <div class="stall"></div>
@@ -130,8 +135,8 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=e1a781b6c6"></script>
-<script src="js/words.js?v=cbed7beb7b"></script>
+<script src="js/config.js?v=c801017a66"></script>
+<script src="js/words.js?v=e05c38d160"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=a21c7e8267"></script>
@@ -144,19 +149,20 @@
 <script src="js/sfx.js?v=3e0f65b2d6"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=b215c7e879"></script>
-<script src="js/icon-pics.js?v=ddbe45dc03"></script>
+<script src="js/icon-pics.js?v=ee2ae1de51"></script>
 <script src="js/icons.js?v=bd220e43d4"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
 <script src="js/settings.js?v=bb89d1db80"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
 <script src="js/quests.js?v=9586152514"></script>
+<script src="js/mail.js?v=1f940bfd0d"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=d1b950ab17"></script>
 <script src="js/intro.js?v=0cfac12564"></script>
-<script src="js/game.js?v=a54cac99a1"></script>
+<script src="js/game.js?v=0af6702eb1"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

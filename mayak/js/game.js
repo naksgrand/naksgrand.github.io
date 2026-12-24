@@ -877,6 +877,7 @@ for (const k of ['go', 'go2', 'go3', 'start', 'again', 'restart']) click(k, star
 $('tPause').addEventListener('pointerdown', () => setMode('pause'));
 document.querySelectorAll('.openQuests').forEach(b => b.onclick = () => QUESTS.open(() => b.focus({ preventScroll: true })));
 document.querySelectorAll('.openLeaders').forEach(b => b.onclick = () => LEADERS.open(() => b.focus({ preventScroll: true }), mode === 'over'));
+click('openMail', () => MAIL.open(() => $('openMail').focus({ preventScroll: true })));
 click('openLang', () => LANG.open(() => $('openLang').focus({ preventScroll: true })));
 document.querySelectorAll('.openSet').forEach(b => b.onclick = () => SETTINGS.open(() => b.focus({ preventScroll: true })));
 // телефон: игра на весь экран и боком, если браузер это разрешает
@@ -888,6 +889,7 @@ addEventListener('keydown', e => {
   if (SETTINGS.isOpen) { if (e.code === 'Escape') SETTINGS.close(); return; }
   if (LANG.isOpen) { if (e.code === 'Escape') LANG.close(); return; }
   if (QUESTS.isOpen) { if (e.code === 'Escape') QUESTS.close(); return; }
+  if (MAIL.isOpen) { if (e.code === 'Escape') MAIL.close(); return; }
   if (LEADERS.isOpen) { if (e.code === 'Escape') LEADERS.close(); return; }
   if (!$('offer').hidden) { if (e.code === 'Escape') closeOffer(); return; }
   if (mode === 'intro') { if (e.code === 'Escape') INTRO.skip(); return; }
@@ -968,7 +970,7 @@ function stroll(dt) {
   }
 }
 let prev = 0, slow = 0, quiet = 0, raf = true, due = 0, seen = 0, seenT = 0;
-menuScene(); drawPics(); labels(); initQuests(); initLessons(); LEADERS.init({ best(v) { if (v > best) { best = v; store.set('mayak-best', v); if (mode === 'menu') labels(); } } }, best); setTouch(touchMode); applySettings(OPT()); greet();
+menuScene(); drawPics(); labels(); MAIL.init({ purse: wallet, pay(v) { gems += v; save(); labels(); } }, !best && INTRO.due); initQuests(); initLessons(); LEADERS.init({ best(v) { if (v > best) { best = v; store.set('mayak-best', v); if (mode === 'menu') labels(); } } }, best); setTouch(touchMode); applySettings(OPT()); greet();
 // какая музыка сейчас нужна: меню, своя у каждой карты, у босса отдельная; гибель героя обрывает её
 function soundscape(dt) {
   if (mode === 'intro') { SOUND.music(INTRO.song, INTRO.soft); return; }

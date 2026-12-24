@@ -1,0 +1,37 @@
+/* Почта: слева список писем на доске, справа открытое письмо на бумаге */
+#mail{display:flex;flex-direction:column;gap:10px;z-index:4;background:rgba(9,36,44,.96)}
+#mail h2{flex:1}
+#mailPurse{font-size:20px;color:#ffd75e;min-height:46px}
+#post{flex:1;min-height:0;display:grid;grid-template-columns:minmax(210px,34%) 1fr;gap:12px;padding:14px;--cut:14px;color:var(--brown);
+  background:repeating-linear-gradient(180deg,rgba(255,220,160,.1) 0 2px,transparent 2px 44px,rgba(40,18,4,.42) 44px 47px),linear-gradient(100deg,#94623a 0 34%,#8a5932 34.1% 71%,#7f512c 71.1%);
+  box-shadow:inset 0 0 0 6px #5b3719,inset 0 -6px 0 6px #46290f;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+#mailList,#letter{overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b98d4e transparent}
+#mailList{display:flex;flex-direction:column;gap:7px}
+.envl{flex:none;border:0;display:flex;align-items:center;gap:9px;min-height:60px;padding:6px 10px;text-align:left;background:#cdb98f;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.envl.fresh{background:linear-gradient(112deg,#fff3c4 0 24%,transparent 24.2%),#ffe08a}
+.envl[aria-pressed=true]{background:linear-gradient(112deg,#fff8e3 0 24%,transparent 24.2%),var(--paper)}
+.envl:focus-visible{outline-offset:-4px;outline-color:var(--sea)}
+.envl>.ico{width:38px;height:38px}.envl>.ico:last-child{width:28px;height:28px}
+.envl>span:not(.ico){flex:1}
+.envl b{display:block;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.envl small,#letter small{display:block;font-size:14px;font-weight:500;line-height:1.2}
+#letter{padding:12px 18px 14px;background:var(--paper);font-size:16px;line-height:1.35}
+#letter header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+#letter header img{width:54px;height:54px;object-fit:cover;object-position:50% 0;background:var(--sea);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#letter h3{font-size:clamp(18px,2.4vw,26px);overflow-wrap:anywhere}
+#letter h4{margin:12px 0 4px;font-size:16px;font-weight:800;color:#24596a}
+#letter ul{margin:0;padding:0;list-style:none}
+#letter li{position:relative;padding-left:18px;margin-top:4px}
+#letter li::before{content:"";position:absolute;left:2px;top:.42em;width:9px;height:9px;background:var(--coat);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#letter .sign{margin-top:12px;font-weight:700}
+.gift{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;background:#e9d6ff;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.gift.off{background:#e3d2a8}
+.gift>.ico{width:48px;height:48px}.gift>div{flex:1}.gift div b{display:block;line-height:1.2}
+.gift div>span{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:800;line-height:1.2;color:#5b2ea3}.gift div .ico{width:22px;height:22px}
+.gift em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700}
+.gift button.pay.f{font-size:17px;padding:0 20px var(--e)}
+@media(max-height:480px){#mail{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb));gap:6px}#mail .f.sq{width:50px;min-height:50px}}
+@media(orientation:portrait) and (max-width:700px){#post{grid-template:auto 1fr/1fr}#mailList{max-height:26vh}#mail h2{font-size:22px}#mailPurse{font-size:16px;padding:0 10px;gap:6px}}
+@media(min-width:1100px) and (min-height:640px){#post{padding:22px;gap:18px}#letter{font-size:19px;padding:20px 28px}.envl{min-height:78px}.envl b{font-size:18px}.envl small,#letter small{font-size:16px}#letter h4{font-size:19px}#letter header img{width:76px;height:76px}#mailPurse{font-size:24px;min-height:54px}}
+/* край листа тает: видно, что письмо можно листать дальше */
+#letter::after{content:"";display:block;position:sticky;bottom:-14px;height:30px;margin:-10px -18px -14px;pointer-events:none;background:linear-gradient(rgba(253,238,203,0),var(--paper))}

@@ -71,5 +71,10 @@
   .bid{height:58px;padding-bottom:calc(var(--e) + 1px)}.bid>.ico{width:46px;height:46px;bottom:calc(var(--e) + 32px)}#deals{top:calc(var(--gap) + var(--st) + 80px)}
   #record{padding-top:3px;padding-bottom:4px}.tile .ico{width:56px;height:56px}
 }
-/* узкий телефон боком: у «Заданий» только значок, иначе они заходят на вывеску */
-@media(orientation:landscape) and (max-width:760px){#logo{--w:clamp(180px,min(33vw,72vh),300px)}#top .openQuests>span:not(.new){display:none}#top .openQuests{width:56px;padding:0 0 var(--e)}}
+/* телефон боком: у «Заданий» только значок, иначе верхняя строка заходит на вывеску */
+@media(orientation:landscape) and (max-width:1000px),(max-width:700px){#top .openQuests>span:not(.new){display:none}#top .openQuests{width:56px;padding:0 0 var(--e)}}
+@media(orientation:landscape) and (max-width:760px){#logo{--w:clamp(180px,min(33vw,72vh),300px)}}
+/* пять кнопок сверху на узком экране: всё чуть меньше и плотнее */
+@media(max-width:760px){#top{gap:6px}#top .f{min-height:48px}#top .sq,#top .openQuests{width:46px}#top i[data-icon]{width:28px;height:28px}#purse0{font-size:16px;padding:0 9px 5px 7px;gap:5px}#purse0 .ico{width:24px;height:24px}}
+@media(orientation:portrait) and (max-width:480px){#top{gap:5px}#top .sq,#top .openQuests{width:42px}#purse0{font-size:14px;padding:0 7px 5px 5px;gap:3px}#purse0 .ico{width:20px;height:20px}}
+@media(orientation:portrait) and (max-width:360px){#top{gap:3px}#top .sq,#top .openQuests{width:36px}#top i[data-icon]{width:24px;height:24px}}
