@@ -73,6 +73,11 @@ const INTRO = (() => {
   }
   function arm(side, x, y, z, bend) { const h = g.hero; h.j['arm' + side].rotation.set(x, y, z); h.bend['arm' + side].value.x = bend; }
   function sit(knee = 1.35, thigh = -1.45, wide = 0.12) { const h = g.hero; for (const [k, s] of [['L', 1], ['R', -1]]) { h.j['leg' + k].rotation.set(thigh, 0, s * wide); h.bend['leg' + k].value.x = knee; } }
+  function legs(w, thighL, kneeL, thighR, kneeR) { const h = g.hero; for (const [k, a, b] of [['L', thighL, kneeL], ['R', thighR, kneeR]]) { const r = h.j['leg' + k].rotation, v = h.bend['leg' + k].value; r.x = mix(r.x, a, w); v.x = mix(v.x, b, w); } }
+  // посадка в лодку: q = 0 стоит на дне, q = 1 сидит на скамье; ступни при этом остаются на месте
+  const HOP = 1.3, LAND = 1.92, seat = q => mix(0.15, -0.28, q), inBoat = q => props.boat.position.y + mix(0.14, -0.06, q), from = () => { const p = at(-0.7); return Math.max(g.ground(p.x, p.z), 0) - 0.12; };
+  const settle = t => t < LAND ? 0.4 : mix(mix(0.4, 0.8, part(t, LAND, LAND + 0.14)) - 0.2 * part(t, LAND + 0.14, LAND + 0.36), 1, part(t, LAND + 0.36, LAND + 0.75));
+  function carry(r, l, wide, bend) { arm('R', r, 0, -wide, bend); arm('L', l, 0, wide, bend); g.axe.visible = g.gun.visible = true; hold(g.axe, 'R', r + bend + 1.65, 0, 0, 0.06); hold(g.gun, 'L', l + bend + 1.55, 0, 0, 0.05, 0.1); }
   function bare() { g.gun.visible = g.axe.visible = false; }
   function paddle(w) { // гребёт одним веслом то слева, то справа
     const s = Math.sin(w); arm('L', -1.25 - s * 0.25, -0.35, 0, -0.45); arm('R', -1.25 + s * 0.25, 0.35, 0, -0.45); const o = props.oar; if (o.parent !== g.hero.top) g.hero.top.add(o); o.visible = true; o.position.set(s * 0.12, 1.0 + Math.abs(s) * 0.05, 0.72 + Math.cos(w) * 0.12); o.rotation.set(Math.cos(w) * 0.25, 0, s * 1.05);
@@ -108,13 +113,21 @@ const INTRO = (() => {
         tentacle(V(3.5, -3, -38), V(6.5, 8 - (1 - r) * 13, -38), V(2.5 + off * 5, 18 - (1 - r) * 20 - off * 8, -33 - off * 3), e, { wrap: mix(1.3, mix(2.0, 0.85, part(t, 2.35, 2.6)), grip), turn: mix(3.4, 8.4, grip), from: mix(1.2, 0.3, grip), tilt: 1.7 * grip, r0: 1.5, r1: 0.26, split: 0.6 }); if (t > 2.35) fire(e.x, e.y + 0.2, e.z, 1.1); if (t > 1.55 && t < 2.35) { jolt = Math.max(jolt, 0.05); if (Math.random() < 0.3) g.burst(LAMP.x + rnd(-1, 1), 11, LAMP.z + 1, '#ffe9a8', 1, 3, 0.12); } }, pose: tea },
     { // темно
       d: 3.7, cam: () => [[0.9, 1.75, -17.2], [-1.25, 1.75, -21.5], [0.5, 1.65, -17.9], [-1.3, 1.7, -21.5]], cues: [[1.05, say('Даже чай не дали допить!', -1)], [1.05, () => { jolt = 0.12; }], [3.3, hush]], pose: tea },
-    { // бежит к лодке
-      d: 2.1, cam: () => [[...at(7.6, -5, 2)], [...at(-4, 1.4, 1.7)], [...at(7, -4.4, 1.9)], [...at(-1.5, 0.8, 1.6)]], cues: [[0, () => { armed = true; }], [1.62, play('land')]],
-      start() { boat(at(1.6), 0); }, run() { const k = clamp(t / 1.65), jump = clamp((t - 1.3) / 0.35), p = at(mix(-10.5, 1.4, k), mix(1.5, 0, k)); stand(p, OUT, Math.sin(OUT) * 6.6 * (k < 1), Math.cos(OUT) * 6.6 * (k < 1)); boat(at(1.6 + part(t, 1.65, 2.1) * 0.5), t > 1.65 ? Math.sin((t - 1.65) * 14) * 0.1 : 0); lift = Math.sin(jump * Math.PI) * 0.9 + jump * 0.45; }, pose() { g.hero.g.position.y = Math.max(g.hero.g.position.y, 0) + lift; } },
-    { // «А ну верни!»
+    { // бежит к лодке, прыгает и садится на скамью
+      d: 3.2, cam: () => [[...at(7.6, -5, 2)], [...at(-4, 1.4, 1.5)], [...at(7.6, -4, 1.7)], [...at(1.9, 0.2, 0.5)]],
+      cues: [[0, () => { armed = true; }], [HOP, play('swing')], [LAND, () => { SOUND.play('land'); for (const s of [-1.1, 1.1]) { const p = at(2.2, s); chop(p.x, p.z, 0.5); } }]],
+      run() { const u = clamp(t / HOP), fly = clamp((t - HOP) / (LAND - HOP)), q = settle(t), o = 2.1 + 0.7 * part(t, LAND, this.d), dip = t > LAND ? Math.exp(-(t - LAND) * 3.2) * Math.sin((t - LAND) * 11) : 0;
+        boat(at(o), dip * 0.1, dip * 0.2); const from = -0.7, to = o + seat(q), p = at(fly > 0 ? mix(from, to, fly) : mix(-9.6, from, u), mix(1.5, 0, u)); stand(p, OUT, u < 1 ? Math.sin(OUT) * 6.6 : 0, u < 1 ? Math.cos(OUT) * 6.6 : 0); },
+      pose() { const h = g.hero, fly = clamp((t - HOP) / (LAND - HOP)), push = part(t, HOP - 0.16, HOP), air = Math.sin(fly * Math.PI), q = settle(t), w = Math.sin(t * 15) * (1 - push), down = part(t, LAND - 0.12, LAND + 0.5);
+        if (fly <= 0) { h.g.position.y -= 0.12 * push; legs(push, -0.75, 1.25, -0.1, 0.9); }
+        else { const reach = part(fly, 0.35, 0.95); h.g.position.y = fly < 1 ? mix(from(), inBoat(q), fly) + 2.9 * fly * (1 - fly) : inBoat(q); legs(1, mix(mix(-0.75, -1.35, part(fly, 0, 0.3)), -1.4 * q, reach), mix(1.25, 1.2 * q, reach), mix(-0.1, -1.4 * q, reach), mix(0.9, 1.2 * q, reach)); }
+        h.top.rotation.x += 0.22 * push * (1 - fly) + 0.4 * q * (1 - part(t, LAND + 0.3, LAND + 0.75)) * (fly > 0.6);
+        carry(mix(mix(-0.5 + w * 0.8, -2.2, air), -0.75, down), mix(mix(-0.5 - w * 0.8, -1.7, air), -0.6, down), 0.12 + 0.75 * air, mix(-0.9, -0.35, air)); } },
+    { // «А ну верни!»: встаёт со скамьи и грозит ножом
       d: 2.5, cam: () => [[...at(-3.4, 2.2, 2.3)], [...at(8, -3.3, 2.5)], [...at(-2.8, 1.9, 2.4)], [...at(9, -3.6, 2.7)]], cues: [[0.35, say('А ну верни!', 1)], [1.1, play('roar-captain', { v: 0.7, rate: 1.25 })], [2.3, hush]],
-      start() { captain(14, -8.6, OUT + Math.PI); }, run(dt) { const p = at(14 + t * 1.1, -8.6); boss.x = p.x; boss.z = p.z; boss.phase += dt * 4; boat(at(2.3), Math.sin(t * 3) * 0.05); stand(at(2.2), OUT + 0.4); lift = 0; thief(0.4); },
-      pose() { g.hero.g.position.y = props.boat.position.y + 0.14; const w = Math.sin(t * 13) * 0.16 * part(t, 0.2, 0.5); arm('R', -2.75 + w, 0, -0.25, -0.2); arm('L', -1.35, -0.2, 0, -0.2); g.axe.visible = g.gun.visible = true; hold(g.axe, 'R', -1.2 + w, 0, 0, 0.06); hold(g.gun, 'L', 0, 0, 0, 0.05, 0.1); } },
+      start() { captain(14, -8.6, OUT + Math.PI); }, run(dt) { const p = at(14 + t * 1.1, -8.6); boss.x = p.x; boss.z = p.z; boss.phase += dt * 4; boat(at(2.8), Math.sin(t * 3) * 0.05); stand(at(2.8 + seat(1 - part(t, 0, 0.5))), OUT + 0.4 * part(t, 0, 0.5)); thief(0.4); },
+      pose() { const up = part(t, 0, 0.5), q = 1 - up, w = Math.sin(t * 13) * 0.16 * part(t, 0.4, 0.7); g.hero.g.position.y = inBoat(q); legs(1, -1.4 * q, 1.2 * q, -1.4 * q, 1.2 * q); g.hero.top.rotation.x += 0.3 * Math.sin(up * Math.PI);
+        arm('R', mix(-0.75, -2.75, up) + w, 0, -0.12 - 0.13 * up, mix(-0.9, -0.2, up)); arm('L', mix(-0.6, -1.35, up), -0.2 * up, 0.12 * q, mix(-0.9, -0.2, up)); g.axe.visible = g.gun.visible = true; hold(g.axe, 'R', mix(0, -1.2, up) + w, 0, 0, 0.06); hold(g.gun, 'L', mix(-0.2, 0, up), 0, 0, 0.05, 0.1); } },
     { // погоня и шлепок: щупальце встаёт за спиной
       d: 4.5, cam: () => [[...at(30, -4.8, 1.8)], [...at(22, -0.4, 1.9)], [...at(29.8, -4.6, 1.3)], [...at(21.6, 0, 2.7)]], cues: [[1.35, play('bubble', { v: 1.4 })], [1.5, () => { const p = at(18.6, 0.8); chop(p.x, p.z, 0.8); }], [3.0, play('whoosh')], [3.2, slap]],
       start() { props.boat.visible = true; armed = false; S().foes = S().foes.filter(f => f !== boss); boss = null; }, run(dt) {
@@ -135,8 +148,8 @@ const INTRO = (() => {
       start() { stand(at(-2.6), OUT + 0.5); S().foes = []; }, run() { if (t > this.d - 0.75) { const p = head(); iris = { from: 1, to: 0, t: clamp((t - this.d + 0.75) / 0.7), x: p[0], y: p[1], hold: true }; } },
       pose() { const k = part(t, 0.1, 0.55); if (k < 1) { beach(1 - k); return; } props.oar.visible = false; const a = Math.sin(clamp((t - 0.55) / 0.3) * Math.PI); look(0.16, 0); g.hero.g.scale.setScalar(1 + a * 0.06); } },
   ];
-  let armed = false, lift = 0;
-  function boat(p, roll) { const b = props.boat; b.visible = true; b.position.set(p.x, -0.78 + Math.sin(time * 2.2) * 0.06, p.z); b.rotation.set(Math.sin(time * 1.7) * 0.04, OUT, roll); }
+  let armed = false;
+  function boat(p, roll, dip = 0) { const b = props.boat; b.visible = true; b.position.set(p.x, -0.78 + Math.sin(time * 2.2) * 0.06 - dip, p.z); b.rotation.set(Math.sin(time * 1.7) * 0.04, OUT, roll); }
   function steal() { g.lamp(false); dark = 1; jolt = 0.4; SOUND.play('steal'); g.burst(LAMP.x, LAMP.y, LAMP.z + 1, '#ffe9a8', 26, 8, 0.2); }
   function slap() { const p = at(23.2, 0, -0.4); jolt = 0.7; props.boat.visible = false; smash(p); chop(p.x, p.z, 1.9); chop(p.x, p.z, 1.3); SOUND.play('crack'); SOUND.play('boom', { v: 0.7 }); }
   function beach(k = 1) { // сидит на песке, весло стоит в руке
@@ -161,7 +174,7 @@ const INTRO = (() => {
   // ---------- ход сценки ----------
   function begin(done) {
     next = done; on = true; time = 0; n = -1; props = props || build(); g.scene.add(props.all); for (const k of ['boat', 'oar', 'fire', 'tea']) props[k].visible = false; for (const c of props.chips) c.o.visible = c.live = false;
-    armed = false; lift = 0; dark = 0; bolt = 0; jolt = 0; boss = null; zombies.length = 0; g.lamp(true); g.mood(NIGHT); g.weather('rain'); SOUND.map('dark'); g.headY = g.hero.j.head.position.y; $('intro').hidden = false; iris = { from: 0, to: 1, t: 0, x: innerWidth / 2, y: innerHeight / 2 }; hush(); cut(0); irisDraw();
+    armed = false; dark = 0; bolt = 0; jolt = 0; boss = null; zombies.length = 0; g.lamp(true); g.mood(NIGHT); g.weather('rain'); SOUND.map('dark'); g.headY = g.hero.j.head.position.y; $('intro').hidden = false; iris = { from: 0, to: 1, t: 0, x: innerWidth / 2, y: innerHeight / 2 }; hush(); cut(0); irisDraw();
   }
   function cut(i) { n = i; t = 0; fired = 0; const s = SHOTS[i]; if (s.start) s.start(); }
   function step(dt) {
