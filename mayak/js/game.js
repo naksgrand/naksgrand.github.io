@@ -241,13 +241,14 @@ function wield(id) { // холодное оружие в руки
 reset();
 const pointer = { x: innerWidth / 2, y: innerHeight / 2, down: false }, keys = {}, sticks = [null, null]; let axeAsk = false, padWas = {};
 
+const rise = (k, id = MAP.id) => 1 + MAP_IDS.indexOf(id) * C.rise[k]; // во сколько раз враги этой карты сильнее (или щедрее), чем на первой
 function spawn(type, x, z) {
   if (x === undefined) { let i = 0; do { // кольцо вокруг героя; за берегом точка сдвигается к кромке воды
       const q = rnd(6.283), d = rnd(C.arena.spawnMin, C.arena.spawnMax); x = S.x + Math.cos(q) * d; z = S.z + Math.sin(q) * d;
       const a = Math.atan2(z, x), lim = shore(a) + 1.1, l = Math.hypot(x, z); if (l > lim) { x *= lim / l; z *= lim / l; }
     } while (++i < 12 && Math.hypot(x - S.x, z - S.z) < 12); }
   const c = C.enemies[type] || C.bosses[type], f = { type, c, x, z, hp: c.hp, sp: c.speed * rnd(0.85, 1.2), kx: 0, kz: 0, yaw: Math.atan2(-x, -z), phase: rnd(6), flash: 0, hitT: 0, state: 'go', t: rnd(1, 2.5), size: (c.size || 1) * (c.big ? 1 : rnd(0.94, 1.12)), armor: c.armor || 0, clang: 0, side: rnd() < 0.5 ? -1 : 1, sway: rnd(6), born: 0, dx: 0, dz: 0, chk: 2, cx: x, cz: z, ghost: 0, max: c.hp, turn: 0 };
-  const T = C.tough; if (!c.boss && S.wave >= T.from && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + (S.wave - T.from + 1) * T.per); // с волной враги крепче
+  const T = C.tough; if (!c.boss && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + Math.max(0, S.wave - T.from + 1) * T.per) * rise('hp'); // с волной и с каждой картой враги крепче
   S.foes.push(f); const y = groundY(x, z); burst(x, y < -0.3 ? -0.5 : 0.1, z, y < -0.3 ? MAP.foam : MAP.dirt, y < -0.3 ? 5 : 8, 3); FX.dust(x, z, MAP.dirt, 5, 0.85); return f;
 }
 function burst(x, y, z, color, n, power, size = 0.16) {
@@ -279,7 +280,7 @@ function gore(f, dx, dz, power) { // кровь, пятно и разлетаю�
       vx: dx * power * rnd(0.5, 1.2) + Math.cos(a) * 2, vy: rnd(2.5, 7) * (k === 'head' ? 1.3 : 1), vz: dz * power * rnd(0.5, 1.2) + Math.sin(a) * 2, rx: rnd(6), ry: f.yaw, rz: 0, wx: rnd(-9, 9), wz: rnd(-9, 9), life: rnd(1.6, 2.6), floor: big ? 0.35 : 0.14 }); }
 }
 function dropCoins(f, dx, dz) {
-  const q = f.gift || C.coins[f.type], v = Math.floor(q) + (rnd() < q % 1 ? 1 : 0), n = Math.min(v, 6);
+  const q = f.gift || C.coins[f.type] * rise('coins'), v = Math.floor(q) + (rnd() < q % 1 ? 1 : 0), n = Math.min(v, 6);
   for (let i = 0; i < n; i++) { const cost = Math.floor(v / n) + (i < v % n ? 1 : 0); if (S.money.length > 400) { S.money[i].v += cost; continue; }
     const a = rnd(6.283), p = rnd(1, 2.5) + n * 0.4; S.money.push({ x: f.x, y: groundY(f.x, f.z) + 1, z: f.z, vx: Math.cos(a) * p + dx * 2, vy: rnd(4, 6.5), vz: Math.sin(a) * p + dz * 2, v: cost, t: 0, sp: 0, pull: false, w: rnd(6) }); }
 }
@@ -301,13 +302,13 @@ function heal(v) { S.hp = Math.min(S.max, S.hp + cure(v)); SOUND.play('heart'); 
 function callBoss() {
   const { id, lap } = C.bossOf(S.wave), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
   do { const a = Math.hypot(S.x, S.z) > 12 ? Math.atan2(-S.z, -S.x) + rnd(-0.7, 0.7) : rnd(6.283); x = S.x + Math.cos(a) * 14; z = S.z + Math.sin(a) * 14; } while (++i < 30 && (Math.hypot(x, z) > R * 0.85 || walls.some(o => Math.hypot(x - o.x, z - o.z) < o.r + (o.flat || barrels.length ? 2.5 : 4.5))));
-  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp); f.t = 0.4; f.last = '';
+  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp')); f.t = 0.4; f.last = '';
   banner(c.name, c.hint); SOUND.roar(f); shake = 0.9; buzz(120); burst(x, 0.3, z, MAP.dirt, 34, 8, 0.4);
 }
 function bossDown(f) {
   const c = f.c; S.boss = null; S.bosses++; S.marks = []; S.lanes = []; S.orbs = []; S.todo = []; S.queue = []; S.rout = true; // остальные зомби гибнут вместе с боссом
   for (let i = 0; i < 4; i++) S.blasts.push({ x: f.x + rnd(-1.5, 1.5), z: f.z + rnd(-1.5, 1.5), r: rnd(2.5, 4.5), t: -i * 0.08 });
-  const n = 26; for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(c.coins / n) + (i < c.coins % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
+  const n = 26, pay = Math.round(c.coins * rise('coins')); for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(pay / n) + (i < pay % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
   for (const s of [-1, 1]) S.hearts.push({ x: f.x + s * 1.6, z: f.z, t: 20 });
   shake = 1.1; stop = 0.3; SOUND.play('boom'); SOUND.play('win'); buzz(200); banner(tr('Победа!'), tr(f.type === 'jelly' ? '{0} повержена' : '{0} повержен', c.name));
   if (!beaten.has(f.type)) { beaten.add(f.type); store.set('mayak-bosses', [...beaten].join(',')); QUESTS.best('kinds', beaten.size); }
@@ -407,6 +408,7 @@ function chain(x, z, G, from) { // молния перескакивает на 
 }
 function hurt(x, z, dmg, by) { // by: кто ударил, для совета в итогах боя
   if (S.safe > 0 || S.dead || mode !== 'play') return;
+  if (by !== 'rock') dmg = Math.round(dmg * rise('damage')); // камни, гейзеры и молнии настроены у каждой карты отдельно
   S.by = by || S.boss?.type || ''; S.hp = Math.max(S.teach ? C.enemies.walker.damage : 0, S.hp - dmg); S.safe = C.hero.safeTime; S.combo = 0; S.clean = 0; S.bled = true; shake = 0.8; stop = 0.08; if (S.hp > 0) SOUND.play('hurt'); buzz(70); $('hurt').style.opacity = 0.9; burst(S.x, 1.2, S.z, '#ff4b5c', 14, 5);
   const d = Math.hypot(S.x - x, S.z - z) || 1; S.vx += (S.x - x) / d * 14; S.vz += (S.z - z) / d * 14;
   for (const f of S.foes) { const q = Math.hypot(f.x - S.x, f.z - S.z); if (q < 3.5) { f.kx += (f.x - S.x) / (q || 1) * 9 * f.c.push; f.kz += (f.z - S.z) / (q || 1) * 9 * f.c.push; } }
@@ -807,7 +809,7 @@ $('deals').onclick = e => { const b = e.target.closest('button'); if (!b) return
 function openAtlas() { mapNew = false; save(); fillAtlas(); setMode('atlas'); $('atlas').querySelector('.sel').scrollIntoView({ block: 'nearest', inline: 'center' }); }
 function fillAtlas() {
   $('cards').replaceChildren(...MAP_IDS.map(id => { const m = C.maps[id], ok = isOpen(id), e = document.createElement('button'); e.dataset.id = id; e.className = 'place' + (id === ground ? ' sel' : '') + (ok ? '' : ' shut'); e.setAttribute('aria-pressed', id === ground); if (!ok) e.setAttribute('aria-disabled', true);
-    e.innerHTML = `<span class="view"><img alt="" src="${MAP_PICS[id]}">${ok ? '' : ico('lock')}</span><b>${m.name}</b>` + (ok ? `<small>${m.about}</small><em>${waves[id] ? tr('Рекорд: волна {0}', waves[id]) : tr('Ещё не играли')}</em>` : `<small>${tr('Отбейте {0} волн за один бой {1}', m.need, C.maps[prevMap(id)].on)}</small><em>${isOpen(prevMap(id)) ? tr('Лучший бой: {0} из {1}', Math.max(0, (waves[prevMap(id)] || 0) - 1), m.need) : tr('Сначала откройте ту карту')}</em>`);
+    e.innerHTML = `<span class="view"><img alt="" src="${MAP_PICS[id]}">${ok ? '' : ico('lock')}<i>${tr('Сложность {0}', MAP_IDS.indexOf(id) + 1)}</i>${rise('coins', id) > 1 ? `<i>${COIN}+${Math.round((rise('coins', id) - 1) * 100)}%</i>` : ''}</span><b>${m.name}</b>` + (ok ? `<small>${m.about}</small><em>${waves[id] ? tr('Рекорд: волна {0}', waves[id]) : tr('Ещё не играли')}</em>` : `<small>${tr('Отбейте {0} волн за один бой {1}', m.need, C.maps[prevMap(id)].on)}</small><em>${isOpen(prevMap(id)) ? tr('Лучший бой: {0} из {1}', Math.max(0, (waves[prevMap(id)] || 0) - 1), m.need) : tr('Сначала откройте ту карту')}</em>`);
     e.onclick = () => pickMap(id); return e; }));
 }
 function pickMap(id) {

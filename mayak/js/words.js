@@ -483,6 +483,7 @@ WASD или стрелки ¦ WASD or arrows ¦ WASD o flechas ¦ WASD ou setas 
 Рекорд: волна {0} ¦ Best: wave {0} ¦ Récord: oleada {0} ¦ Recorde: onda {0} ¦ Rekord: Welle {0} ¦ Record : vague {0} ¦ Rekor: dalga {0} ¦ 纪录：第{0}波 ¦ 最高：ウェーブ{0} ¦ 최고: 웨이브 {0}
 Ещё не играли ¦ Not played yet ¦ Aún sin jugar ¦ Ainda não jogado ¦ Noch nicht gespielt ¦ Pas encore jouée ¦ Henüz oynanmadı ¦ 尚未游玩 ¦ 未プレイ ¦ 아직 안 해봄
 Отбейте {0} волн за один бой {1} ¦ Survive {0} waves in one run {1} ¦ Supera {0} oleadas en una partida {1} ¦ Sobreviva a {0} ondas em uma partida {1} ¦ Überstehe {0} Wellen in einem Kampf {1} ¦ Repoussez {0} vagues en un combat {1} ¦ {1} tek savaşta {0} dalga püskürt ¦ {1}一局击退{0}波 ¦ {1}1回のバトル中に{0}ウェーブ撃退 ¦ {1} 한 판에 웨이브 {0}개 막기
+Сложность {0} ¦ Difficulty {0} ¦ Dificultad {0} ¦ Dificuldade {0} ¦ Schwierigkeit {0} ¦ Difficulté {0} ¦ Zorluk {0} ¦ 强度 {0} ¦ 難易度 {0} ¦ 난이도 {0}
 Лучший бой: {0} из {1} ¦ Best run: {0} of {1} ¦ Mejor partida: {0} de {1} ¦ Melhor partida: {0} de {1} ¦ Bester Kampf: {0} von {1} ¦ Meilleur combat : {0} sur {1} ¦ En iyi savaş: {0} / {1} ¦ 最佳一局：{0}/{1} ¦ ベスト：{0}/{1} ¦ 최고 기록: {0}/{1}
 Сначала откройте ту карту ¦ Unlock that map first ¦ Primero abre ese mapa ¦ Abra aquele mapa primeiro ¦ Schalte erst jene Karte frei ¦ Ouvrez d'abord cette carte ¦ Önce o haritayı aç ¦ 请先解锁那张地图 ¦ 先にそのマップを開放しよう ¦ 먼저 그 지도를 여세요
 Новый рекорд! ¦ New record! ¦ ¡Nuevo récord! ¦ Novo recorde! ¦ Neuer Rekord! ¦ Nouveau record ! ¦ Yeni rekor! ¦ 新纪录！ ¦ 新記録！ ¦ 신기록!

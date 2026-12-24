@@ -203,7 +203,10 @@ body:not(.play) #banner{visibility:hidden}
 .view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shut .view img{filter:grayscale(.45) brightness(.72)}
 .view .ico{position:relative;width:44px;height:44px}
-.place b{font:400 clamp(15px,2vw,24px)/1.1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;margin:9px 0 3px}
+.view i{position:absolute;left:0;top:0;font-style:normal;font-size:13px;font-weight:700;line-height:1;color:var(--ink);background:rgba(9,36,44,.86);padding:6px 9px 6px 11px;display:flex;align-items:center;gap:4px}
+.view i+i{top:auto;bottom:0;color:#ffd75e}
+.view i .ico{width:15px;height:15px}
+.place b{font:400 clamp(15px,2vw,24px)/1.1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;margin:9px 0 3px;overflow-wrap:anywhere}
 .place small{font-size:14px;font-weight:500;line-height:1.25;min-height:2.5em}
 .place em{font-style:normal;font-size:14px;line-height:1.2;font-weight:700;margin-top:4px;min-height:2.4em}
 .place.no{animation:no .3s}
