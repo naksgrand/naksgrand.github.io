@@ -30,14 +30,14 @@ const CONFIG = {
                cannon: { near: 2.6, reach: 18, damage: 10, blast: 3.4, every: 9 } }, // near: с какого расстояния срабатывает, every: перезарядка, сек
     swamp:   { name: 'Туманная топь', on: 'в Туманной топи', about: 'В грязи вязнут все', need: 11, radius: 39, mix: { spitter: 1.6, diver: 1.3, runner: 0.8 }, hint: 'Обходите грязь или заманивайте в неё зомби', bosses: ['toad', 'mosquito', 'kikimora', 'croc'],
                mud: 0.55 }, // во сколько раз медленнее в грязи; боссам она не мешает
-    park:    { name: 'Луна-парк', on: 'в Луна-парке', about: 'Синие круги разгоняют вас', need: 11, radius: 38, mix: { runner: 1.6, bomber: 1.4, walker: 0.85 }, hint: 'Пробегите по синему кругу, чтобы ускориться',
+    park:    { name: 'Луна-парк', on: 'в Луна-парке', about: 'Синие круги разгоняют вас', need: 11, radius: 38, mix: { runner: 1.6, bomber: 1.4, walker: 0.85 }, hint: 'Пробегите по синему кругу, чтобы ускориться', bosses: ['clown', 'strongman', 'carousel', 'ringmaster'],
                boost: { speed: 1.65, time: 1.8 } },
-    seabed:  { name: 'Морское дно', on: 'на Морском дне', about: 'Из расщелин бьют гейзеры', need: 11, radius: 39, mix: { diver: 1.8, spitter: 1.3, brute: 1.2 }, hint: 'Заманивайте зомби к гейзерам',
+    seabed:  { name: 'Морское дно', on: 'на Морском дне', about: 'Из расщелин бьют гейзеры', need: 11, radius: 39, mix: { diver: 1.8, spitter: 1.3, brute: 1.2 }, hint: 'Заманивайте зомби к гейзерам', bosses: ['angler', 'shark', 'jelly', 'seaking'],
                rocks: { kind: 'geyser', every: [4, 7], count: 4, damage: 20, foeDamage: 12, radius: 2.5, flight: 1.5 } },
-    cave:    { name: 'Кристальная пещера', on: 'в Кристальной пещере', about: 'Жёлтые кристаллы бьют током', need: 11, radius: 39, mix: { brute: 1.6, piglet: 1.5 }, hint: 'Стреляйте в жёлтые кристаллы, когда рядом зомби',
+    cave:    { name: 'Кристальная пещера', on: 'в Кристальной пещере', about: 'Жёлтые кристаллы бьют током', need: 11, radius: 39, mix: { brute: 1.6, piglet: 1.5 }, hint: 'Стреляйте в жёлтые кристаллы, когда рядом зомби', bosses: ['bat', 'spider', 'mole', 'dragon'],
                barrel: { damage: 5, blast: 3, zap: 9 } }, // zap: на скольких зомби перескакивает молния
     dark:    { name: 'Чёрный маяк', on: 'у Чёрного маяка', about: 'Гроза, а на 10-й волне сам Капитан Спрут', need: 12, radius: 40, mix: { bomber: 1.4, spitter: 1.4, brute: 1.4, diver: 1.3 }, hint: 'Не стойте в красных кругах: туда ударит молния',
-               bosses: ['crab', 'captain', 'jelly', 'bosun'], bossHp: { captain: 0.4 }, // свой порядок боссов: Спрут приходит на 10-й волне (победа над ним ведёт к финалу истории), и здоровья у него тут меньше, чем на 20-й
+               bosses: ['lamplighter', 'captain', 'raven', 'darkkeeper'], bossHp: { captain: 0.4 }, // свой порядок боссов: Спрут приходит на 10-й волне (победа над ним ведёт к финалу истории), и здоровья у него тут меньше, чем на 20-й
                rocks: { kind: 'sky', every: [4, 7], count: 5, damage: 25, foeDamage: 10, radius: 1.9, flight: 1.3 } },
   },
   // Оружие. Общие значения лежат в gun, у каждого оружия записаны только отличия.
@@ -205,10 +205,41 @@ const CONFIG = {
                look: { gait: 'step', arm: [-0.9, -1.0], wide: 0.2, lean: 0.12 }, voice: 'witch', pitch: 1.15 },
     croc:    { rank: 3, name: 'Дед Крокодил', speed: 2.5, radius: 1.9, reach: 2.9, near: 0, far: 8, moves: ['chomp', 'tailspin', 'mudwave', 'dive', 'teethline', 'nephews'], orb: '#c8b46a', hint: 'Ныряет в грязь: бегите от бугра на земле',
                look: { gait: 'step', arm: [-0.5, -0.9], wide: 0.2, stride: 0.4 }, voice: 'beast', pitch: 0.6 },
+    // Луна-парк
+    clown:   { rank: 0, name: 'Клоун Хохотун', speed: 3, radius: 1.5, reach: 2.4, near: 2, far: 6, moves: ['pies', 'balloons', 'springjump'], orb: '#ff7ab0', hint: 'Торты липкие: не наступайте в крем',
+               look: { gait: 'step', arm: [-0.7, -0.9], wide: 0.35, stride: 0.55, swing: 0.4 }, voice: 'witch', pitch: 1.35 },
+    strongman: { rank: 1, name: 'Силач Гиря', speed: 2.5, radius: 1.7, reach: 2.7, near: 0, far: 7, moves: ['kettles', 'pound', 'bullrush', 'juggling'], orb: '#c93a3a', hint: 'Гиря летит туда и обратно',
+               look: { gait: 'step', arm: [-0.3, -0.3], wide: 0.25 }, voice: 'bosun', pitch: 1.0 },
+    carousel: { rank: 2, name: 'Бешеная Карусель', she: true, speed: 2.4, radius: 1.8, reach: 2.7, near: 3, far: 8, moves: ['merryspin', 'ponies', 'music', 'vortex'], orb: '#b46af0', hint: 'Лошадки скачут стеной: ищите проход',
+               look: { gait: 'step', arm: [-0.6, -0.6], wide: 0.4, turret: 0.8 }, voice: 'jelly', pitch: 1.2 },
+    ringmaster: { rank: 3, name: 'Мистер Цилиндр', speed: 2.7, radius: 1.6, reach: 2.6, near: 2.5, far: 7, moves: ['whip', 'cards', 'vanishact', 'doubles', 'firehoops', 'troupe'], orb: '#c46af0', hint: 'Его двойники слабые: ищите настоящего',
+               look: { gait: 'step', arm: [-0.9, -0.7], wide: 0.25 }, voice: 'captain', pitch: 1.25 },
+    // Кристальная пещера
+    bat:     { rank: 0, name: 'Граф Мышкин', speed: 3.2, radius: 1.4, reach: 2.4, near: 2, far: 6, moves: ['swoop', 'screech', 'bats'], orb: '#c48aff', hint: 'Пикирует дважды: уходите вбок оба раза',
+               look: { gait: 'hover', arm: [0, 0], bob: 0.6, flap: 7, beat: 0.45, trail: 0.6 }, voice: 'bird', pitch: 1.35 },
+    spider:  { rank: 1, name: 'Кристальный Паук', speed: 3, radius: 1.7, reach: 2.6, near: 2, far: 7, moves: ['webs', 'shardburst', 'pounce', 'crystalline'], orb: '#b48af6', hint: 'В паутине вы идёте медленно: обходите её',
+               look: { gait: 'many', arm: [-0.1, -0.1], wide: 0.05, swing: 0 }, voice: 'witch', pitch: 0.7 },
+    mole:    { rank: 2, name: 'Крот Бур', speed: 2.6, radius: 1.7, reach: 2.7, near: 0, far: 8, moves: ['tunnel', 'drilldash', 'tnt', 'cavein'], orb: '#ffd24a', hint: 'Роет ход прямо под вас: не стойте на месте',
+               look: { gait: 'step', arm: [-0.7, -1.0], wide: 0.2, lean: 0.1 }, voice: 'beast', pitch: 1.1 },
+    dragon:  { rank: 3, name: 'Кристальный Дракон', speed: 2.4, radius: 2, reach: 3, near: 2, far: 7, moves: ['dragonbreath', 'crystalrain', 'wingbeat', 'crystalquake', 'dragontail'], orb: '#b48af6', hint: 'От луча бегите по кругу, не назад',
+               look: { gait: 'step', gait4: true, arm: [0, 0], swing: 0.3, stride: 0.3, lean: 0.02 }, voice: 'beast', pitch: 0.55 },
     // Морское дно
+    angler:  { rank: 0, name: 'Рыба-Удильщик', speed: 2.6, radius: 1.7, reach: 2.6, near: 2, far: 7, moves: ['lure', 'bite', 'bubblefan'], orb: '#5fffe0', hint: 'Огонёк тянет к себе: бегите от него',
+               look: { gait: 'step', arm: [0, 0], wide: 0.4, swing: 0, stride: 0.5, flap: 3, beat: 0.25 }, voice: 'beast', pitch: 0.85 },
+    shark:   { rank: 1, name: 'Акула-Молот', she: true, speed: 3, radius: 1.7, reach: 2.7, near: 0, far: 7, moves: ['sharkdash', 'hammerdrop', 'finhunt', 'coralline'], orb: '#8ad0f0', hint: 'Уходит в песок и всплывает под вами',
+               look: { gait: 'step', arm: [-0.5, -0.8], wide: 0.2, lean: 0.12 }, voice: 'beast', pitch: 0.75 },
+    seaking: { rank: 3, name: 'Царь Глубин', speed: 2.3, radius: 1.9, reach: 2.9, near: 2.5, far: 7, moves: ['trident', 'whirlpool', 'tide', 'coralcage', 'anchorrain', 'drowned'], orb: '#5fc4f0', hint: 'В волне всегда есть проход: ищите его',
+               look: { gait: 'many', arm: [-0.4, -0.5], wide: 0.22, swing: 0 }, voice: 'captain', pitch: 0.75 },
     jelly:   { rank: 2, name: 'Королева медуз', she: true, speed: 2.6, radius: 1.8, reach: 2.6, near: 6, far: 10, moves: ['bolts', 'ring', 'brood'], orb: '#ff7ae0', hint: 'Не останавливайтесь: бьют молнии' },
     // Чёрный маяк. Спрут здесь на 10-й волне, поэтому здоровья у него меньше обычного (bossHp у карты)
     captain: { rank: 3, name: 'Капитан Спрут', speed: 2.8, radius: 1.9, reach: 2.8, near: 4, far: 9, moves: ['tents', 'volley', 'dash', 'fan', 'crew'], orb: '#ffb52e', hint: 'Щупальца бьют из-под ног' },
+    lamplighter: { rank: 0, name: 'Фонарщик Мрак', speed: 2.8, radius: 1.4, reach: 2.4, near: 3, far: 7, moves: ['darklamps', 'shadowstep', 'wisps'], orb: '#a86aff', hint: 'Тёмный огонь жжётся: обходите лужи',
+               look: { gait: 'step', arm: [-0.9, -0.7], wide: 0.22 }, voice: 'witch', pitch: 0.6 },
+    raven:   { rank: 2, name: 'Ворон Гроза', speed: 2.9, radius: 1.6, reach: 2.5, near: 4, far: 9, moves: ['thunder', 'ravendive', 'blackfeathers', 'stormwind'], orb: '#8ae0ff', hint: 'Молнии бьют по следам: не останавливайтесь',
+               look: { gait: 'hover', arm: [0, 0], bob: 0.6, flap: 5, beat: 0.4, trail: 0.6 }, voice: 'bird', pitch: 0.6 },
+    // за него монет как за босса 10-й волны: Спрут на этой карте уже заплатил как за 20-ю
+    darkkeeper: { rank: 3, name: 'Чёрный Смотритель', speed: 2.5, radius: 1.7, reach: 2.7, near: 3, far: 9, moves: ['blackbeam', 'anchorpull', 'darkcage', 'blacktide', 'darkleap', 'shadows'], coins: 90, hp: 550, orb: '#a86aff', hint: 'Это тень Тихона: бегите впереди лучей',
+               look: { gait: 'step', arm: [-0.7, -0.6], wide: 0.22 }, voice: 'captain', pitch: 0.65 },
   },
   // Новогоднее событие (js/party.js, задания показывает js/quests.js). from и until: первый и последний день по часам устройства, дальше всё выключается само.
   // id: метка этого праздника в памяти браузера, для следующего года нужна новая. near: радиус круга у ёлки; toy: ёлочные шары (chance: доля зомби в колпаках, из которых падает шар, most: сколько лежит сразу, life: секунд)
@@ -227,6 +258,8 @@ const CONFIG = {
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-24-bosses-3', date: '2026-12-24', title: 'Свои боссы на всех картах', text: 'Последние четыре карты получили своих боссов. Теперь их в игре сорок, и все разные.', gems: 0,
+      news: ['В Луна-парке: Клоун Хохотун, Силач Гиря, Бешеная Карусель и Мистер Цилиндр.', 'На Морском дне: Рыба-Удильщик, Акула-Молот, Королева медуз и Царь Глубин.', 'В Кристальной пещере: Граф Мышкин, Кристальный Паук, Крот Бур и Кристальный Дракон.', 'У Чёрного маяка: Фонарщик Мрак, Капитан Спрут, Ворон Гроза и Чёрный Смотритель.'], fixed: [] },
     { id: '2026-12-24-bosses-2', date: '2026-12-24', title: 'Ещё двенадцать боссов', text: 'Свои боссы появились ещё на трёх картах.', gems: 0,
       news: ['На Огненной горе: Ящер Уголёк, Кузнец Горн, Жар-Петух и Голем Вулканыч.', 'На Пляже сокровищ: Черепаха Сундук, Горилла Кокос, Джо Костяшка и Золотой Идол.', 'В Туманной топи: Жаба Бульба, Комариха Зуда, Кикимора и Дед Крокодил.'],
       fixed: ['Снаряды новых боссов теперь хорошо видно: раньше были заметны только круги.'] },
@@ -302,7 +335,7 @@ const CONFIG = {
       wave:   { name: 'Стойкий смотритель', text: 'Дойдите до {n}-й волны', icon: 'flag', goals: [5, 10, 20] },
       waves:  { name: 'Ночная вахта', text: 'Отбейте {n|волну|волн|волны}', icon: 'clock', goals: [30, 200, 1000] },
       boss:   { name: 'Охотник на боссов', text: 'Победите {n|босса|боссов}', icon: 'trophy', goals: [1, 10, 40] },
-      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [4, 12, 26] },
+      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [4, 15, 40] },
       tens:   { name: 'Путешественник', text: 'Дойдите до 10-й волны на {n|карте|картах}', icon: 'home', goals: [1, 2, 4] },
       guns:   { name: 'Оружейник', text: 'Соберите {n|оружие|видов оружия}', icon: 'gun', goals: [5, 10, 25] }, // огнестрельное и холодное, без оружия за деньги
       coins:  { name: 'Копилка', text: 'Соберите в бою {n|монету|монет|монеты}', icon: 'coin', goals: [500, 5000, 30000] },
