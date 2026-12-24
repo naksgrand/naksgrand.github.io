@@ -939,7 +939,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('pagehide', save);
 addEventListener('blur', () => { if (mode === 'play') setMode('pause'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); if (document.hidden && mode === 'play') setMode('pause'); if (!document.hidden && idle()) { if (PARTY.on !== PARTY.due()) { save(); location.reload(); return; } QUESTS.fresh(); } }); // праздник начался или кончился, пока игра спала: она запускается заново
-addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('contextmenu', e => { if (!e.target.closest?.('input')) e.preventDefault(); }); // в поле можно вставить текст
 const cv = renderer.domElement;
 // Экранные стики: 0 бег, 1 стрельба
 const homes = [null, null], reach = () => 58 * { s: 0.85, m: 1, l: 1.2 }[OPT().tsize];
@@ -1006,7 +1006,7 @@ function stroll(dt) {
   }
 }
 let prev = 0, slow = 0, quiet = 0, raf = true, due = 0, seen = 0, seenT = 0;
-menuScene(); drawPics(); labels(); MAIL.init({ purse: wallet, pay(v) { gems += v; save(); labels(); } }, !best && INTRO.due); initQuests(); initLessons(); LEADERS.init({ best(v) { if (v > best) { best = v; store.set('mayak-best', v); if (mode === 'menu') labels(); } } }, best); setTouch(touchMode); applySettings(OPT()); greet();
+menuScene(); drawPics(); labels(); MAIL.init({ purse: wallet, pay(v, c = 0) { gems += v; bank += c; save(); labels(); } }, !best && INTRO.due); initQuests(); initLessons(); LEADERS.init({ best(v) { if (v > best) { best = v; store.set('mayak-best', v); if (mode === 'menu') labels(); } } }, best); setTouch(touchMode); applySettings(OPT()); greet();
 // какая музыка сейчас нужна: меню, своя у каждой карты, у босса отдельная; гибель героя обрывает её
 function soundscape(dt) {
   if (mode === 'intro') { SOUND.music(INTRO.song, INTRO.soft); return; }

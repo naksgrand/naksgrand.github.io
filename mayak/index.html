@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=27a37c5dac">
+<link rel="stylesheet" href="css/fonts-lang.css?v=a9cd669234">
 <link rel="stylesheet" href="css/ui.css?v=d049ce7c1a">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=997f8bae53">
-<link rel="stylesheet" href="css/mail.css?v=7534820a83">
+<link rel="stylesheet" href="css/mail.css?v=e29b6c655e">
 <link rel="stylesheet" href="css/party.css?v=6b010d0246">
 <link rel="stylesheet" href="css/lessons.css?v=3a3f727223">
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
@@ -125,8 +125,9 @@
   <div id="board"></div>
 </section>
 <section class="screen" id="mail" role="dialog" aria-label="Почта" hidden>
-  <div class="bar"><h2>Почта</h2><div id="mailPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <div class="bar"><div id="mailTabs" role="tablist"><button role="tab" data-tab="letters">Письма</button><button role="tab" data-tab="promo">Промокод</button></div><div id="mailPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
   <div id="post"><div id="mailList"></div><article id="letter" tabindex="0"></article></div>
+  <div id="promo" hidden><form id="promoForm" autocomplete="off"><i data-icon="gift"></i><label for="promoCode">Введите промокод</label><div><input id="promoCode" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="f gold">Получить</button></div><p id="promoSay" role="status">Каждый код действует один раз.</p></form></div>
 </section>
 <section class="screen" id="offer" role="dialog" tabindex="-1" aria-label="Специальное предложение" hidden>
   <div class="bar"><h2>Специальное предложение</h2><button class="f sq closeBtn" aria-label="Закрыть"><i data-icon="close"></i></button></div>
@@ -145,9 +146,9 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=cb58523f83"></script>
+<script src="js/config.js?v=8c321d3413"></script>
 <script src="js/party.js?v=6ba2483e95"></script>
-<script src="js/words.js?v=1845aac8f6"></script>
+<script src="js/words.js?v=8cf61b6190"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=8e40fa1d23"></script>
@@ -168,14 +169,15 @@
 <script src="js/pack-pics.js?v=bd1caa28bb"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
 <script src="js/quests.js?v=d582d8abff"></script>
-<script src="js/mail.js?v=1f940bfd0d"></script>
+<script src="js/promo.js?v=4d717fecee"></script>
+<script src="js/mail.js?v=5fd0f08875"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=ef41433634"></script>
 <script src="js/intro.js?v=9a891d303a"></script>
 <script src="js/tales.js?v=a536ae3d4f"></script>
-<script src="js/game.js?v=229c4c5100"></script>
+<script src="js/game.js?v=c095dee7b7"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
