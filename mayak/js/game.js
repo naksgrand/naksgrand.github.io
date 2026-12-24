@@ -619,7 +619,7 @@ if (OPT().shadows !== 'none' || lower > 2) { const k = blobs() ? 0.62 : 0.4, q =
     place(M, f.x + shiver + Math.cos(f.yaw) * side, y, f.z - Math.sin(f.yaw) * side, 0, f.yaw, o.roll * 0.5, fat);
     // верх тела наклоняется и поворачивается в поясе, ноги остаются на земле
     const parts = MODELS.enemies[f.type], hip = parts.legL.pivot[1]; place(U, 0, hip, 0, o.lean - f.flash * 0.28 + Math.abs(s) * 0.04, -s * G.twist, k0 * G.roll + o.roll, SC.set(1 + o.puffed, 1 + o.puffed * 0.6, 1 + o.puffed)); U.multiply(DOWN.makeTranslation(0, -hip, 0)); U.premultiply(M);
-    if (f.ice > 0) col.setRGB(0.7 + f.flash, 1.5 + f.flash, 2.6 + f.flash); else if (f.chill > 0.3) col.setRGB(0.8 + f.flash * 2, 1.15 + f.flash * 2, 1.6 + f.flash * 2); else col.setRGB(1 + f.flash * 2.6 + wind * 1.4, 1 + f.flash * 2.6, 1 + f.flash * 2.6);
+    if (f.ice > 0) col.setRGB(0.7 + f.flash, 1.5 + f.flash, 2.6 + f.flash); else if (f.chill > 0.3) col.setRGB(0.8 + f.flash * 2, 1.15 + f.flash * 2, 1.6 + f.flash * 2); else if (bomb) { const k = 1.1 + f.flash * 2.6 + wind * 0.4; col.setRGB(k, k, k); /* мигает белым: красным он был похож на шустрика */ } else col.setRGB(1 + f.flash * 2.6 + wind * 1.4, 1 + f.flash * 2.6, 1 + f.flash * 2.6);
     const breath = Math.sin(clock * 2.6 + f.sway * 2) * 0.05;
     for (const k of JOINTS) { const p = parts[k].pivot, R = rigs[f.type][k];
       if (k === 'legL' || k === 'legR') { const g = k === 'legL' ? 1 : -1, a = g > 0 ? legA : legB; place(J, p[0], p[1], p[2], s * g * a - 0.06, 0, 0, one); J.premultiply(M); pushLimb(R, J, col, 0.12 + o.crouch * 3 + Math.max(0, -k0 * g) * G.knee * a, G.kneeY); }
