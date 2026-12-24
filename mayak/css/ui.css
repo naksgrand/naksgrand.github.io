@@ -285,3 +285,10 @@ input::-moz-range-thumb{width:32px;height:36px;border:0;border-radius:0;backgrou
 @media(orientation:portrait) and (max-width:700px){#offer .stall{grid-template-columns:1fr}#offer .main{min-height:200px}#offer .rest{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:98px}#armory .bar h2{display:none}#purse{margin-right:auto}}
 #offer:focus{outline:none}
 @media(max-height:480px){#offer{gap:6px;padding-top:calc(6px + var(--st));padding-bottom:calc(6px + var(--sb))}#offer .stall{padding:10px 12px;gap:7px}#offer .rest{grid-auto-rows:calc((100vh - 162px)/2);gap:7px}#offer .bar .f.sq{width:50px;min-height:46px}#offer .f{min-height:48px}#offer b{font-size:14px}}
+/* предупреждение при выходе из боя */
+#leave{z-index:4;background:rgba(9,36,44,.72)}#leave[hidden]{display:none}
+#leave .panel{width:min(100%,560px);flex:none;max-height:none;align-items:center;gap:12px;padding:20px 24px 22px}
+#leave h2{font-size:clamp(24px,3.6vw,34px);color:var(--brown);text-shadow:none}
+#leaveText{display:grid;gap:9px;justify-items:center;font-size:17px;line-height:1.3;font-weight:600}#leaveText p{margin:0}#leaveText small{font-size:14px;font-weight:500}
+#leaveLoot{display:flex;align-items:center;gap:7px;padding:6px 16px;background:var(--sea);color:#ffd75e;font-weight:700;font-variant-numeric:tabular-nums;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}#leaveLoot[hidden]{display:none}#leaveLoot .ico{width:24px;height:24px}
+#leave .row{width:100%}#leave .row .f{flex:1 1 190px;min-height:58px}

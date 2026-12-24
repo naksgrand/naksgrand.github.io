@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=c90a348ab5">
-<link rel="stylesheet" href="css/ui.css?v=0e8d36eb02">
+<link rel="stylesheet" href="css/fonts-lang.css?v=e1ad7e627f">
+<link rel="stylesheet" href="css/ui.css?v=a2cd58a64a">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
-<link rel="stylesheet" href="css/quests.css?v=4bc9469a0f">
+<link rel="stylesheet" href="css/quests.css?v=997f8bae53">
 <link rel="stylesheet" href="css/mail.css?v=7534820a83">
 <link rel="stylesheet" href="css/lessons.css?v=3a3f727223">
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
@@ -33,6 +33,7 @@
     <div id="hp"><i data-icon="heart"></i><div id="hpBar"><s><u></u><b></b></s></div><span class="big"></span></div>
     <div id="gunBox"><i data-icon="ammo"></i><canvas id="mag" aria-hidden="true"></canvas><div id="ammoN" class="big"></div></div>
     <div id="ammoText"></div>
+    <div id="tally" aria-hidden="true"></div>
   </div>
   <div id="mid"><div id="info" class="big"></div><div id="waveBar"><s><i></i></s></div><div id="bossBar"><s><u></u><b></b></s></div></div>
   <div id="right">
@@ -87,6 +88,14 @@
   <div class="row"><button class="f openQuests"><i data-icon="scroll"></i>Задания</button><button class="f openSet"><i data-icon="gear"></i>Настройки</button><button id="restart" class="f"><i data-icon="again"></i>Заново</button><button id="quit" class="f"><i data-icon="home"></i>В меню</button></div>
 </section>
 
+<section class="screen center" id="leave" role="alertdialog" aria-labelledby="leaveTitle" aria-describedby="leaveText" hidden>
+  <div class="panel">
+    <h2 id="leaveTitle"></h2>
+    <div id="leaveText"><p>Прогресс этого боя не сохранится. Монеты засчитаются, только если доиграть до гибели героя.</p><p id="leaveLoot"></p><small>Успехи в заданиях и открытые карты останутся.</small></div>
+    <div class="row"><button id="leaveStay" class="f gold">Остаться в бою</button><button id="leaveGo" class="f red"></button></div>
+  </div>
+</section>
+
 <section class="screen dim center" id="over" hidden>
   <button id="overTop" class="f openLeaders" aria-label="Рекорды"><i data-icon="trophy"></i><span>Рекорды</span></button>
   <h2>Маяк погас</h2>
@@ -135,8 +144,8 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=fdfcfe6ddf"></script>
-<script src="js/words.js?v=e05c38d160"></script>
+<script src="js/config.js?v=61e22553db"></script>
+<script src="js/words.js?v=7996bdc37d"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=a21c7e8267"></script>
@@ -156,14 +165,14 @@
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/pack-pics.js?v=bd1caa28bb"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
-<script src="js/quests.js?v=9586152514"></script>
+<script src="js/quests.js?v=69506a7552"></script>
 <script src="js/mail.js?v=1f940bfd0d"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=d1b950ab17"></script>
 <script src="js/intro.js?v=0cfac12564"></script>
-<script src="js/game.js?v=a1a3598986"></script>
+<script src="js/game.js?v=d1b0e9bbe3"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

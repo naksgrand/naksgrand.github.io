@@ -65,3 +65,7 @@ body:not(.play) #toast{bottom:auto;top:calc(8px + var(--st))}
   #board{padding:24px 28px}.cols{gap:28px}.pay{font-size:20px;min-width:84px}button.pay.f{font-size:18px}.medals{gap:10px 20px}.medals .slip{grid-template-columns:56px 1fr auto}
   #qPurse{font-size:24px;min-height:54px}
 }
+/* в бою: сколько уже засчитано по заданию */
+#tally{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .25s}
+#tally.on{opacity:1}
+#tally .pic{width:34px;height:34px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--sea);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}

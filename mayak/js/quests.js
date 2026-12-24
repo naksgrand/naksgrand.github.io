@@ -2,14 +2,15 @@
 // Игра сообщает о событиях: QUESTS.add('axe') прибавляет, QUESTS.best('wave', 7) запоминает лучший результат.
 const QUESTS = (() => {
   const Q = CONFIG.quests, KEY = 'mayak-quests', KEYS = Object.keys(Q.tasks), $ = id => document.getElementById(id);
-  let game = { pay() {}, open: () => true, pics: {}, purse: () => '', change() {} }; // даёт game.js в init
+  let game = { pay() {}, open: () => true, pics: {}, purse: () => '', change() {}, fighting: () => false }; // даёт game.js в init
   // day: число, на которое выданы задания дня; daily и tasks: { k, n, have, coins, paid }; stats: счёт за всё время; paid: сколько медалей достижения уже оплачено; swap: день, когда меняли задание
   let d = { day: '', daily: [], bonus: 0, bonusPaid: false, tasks: [], stats: {}, paid: {}, swap: '', late: 0, lateGems: 0, gemDay: '', gemGot: 0 };
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}, obj = v => v && typeof v === 'object' && !Array.isArray(v), num = v => { const r = {}; for (const k in v) if (Number.isFinite(v[k]) && v[k] >= 0) r[k] = v[k]; return r; };
     const list = v => (Array.isArray(v) ? v : []).filter(t => t && Q.tasks[t.k] && t.n > 0 && t.have >= 0 && t.coins >= 0).slice(0, 3);
     d = { ...d, day: /^\d{4}-\d\d-\d\d(\/\d+)?$/.test(o.day) ? o.day : '', daily: list(o.daily), bonus: +o.bonus || 0, bonusPaid: !!o.bonusPaid, tasks: list(o.tasks), stats: obj(o.stats) ? num(o.stats) : {}, paid: obj(o.paid) ? num(o.paid) : {}, swap: String(o.swap || ''), gemDay: String(o.gemDay || ''), gemGot: Math.max(0, +o.gemGot || 0) };
   } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+  let later = 0; // счёт записывается не реже раза в полторы секунды: если игру закроют или она вылетит посреди волны, он не пропадёт
+  const save = () => { clearTimeout(later); later = 0; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
 
   // ---------- выдача ----------
   const today = () => { const t = new Date(); return [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(v => String(v).padStart(2, '0')).join('-'); };
@@ -26,7 +27,7 @@ const QUESTS = (() => {
   const busy = () => [...d.daily, ...d.tasks].map(t => t.k);
   function fresh() { // новые шесть часов: новые срочные задания; незабранные награды за прошлые зачисляются сами
     const now = slot(); let changed = false;
-    if (now > d.day || Date.parse(d.day) - Date.parse(now) > 864e5 * 2) { // часы могли перевести назад: в пределах двух дней прежние задания остаются
+    if (!d.day || newer(now, d.day)) {
       const late = d.daily.filter(t => done(t) && !t.paid).reduce((s, t) => s + t.coins, 0) + (allDone() && !d.bonusPaid ? d.bonus : 0), lateGems = takeGems(d.daily.filter(t => done(t) && !t.paid).length * Q.gems), old = d.daily.map(t => t.k);
       d.day = now; d.daily = []; d.bonusPaid = false; d.bonus = Q.daily[step()]; d.late = late; d.lateGems = lateGems;
       while (d.daily.length < 3) d.daily.push(deal(Q.daily, [...busy(), ...(d.daily.length ? [] : old)])); if (late) game.pay(late, lateGems); changed = true;
@@ -38,8 +39,8 @@ const QUESTS = (() => {
   // ---------- счёт ----------
   const tier = k => { const a = Q.awards[k]; return a ? a.goals.filter(g => (d.stats[k] || 0) >= g).length : 0; };
   function count(k, v, one, quiet) {
-    const was = tier(k), all = allDone(); d.stats[k] = one ? Math.max(d.stats[k] || 0, v) : (d.stats[k] || 0) + v; if (quiet) return;
-    for (const t of [...d.daily, ...d.tasks]) if (t.k === k && !done(t)) { t.have = Math.min(t.n, one ? Math.max(t.have, v) : t.have + v); if (done(t)) say(pic(Q.tasks[k].pic), tr('Задание выполнено'), text(Q.tasks[k].text, t.n)); }
+    const was = tier(k), all = allDone(); d.stats[k] = one ? Math.max(d.stats[k] || 0, v) : (d.stats[k] || 0) + v; later = later || setTimeout(save, 1500); if (quiet) return;
+    for (const t of [...d.daily, ...d.tasks]) if (t.k === k && !done(t)) { t.have = Math.min(t.n, one ? Math.max(t.have, v) : t.have + v); if (CONFIG.enemies[k] || k === 'defuse') tally(t); if (done(t)) say(pic(Q.tasks[k].pic), tr('Задание выполнено'), text(Q.tasks[k].text, t.n)); }
     if (tier(k) > was) say(medal(Q.awards[k].icon, tier(k)), tr(['', 'Бронзовая медаль', 'Серебряная медаль', 'Золотая медаль'][tier(k)]), Q.awards[k].name);
     if (!all && allDone()) { count('days', 1); save(); }
   }
@@ -93,7 +94,11 @@ const QUESTS = (() => {
   function say(html, small, big, ms = 2600) { line.push([html, small, big, ms]); if (!busyT) next(); }
   function next() { const m = line.shift(), e = $('toast'); if (!m) { busyT = 0; e.classList.remove('on'); return; } e.innerHTML = `${m[0]}<span><small>${m[1]}</small><b>${m[2]}</b></span>`; e.classList.toggle('tip', m[3] > 2600); e.classList.add('on'); SOUND.play('task'); badges(); busyT = setTimeout(() => { e.classList.remove('on'); busyT = setTimeout(next, 250); }, m[3]); }
 
-  function open(done) { fresh(); closed = done; const ks = Object.keys(Q.awards); tab = [...d.daily, ...d.tasks].some(t => t.have >= t.n && !t.paid) || (allDone() && !d.bonusPaid) || !ks.some(k => tier(k) > (d.paid[k] || 0)) ? 0 : 1; $('quests').hidden = false; $('board').scrollTop = 0; draw(); $('quests').querySelector('.closeBtn').focus({ preventScroll: true }); }
+  // в бою под патронами: счёт задания на вид зомби, которого только что победили
+  let hide = 0;
+  function tally(t) { const e = $('tally'); e.innerHTML = `${pic(Q.tasks[t.k].pic)}<b>${t.have} / ${t.n}</b>`; e.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => e.classList.remove('on'), 2500); }
+
+  function open(done) { if (!game.fighting()) fresh(); /* посреди боя срочные задания не меняются */ closed = done; const ks = Object.keys(Q.awards); tab = [...d.daily, ...d.tasks].some(t => t.have >= t.n && !t.paid) || (allDone() && !d.bonusPaid) || !ks.some(k => tier(k) > (d.paid[k] || 0)) ? 0 : 1; $('quests').hidden = false; $('board').scrollTop = 0; draw(); $('quests').querySelector('.closeBtn').focus({ preventScroll: true }); }
   function close() { if ($('quests').hidden) return; d.late = d.lateGems = 0; $('quests').hidden = true; badges(); closed?.(); }
   LANG.onChange(() => badges());
   return {
