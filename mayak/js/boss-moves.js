@@ -119,8 +119,8 @@ const BRAWL = (() => {
     for (const l of S.lashes) { const k = Math.sin(Math.min(1, l.t / 0.45) * Math.PI), len = l.len * k, ex = l.x + Math.sin(l.a) * len, ez = l.z + Math.cos(l.a) * len; g.place(M, l.x, 1.2, l.z, 0, l.a, 0, SC.set(0.24, 0.2, Math.max(0.1, len))); col.set(l.c); g.push(bars, M, col); if (l.model) put(l.model, ex, 1.2, ez, 0, l.a, 0, 1.2); }
     for (const q of S.spikes) { const k = Math.min(1, q.t * 10) * Math.min(1, (0.95 - q.t) * 5); put(q.model || 'spike', q.x, g.groundY(q.x, q.z), q.z, 0, q.a, 0, SC.set(q.k, Math.max(0.02, k * q.k), q.k)); }
     for (const p of S.marks) if (p.kind === 'toss' || p.kind === 'drop') { const k = p.t / p.time, s = 1.15 * (p.size || 1); if (p.kind === 'toss') put(p.model, p.x0 + (p.x - p.x0) * k, 2.6 * (1 - k) + 20 * k * (1 - k) + 0.3, p.z0 + (p.z - p.z0) * k, clock * 5, clock * 4, 0, s); else put(p.model, p.x, 0.4 + 24 * (1 - k * k), p.z, props(p.model).d.point ? 0 : clock * 3, p.x, 0, s); }
-    for (const k in rigs) g.done(rigs[k]); g.done(discs); g.done(bars);
   }
+  const seal = () => { for (const k in rigs) g.done(rigs[k]); g.done(discs); g.done(bars); }; // после всех put, и снарядов тоже: пустой набор прячется
   const orb = o => { if (!o.model) return false; put(o.model, o.x, 1.05, o.z, o.whirl || o.fly ? 0 : clock2(o), o.whirl ? g.clock * o.whirl : o.a, o.fly ? Math.sin(g.clock * 14 + o.x) * 0.3 : 0, Math.min(1, 0.4 + o.t * 4) * 1.45 * (o.size || 1)); return true; };
   const clock2 = o => o.roll ? o.t * 9 : 0;
 
@@ -148,5 +148,5 @@ const BRAWL = (() => {
       if (arm) g.pushLimb(R[k], J, col, L.elbow ? L.elbow[1] * (on || f.state === 'wind' ? 0.3 : 1) : 0, L.elbow ? L.elbow[0] : -99); else if (leg) g.pushLimb(R[k], J, col, L.knee && walk ? Math.max(0, -rx) * 1.1 + 0.08 : 0, L.knee || -99); else g.push(R[k], J, col); }
     if (on && m.zone) return m.zone; if (f.state === 'wind' && m?.zone) return m.zone * -wind; return 0;
   }
-  return { F, P, add, link, fresh, clean, step, fly, land, spill, caught, draw, orb, pose };
+  return { F, P, add, link, fresh, clean, step, fly, land, spill, caught, draw, seal, orb, pose };
 })();

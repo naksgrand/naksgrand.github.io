@@ -709,7 +709,7 @@ function drawBossShots(warn) {
   if (b && b.zone) warn(b.x, b.z, Math.abs(b.zone), b.zone > 0 ? 1 : (1 + b.zone / MOVES[b.move]?.zone) || 0.5); BRAWL.draw(warn);
   for (const o of S.orbs) { if (!o.model) FX.glow(o.x, 1.05, o.z, 1.2, o.c, 0.6); FX.floor(o.x, o.z, 1.7, o.c, 0.25); warn(o.x, o.z, o.r || 0.65, 1); if (BRAWL.orb(o)) continue; place(M, o.x, 1.05, o.z, clock * 6, clock * 4, 0, Math.min(1.15, 0.4 + o.t * 4)); col.set(o.c); push(orbs3, M, col); }
   for (const q of S.tents) { const k = Math.min(1, q.t * 9) * Math.min(1, (0.7 - q.t) * 5); place(M, q.x, groundY(q.x, q.z), q.z, Math.sin(clock * 12) * 0.08, q.r, 0, SC.set(1, Math.max(0.02, k), 1)); col.setRGB(1.15, 1.15, 1.15); push(tents3, M, col); }
-  done(lanes3); done(orbs3); done(tents3); done(balls3);
+  done(lanes3); done(orbs3); done(tents3); done(balls3); BRAWL.seal();
   arrow.visible = false; if (b && mode === 'play' && !S.dead) { P.set(b.x, 1.5, b.z).project(camera); if (Math.abs(P.x) > 1 || Math.abs(P.y) > 1) { const a = Math.atan2(b.x - S.x, b.z - S.z), r = 2.2 + Math.sin(clock * 8) * 0.15; arrow.visible = true; arrow.position.set(S.x + Math.sin(a) * r, 0.4, S.z + Math.cos(a) * r); arrow.rotation.y = a; } }
 }
 function drawRays(dt) { // лучи прямые, молнии ломаные

@@ -24,11 +24,11 @@ const CONFIG = {
                bosses: ['rat', 'bosun', 'crane', 'dread'], barrel: { damage: 8, blast: 3.8 } }, // бочки ранят только врагов и возвращаются с новой волной
     ice:     { name: 'Ледяная бухта', on: 'в Ледяной бухте', about: 'На льду вас заносит', need: 8, radius: 39, mix: { runner: 1.35, brute: 1.3, walker: 0.9 }, hint: 'Осторожно: на голубом льду скользко',
                bosses: ['penguin', 'walrus', 'blizzard', 'mammoth'], grip: 3.2 }, // сцепление на льду, на земле оно 13
-    volcano: { name: 'Огненная гора', on: 'на Огненной горе', about: 'С горы летят горящие камни', need: 9, radius: 40, mix: { bomber: 1.5, spitter: 1.4, walker: 0.9 }, hint: 'Уходите из красных кругов, лаву обходите',
+    volcano: { name: 'Огненная гора', on: 'на Огненной горе', about: 'С горы летят горящие камни', need: 9, radius: 40, mix: { bomber: 1.5, spitter: 1.4, walker: 0.9 }, hint: 'Уходите из красных кругов, лаву обходите', bosses: ['lizard', 'smith', 'firecock', 'golem'],
                rocks: { kind: 'rock', every: [6, 10], count: 4, damage: 20, foeDamage: 8, radius: 2, flight: 1.7 } },
-    beach:   { name: 'Пляж сокровищ', on: 'на Пляже сокровищ', about: 'Старые пушки стреляют за вас', need: 10, radius: 39, mix: { runner: 1.3, piglet: 1.4, diver: 0.7 }, hint: 'Подбегите к пушке, и она выстрелит по зомби',
+    beach:   { name: 'Пляж сокровищ', on: 'на Пляже сокровищ', about: 'Старые пушки стреляют за вас', need: 10, radius: 39, mix: { runner: 1.3, piglet: 1.4, diver: 0.7 }, hint: 'Подбегите к пушке, и она выстрелит по зомби', bosses: ['turtle', 'gorilla', 'skeleton', 'idol'],
                cannon: { near: 2.6, reach: 18, damage: 10, blast: 3.4, every: 9 } }, // near: с какого расстояния срабатывает, every: перезарядка, сек
-    swamp:   { name: 'Туманная топь', on: 'в Туманной топи', about: 'В грязи вязнут все', need: 11, radius: 39, mix: { spitter: 1.6, diver: 1.3, runner: 0.8 }, hint: 'Обходите грязь или заманивайте в неё зомби',
+    swamp:   { name: 'Туманная топь', on: 'в Туманной топи', about: 'В грязи вязнут все', need: 11, radius: 39, mix: { spitter: 1.6, diver: 1.3, runner: 0.8 }, hint: 'Обходите грязь или заманивайте в неё зомби', bosses: ['toad', 'mosquito', 'kikimora', 'croc'],
                mud: 0.55 }, // во сколько раз медленнее в грязи; боссам она не мешает
     park:    { name: 'Луна-парк', on: 'в Луна-парке', about: 'Синие круги разгоняют вас', need: 11, radius: 38, mix: { runner: 1.6, bomber: 1.4, walker: 0.85 }, hint: 'Пробегите по синему кругу, чтобы ускориться',
                boost: { speed: 1.65, time: 1.8 } },
@@ -178,6 +178,33 @@ const CONFIG = {
                look: { gait: 'hover', arm: [-0.7, -0.7], wide: 0.35, bob: 0.5 }, voice: 'witch', pitch: 1 },
     mammoth: { rank: 3, name: 'Мамонт Вековой', speed: 2.5, radius: 2.1, reach: 3, near: 0, far: 7, moves: ['stampede', 'icequake', 'trunkblow', 'avalanche', 'herd'], orb: '#d2f3fb', hint: 'Три рывка подряд, потом он устаёт',
                look: { gait: 'step', gait4: true, arm: [0, 0], swing: 0.3, stride: 0.3, lean: 0.02 }, voice: 'beast', pitch: 0.5 },
+    // Огненная гора
+    lizard:  { rank: 0, name: 'Ящер Уголёк', speed: 3.1, radius: 1.5, reach: 2.4, near: 0, far: 4, moves: ['flamebreath', 'emberdash', 'embers'], orb: '#ff7a2c', hint: 'За ним горит земля: не бегите следом',
+               look: { gait: 'step', arm: [-0.8, -0.8], wide: 0.2, lean: 0.14 }, voice: 'beast', pitch: 1.25 },
+    smith:   { rank: 1, name: 'Кузнец Горн', speed: 2.3, radius: 1.8, reach: 2.7, near: 0, far: 7, moves: ['hammerfall', 'anvils', 'hammerline', 'sparks'], orb: '#ffb52e', hint: 'После удара молотом он долго отдыхает',
+               look: { gait: 'step', arm: [-0.6, -1.0], wide: 0.2 }, voice: 'bosun', pitch: 0.85 },
+    firecock: { rank: 2, name: 'Жар-Петух', speed: 3, radius: 1.6, reach: 2.5, near: 3, far: 8, moves: ['eggs', 'peck', 'feathers', 'firewave'], orb: '#ff9a3a', hint: 'Из яиц вылупляются зомби: держитесь подальше',
+               look: { gait: 'step', arm: [0, 0], wide: 0.25, swing: 0, stride: 0.5, flap: 4, beat: 0.25 }, voice: 'bird', pitch: 1.1 },
+    golem:   { rank: 3, name: 'Голем Вулканыч', speed: 2, radius: 2, reach: 3, near: 0, far: 9, moves: ['eruption', 'lavacrack', 'fists', 'lavarings', 'stonekids'], orb: '#ff6a1c', hint: 'Огонь остаётся на земле: выбирайте чистое место',
+               look: { gait: 'step', arm: [-0.3, -0.3], wide: 0.22, stride: 0.4 }, voice: 'stone', pitch: 0.6 },
+    // Пляж сокровищ
+    turtle:  { rank: 0, name: 'Черепаха Сундук', she: true, speed: 2.4, radius: 1.6, reach: 2.5, near: 0, far: 5, moves: ['shellspin', 'shells', 'sandhop'], orb: '#ffb0a0', hint: 'Пока крутится, пули её почти не ранят',
+               look: { gait: 'step', arm: [-0.4, -0.4], wide: 0.3, stride: 0.4 }, voice: 'beast', pitch: 1.0 },
+    gorilla: { rank: 1, name: 'Горилла Кокос', she: true, speed: 2.9, radius: 1.8, reach: 2.7, near: 0, far: 7, moves: ['apejump', 'coconuts', 'banana', 'barrels'], orb: '#ffcf3a', hint: 'Бананы возвращаются: следите за спиной',
+               look: { gait: 'step', arm: [-0.35, -0.35], wide: 0.12, lean: 0.24, swing: 0.4 }, voice: 'beast', pitch: 0.8 },
+    skeleton: { rank: 2, name: 'Джо Костяшка', speed: 3, radius: 1.5, reach: 2.6, near: 2, far: 8, moves: ['sabers', 'bonering', 'cannonade', 'gravedig'], orb: '#efe0c0', hint: 'Ныряет в песок и вылезает под ногами: бегите',
+               look: { gait: 'step', arm: [-0.6, -0.8], wide: 0.2, stride: 0.45 }, voice: 'captain', pitch: 1.15 },
+    idol:    { rank: 3, name: 'Золотой Идол', speed: 2.2, radius: 1.9, reach: 2.8, near: 4, far: 10, moves: ['idoleyes', 'idolheads', 'gemspiral', 'goldcage', 'sandpull', 'guards'], orb: '#5fffe0', hint: 'Лучей два: держитесь между ними',
+               look: { gait: 'hop', arm: [-0.3, -0.3], wide: 0.15 }, voice: 'stone', pitch: 1.3 },
+    // Туманная топь
+    toad:    { rank: 0, name: 'Жаба Бульба', she: true, speed: 3, radius: 1.7, reach: 2.5, near: 0, far: 6, moves: ['tongue', 'toadleap', 'bubbles'], orb: '#a8e84a', hint: 'Язык тащит к себе: сходите с полосы',
+               look: { gait: 'hop', arm: [0, 0], wide: 0.1, swing: 0 }, voice: 'beast', pitch: 0.95 },
+    mosquito: { rank: 1, name: 'Комариха Зуда', she: true, speed: 3.4, radius: 1.4, reach: 2.4, near: 4, far: 8, moves: ['sting', 'gnats', 'bloodspit'], orb: '#c4283a', hint: 'Жалит дважды подряд: уходите вбок оба раза',
+               look: { gait: 'hover', arm: [0, 0], bob: 0.5, flap: 38, beat: 0.45, trail: 0.4 }, voice: 'bird', pitch: 1.6 },
+    kikimora: { rank: 2, name: 'Кикимора', she: true, speed: 2.7, radius: 1.5, reach: 2.4, near: 5, far: 9, moves: ['cauldron', 'vanish', 'curse', 'swampcage', 'swampfolk'], orb: '#a8e84a', hint: 'Исчезает и появляется рядом: не стойте на месте',
+               look: { gait: 'step', arm: [-0.9, -1.0], wide: 0.2, lean: 0.12 }, voice: 'witch', pitch: 1.15 },
+    croc:    { rank: 3, name: 'Дед Крокодил', speed: 2.5, radius: 1.9, reach: 2.9, near: 0, far: 8, moves: ['chomp', 'tailspin', 'mudwave', 'dive', 'teethline', 'nephews'], orb: '#c8b46a', hint: 'Ныряет в грязь: бегите от бугра на земле',
+               look: { gait: 'step', arm: [-0.5, -0.9], wide: 0.2, stride: 0.4 }, voice: 'beast', pitch: 0.6 },
     // Морское дно
     jelly:   { rank: 2, name: 'Королева медуз', she: true, speed: 2.6, radius: 1.8, reach: 2.6, near: 6, far: 10, moves: ['bolts', 'ring', 'brood'], orb: '#ff7ae0', hint: 'Не останавливайтесь: бьют молнии' },
     // Чёрный маяк. Спрут здесь на 10-й волне, поэтому здоровья у него меньше обычного (bossHp у карты)
@@ -200,6 +227,9 @@ const CONFIG = {
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-24-bosses-2', date: '2026-12-24', title: 'Ещё двенадцать боссов', text: 'Свои боссы появились ещё на трёх картах.', gems: 0,
+      news: ['На Огненной горе: Ящер Уголёк, Кузнец Горн, Жар-Петух и Голем Вулканыч.', 'На Пляже сокровищ: Черепаха Сундук, Горилла Кокос, Джо Костяшка и Золотой Идол.', 'В Туманной топи: Жаба Бульба, Комариха Зуда, Кикимора и Дед Крокодил.'],
+      fixed: ['Снаряды новых боссов теперь хорошо видно: раньше были заметны только круги.'] },
     { id: '2026-12-24-bosses', date: '2026-12-24', title: 'Новые боссы', text: 'Теперь у каждой карты будут свои боссы. Первые десять уже на месте.', gems: 0,
       news: ['На Острове маяка ждут Пугало Тыквоголов, Старый Пень и Лживый Маяк.', 'В Старом порту: Крысиный Барон, Кран Крюкохват и Броненосец Ржавый.', 'В Ледяной бухте: Генерал Пингвин, Морж Бивень, Баба Вьюга и Мамонт Вековой.'], fixed: [] },
     { id: '2026-12-24-aim', date: '2026-12-24', title: 'Автоприцел стал умнее', text: 'Герой теперь замечает, что врага закрывает стена.', gems: 0,
@@ -272,7 +302,7 @@ const CONFIG = {
       wave:   { name: 'Стойкий смотритель', text: 'Дойдите до {n}-й волны', icon: 'flag', goals: [5, 10, 20] },
       waves:  { name: 'Ночная вахта', text: 'Отбейте {n|волну|волн|волны}', icon: 'clock', goals: [30, 200, 1000] },
       boss:   { name: 'Охотник на боссов', text: 'Победите {n|босса|боссов}', icon: 'trophy', goals: [1, 10, 40] },
-      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [4, 8, 14] },
+      kinds:  { name: 'Коллекция боссов', text: 'Победите {n|босса|разных боссов}', icon: 'trophy', goals: [4, 12, 26] },
       tens:   { name: 'Путешественник', text: 'Дойдите до 10-й волны на {n|карте|картах}', icon: 'home', goals: [1, 2, 4] },
       guns:   { name: 'Оружейник', text: 'Соберите {n|оружие|видов оружия}', icon: 'gun', goals: [5, 10, 25] }, // огнестрельное и холодное, без оружия за деньги
       coins:  { name: 'Копилка', text: 'Соберите в бою {n|монету|монет|монеты}', icon: 'coin', goals: [500, 5000, 30000] },
