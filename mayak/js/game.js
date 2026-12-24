@@ -1,5 +1,6 @@
 // Логика игры. Числа баланса в config.js, внешний вид в models.js, звуки в sound.js.
 {
+PARTY.models(); // новогодние колпаки, ёлка и зимний остров, если событие идёт
 const T = THREE, C = CONFIG, $ = id => document.getElementById(id);
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -93,6 +94,7 @@ function buildMap(id) {
   cannons = (MAP.cannons || []).map(([x, z]) => { const g = mesh(MAPS.cannon), q = own(new T.RingGeometry(1.9, 2.15, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#1f8fd8', transparent: true, depthWrite: false }), 0.04); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); q.position.x = x; q.position.z = z; world.add(g); obstacles.push({ x, z, r: 0.95, block: true }); return { x, z, g, ring: q, t: 0, yaw: g.rotation.y, kick: 0 }; });
   pads = (MAP.pads || []).map(([x, z, r]) => { const o = new T.Mesh(MAPS.pad, hotMat); o.position.set(x, 0, z); o.rotation.y = r; world.add(o); return { x, z }; });
   for (const [x, z] of MAP.geysers || []) put(['vent', x, z, x]);
+  PARTY.build(MAP, { world, mesh, hotMat, obstacles, halo: lights });
   walls = obstacles.filter(o => o.wall);
   { const { geo, n, colors } = MAP.tuft, o = grass = new T.InstancedMesh(geo.clone(), FX.lit(new T.MeshLambertMaterial({ vertexColors: true }), 'grass'), n), m = new T.Matrix4(), c = new T.Color(), pits = [...(MAP.lakes || []), ...(MAP.ponds || []), ...(MAP.pads || []).map(p => [p[0], p[1], 1.8]), ...(MAP.geysers || []).map(p => [p[0], p[1], 1.2])];
     for (let i = 0; i < n; i++) { let x, z; do { const a = rnd(6.283), r = Math.sqrt(rnd()) * R * 0.86; x = Math.cos(a) * r; z = Math.sin(a) * r; } while (pits.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 0.3)); m.makeRotationY(rnd(6)).scale(new T.Vector3().setScalar(rnd(0.7, 1.5))); m.setPosition(x, 0, z); o.setMatrixAt(i, m); o.setColorAt(i, c.set(colors[i % 4])); }
@@ -190,8 +192,8 @@ const bits = pool(new T.OctahedronGeometry(0.75, 0), plain, 420, false), shots =
 const blob = (() => { const g = new T.CircleGeometry(1, 14), p = g.attributes.position; for (let i = 1; i < p.count - 1; i++) { const k = 0.72 + 0.4 * Math.abs(Math.sin(i * 2.4)); p.setXY(i, p.getX(i) * k, p.getY(i) * k); } p.setXY(p.count - 1, p.getX(1), p.getY(1)); g.rotateX(-Math.PI / 2); return g; })();
 const decals = pool(blob, new T.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 130, false); decals.receiveShadow = true;
 // сердечко теряется в крови, а монетка в траве, поэтому у них обводка, а под сердечком ещё светлый круг
-const WHITE = new T.Color(1, 1, 1), DARK_MAPS = ['volcano', 'dark'], heartRims = pool(MODELS.heartRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 12, false), coinRims = pool(MODELS.coinRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 420, false), heartSpots = pool(new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff3dc', toneMapped: false, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 12, false), heartRings = pool(new T.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), 12, false);
-const hearts3 = pool(MODELS.heart, mat, 12, true), coins3 = pool(MODELS.coin, mat, 420, true);
+const WHITE = new T.Color(1, 1, 1), RIM = new T.Color('#3a1204'), DARK_MAPS = ['volcano', 'dark'], heartRims = pool(MODELS.heartRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 12, false), coinRims = pool(MODELS.coinRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 420, false), heartSpots = pool(new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff3dc', toneMapped: false, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 12, false), heartRings = pool(new T.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), 12, false);
+const hearts3 = pool(MODELS.heart, mat, 12, true), coins3 = pool(MODELS.coin, mat, 420, true), toys3 = pool(PARTY.on ? PARTY.kit.toy : MODELS.coin, mat, 8, true), toyRims = pool(PARTY.on ? PARTY.kit.toyRim : MODELS.coinRim, new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false }), 8, false);
 const fly = {}; for (const k in MODELS.shots) fly[k] = pool(MODELS.shots[k], MODELS.glowing.includes(k) ? new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) : mat, k === 'flame' || k === 'frost' ? 90 : 60, false); // снаряды с собственной моделью
 const rays = pool(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), 220, false); // лучи и молнии
 const globs = pool(MODELS.glob, mat, 60, true), hatches = pool(MODELS.hatch, mat, 60, true);
@@ -232,7 +234,7 @@ function reset() {
   dress(CREW.id);
   FX.clear(); S = { shots: 0, step: 1, x: 0, z: 0, vx: 0, vz: 0, yaw: 0, legYaw: 0, phase: 0, hp: H.hp, max: H.hp, safe: 0, ammo: 0, reload: 0, cool: 0, axe: 0, swing: -1, struck: false, kick: 0,
     wave: 0, queue: [], spawnT: 0, rest: 1.2, score: 0, kills: 0, axeKills: 0, combo: 0, comboT: 0, time: 0, dead: 0,
-    foes: [], bullets: [], bits: [], debris: [], decals: [], hearts: [],
+    foes: [], bullets: [], bits: [], debris: [], decals: [], hearts: [], toys: [],
     coins: 0, loot: 0, money: [], chain: 0, chainT: 0, boxT: -1, box: null, blasts: [], spits: [], fuses: [], boom: [], gun: null, own: owned.has(chosen) ? chosen : FIRST, rays: [], wells: [], waves: [], left: Infinity,
     boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '', final: false };
   for (const b of barrels) setBarrel(b, true);
@@ -278,9 +280,14 @@ function hit(f, dmg, dx, dz, power, byAxe) {
   kill(f, dx, dz, byAxe ? 9 : 5); if (byAxe) { S.axeKills++; QUESTS.add('axe'); if (f.c.blast) QUESTS.add('defuse'); } else if (cause) QUESTS.add(cause); if (!byAxe && f.c.blast) S.fuses.push({ x: f.x, z: f.z, c: f.c, t: 0.09, cause });
 }
 function kill(f, dx, dz, power) { gore(f, dx, dz, power);
-  S.kills++; S.combo++; S.comboT = 2.2; QUESTS.add('kills'); QUESTS.add(f.c.boss ? 'boss' : f.type); QUESTS.best('combo', S.combo); S.score += Math.round(f.c.points * (1 + Math.min(S.combo, 50) / 10)); SOUND.kill(f); if (f.c.boss) { bossDown(f); return; } if (!f.free) dropCoins(f, dx, dz);
+  S.kills++; S.combo++; S.comboT = 2.2; QUESTS.add('kills'); QUESTS.add(f.c.boss ? 'boss' : f.type); QUESTS.best('combo', S.combo); S.score += Math.round(f.c.points * (1 + Math.min(S.combo, 50) / 10)); SOUND.kill(f); if (PARTY.on && !S.teach) festive(f); if (f.c.boss) { bossDown(f); return; } if (!f.free) dropCoins(f, dx, dz);
   if (f.c.big) { shake = Math.max(shake, 0.6); stop = 0.07; }
   if ((f.c.big || (S.hp < S.max && rnd() < C.heartChance)) && S.hearts.length < 5 && Math.hypot(f.x, f.z) < R * 0.9) { const h = { x: f.x, z: f.z, t: 14 }; solid(h, 0.4); S.hearts.push(h); }
+}
+// новогоднее событие: задания и ёлочные шары. Шары падают, только пока их просит задание
+function festive(f) {
+  if (f.c.boss) { QUESTS.add('nyBoss'); return; } if (PARTY.near(f.x, f.z)) QUESTS.add('nyTree'); if (!PARTY.warm(f.type)) return; QUESTS.add('nyHat');
+  const p = C.party.toy; if (rnd() < p.chance && S.toys.length < p.most && QUESTS.wants('nyToy') && Math.hypot(f.x, f.z) < R * 0.9) { const w = { x: f.x + rnd(-0.6, 0.6), z: f.z + rnd(-0.6, 0.6), t: p.life }; solid(w, 0.45); S.toys.push(w); }
 }
 function gore(f, dx, dz, power) { // кровь, пятно и разлетающиеся части
   const big = f.c.big, col = MODELS.goo; burst(f.x, big ? 1.5 : 0.9, f.z, col, big ? 40 : 9, big ? 8 : 5, big ? 0.3 : 0.18); FX.mist(f.x, big ? 1.4 : 0.8, f.z, '#b0141a', big ? 9 : 3, big ? 1.9 : 1);
@@ -497,12 +504,13 @@ function step(dt) {
   S.bullets = S.bullets.filter(b => { cause = b.gun.lent ? 'lent' : ''; const on = flyOn(b); cause = ''; if (!on && b.gun.beam) S.rays.push({ x0: b.x0, z0: b.z0, x: b.x, z: b.z, t: 0, c: b.gun.beam, wide: b.gun.sound === 'laser' }); return on; });
   wellStep(dt); foes(dt); if (!S.dead) bossStep(dt); hazards(dt); barrelStep(dt); rockStep(dt); cannonStep(dt); if (S.news > 0 && (S.news -= dt) <= 0) { banner(tr('Открыта новая карта'), C.maps[S.opened].name); SOUND.play('unlock'); } money(dt); boxStep(dt);
   // сердечки
+  S.toys = S.toys.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3) { QUESTS.add('nyToy'); SOUND.play('ready'); burst(h.x, 1, h.z, '#ffd24a', 10, 4); return false; } return h.t > 0; });
   S.hearts = S.hearts.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3 && S.hp < S.max) { heal(C.heal.heart); burst(h.x, 1, h.z, '#ff8a95', 10, 4); return false; } return h.t > 0; });
   S.comboT -= dt; if (S.comboT <= 0) S.combo = 0;
   // волны
   if (S.teach) LESSONS.step(dt); else if (!S.dead) { LESSONS.watch(dt); if (S.rest > 0) { S.rest -= dt; if (S.wave && !S.money.length) S.rest = Math.min(S.rest, C.rest); if (S.rest <= 0) { S.rest = 0; if (S.final) { S.final = false; S.rest = 1.2; curtain = true; } else nextWave(); } }
     else { S.spawnT -= dt; const w = S.plan; while (S.spawnT <= 0 && S.queue.length && S.foes.length < w.alive) { S.spawnT += w.every; spawn(S.queue.pop()); } S.spawnT = Math.max(S.spawnT, 0);
-      if (!S.queue.length && !S.foes.length && S.bossT <= 0) { const won = !!C.bossOf(S.wave); QUESTS.add('waves'); if (MAP.id !== MAP_IDS[0]) QUESTS.add('on-' + MAP.id); if (!S.bled) QUESTS.best('clean', ++S.clean); S.rest = !S.money.length ? C.rest : won ? C.restBoss : C.restCoins; if (!won || !S.money.length) banner(tr('Волна отбита'), S.money.length ? tr('Соберите монеты') : S.hp < S.max ? tr('Здоровье +{0}', Math.min(cure(C.heal.wave), S.max - S.hp)) : ''); save(); if (!won) SOUND.play('cleared'); checkMap(); if (S.hp < S.max) S.hp = Math.min(S.max, S.hp + cure(C.heal.wave)); S.ammo = S.gun.magazine; S.reload = 0; } } }
+      if (!S.queue.length && !S.foes.length && S.bossT <= 0) { const won = !!C.bossOf(S.wave); QUESTS.add('waves'); if (PARTY.on && MAP.id === MAP_IDS[0]) QUESTS.add('nySnow'); if (MAP.id !== MAP_IDS[0]) QUESTS.add('on-' + MAP.id); if (!S.bled) QUESTS.best('clean', ++S.clean); S.rest = !S.money.length ? C.rest : won ? C.restBoss : C.restCoins; if (!won || !S.money.length) banner(tr('Волна отбита'), S.money.length ? tr('Соберите монеты') : S.hp < S.max ? tr('Здоровье +{0}', Math.min(cure(C.heal.wave), S.max - S.hp)) : ''); save(); if (!won) SOUND.play('cleared'); checkMap(); if (S.hp < S.max) S.hp = Math.min(S.max, S.hp + cure(C.heal.wave)); S.ammo = S.gun.magazine; S.reload = 0; } } }
   else { S.dead += dt; if (S.dead > 1.5 && mode === 'play') gameOver(); }
 }
 // Состав волны на этой карте
@@ -587,6 +595,9 @@ function draw(dt) {
   coins3.count = coinRims.count = 0; coinRims.material.color.set(DARK_MAPS.includes(MAP.id) ? '#fff6d8' : '#5a2c00'); col.setRGB(1.7, 1.7, 1.7); for (const w of S.money) { place(M, w.x, w.y + Math.sin(clock * 4 + w.w) * 0.08, w.z, -0.35, clock * 3.2 + w.w, 0, (w.v > 1 ? 1.4 : 1.15) * Math.min(1, w.t * 6)); push(coins3, M, col); push(coinRims, M, WHITE); } done(coins3); done(coinRims);
   drawBox();
   S.decals = S.decals.filter(d => (d.t += dt) < 14); decals.count = 0; for (const d of S.decals) { place(M, d.x, d.y, d.z, 0, d.r, 0, d.s * Math.min(1, 0.35 + d.t * 6) * Math.min(1, (14 - d.t) / 2)); push(decals, M, d.c); } done(decals);
+  toys3.count = toyRims.count = 0; for (const h of S.toys) if (h.t > 3 || h.t * 6 % 1 > 0.4) { place(M, h.x, 0.85 + Math.sin(clock * 4 + h.x) * 0.12, h.z, -0.3, clock * 1.6 + h.x, 0, 1.25); push(toys3, M, WHITE); push(toyRims, M, RIM); FX.shade(h.x, h.z, 0.5, 0.5); } done(toys3); done(toyRims);
+  // на снегу белая обводка сердечка не видна, там она тёмная
+  { const c = MAP.snowy ? '#5a0a18' : '#ffffff'; heartRims.material.color.set(c); heartRings.material.color.set(MAP.snowy ? '#c81e34' : c); }
   hearts3.count = heartRims.count = heartSpots.count = heartRings.count = 0; col.setRGB(1, 1, 1);
   for (const h of S.hearts) if (h.t > 3 || h.t * 6 % 1 > 0.4) { // не крутится, а покачивается: ребром к игроку сердечко не узнать
     const y = groundY(h.x, h.z) + 0.06, beat = Math.pow(Math.abs(Math.sin(clock * 3)), 6);
@@ -714,7 +725,7 @@ function drawSky() {
 }
 function drawWorld(dt) {
   drawSky();
-  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt);
+  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt); PARTY.tick(clock, { story: mode === 'intro', still: OPT().fx === 'low', clear: towerMat.opacity < 0.7, circle: mode === 'play' && !S.dead && !S.teach && QUESTS.wants('nyTree') });
   const play = idle() ? 0 : 1; camK += (play - camK) * (1 - Math.exp(-dt * 3.2)); const e = camK * camK * (3 - 2 * camK); beams.children.forEach(b => b.material.opacity = (0.3 - e * 0.24) * (FX.on ? 1.6 : 1));
   const on = mode === 'play' && !touchMode, tx = on ? (pointer.x / innerWidth - 0.5) * 4.5 : Math.sin(S.yaw) * 1.2, tz = on ? (pointer.y / innerHeight - 0.5) * 3.5 : Math.cos(S.yaw) * 1.2, B = S.boss, gx = B ? clamp((B.x - S.x) * 0.4, -5, 5) : 0, gz = B ? clamp((B.z - S.z) * 0.4 - 1, -5, 2.5) : 0, q = 1 - Math.exp(-dt * 5); bossK += ((B ? 1 : 0) - bossK) * (1 - Math.exp(-dt * 2)); lx += (tx * (B ? 0.4 : 1) + gx - lx) * q * (B ? 0.6 : 1); lz += (tz * (B ? 0.4 : 1) + gz - lz) * q * (B ? 0.6 : 1); // в бою с боссом камера отъезжает и смещается к нему
   const w = 1 - Math.exp(-dt * 9); fx += (S.x - fx) * w; fz += (S.z - fz) * w;
@@ -862,12 +873,14 @@ CREW.init({ get bank() { return bank; }, coin: v => COIN + num(v), pay(v) { bank
 function openCrew() { save(); CREW.open(); setMode('crew'); }
 const labels = () => { // главное меню: кошелёк, рекорд и оружие в руках
   const next = nextBuy(), can = next && bank >= next.price, id = owned.has(chosen) ? chosen : FIRST;
-  CREW.label(); $('tAxe').firstElementChild.src = pics[edge]; $('purse0').innerHTML = wallet(); $('record').hidden = !best; $('record').innerHTML = ico('trophy') + tr('Рекорд {0}', best);
+  CREW.label(); $('tAxe').firstElementChild.src = pics[edge]; $('purse0').innerHTML = wallet(); $('record').hidden = !best; $('record').innerHTML = ico('trophy') + tr('Рекорд {0}', best); partyButton();
   $('guns').innerHTML = `${ico('shop')}<span>${tr('Магазин')}<small>${can ? tr('Есть новинка') : C.weapons[id].name}</small></span>${can ? '<span class="new">!</span>' : ''}`;
   $('maps').innerHTML = `${ico('map')}<span>${tr('Карта')}<small>${mapNew ? tr('Открыта новая') : C.maps[ground].name}</small></span>${mapNew ? '<span class="new">!</span>' : ''}`;
   $('heroes').innerHTML = `${ico('trophy')}<span>${tr('Рекорды')}<small>${tr('Лучшие бои')}</small></span>`;
   fillDeals();
 };
+document.body.classList.toggle('party', PARTY.on);
+function partyButton() { const b = $('openParty'); b.hidden = !PARTY.on; if (!PARTY.on) return; const n = QUESTS.partyReady; b.innerHTML = `${ico('fir')}<span>${tr('Новый год')}<small>${tr('до {0}', PARTY.until())}</small></span>${n ? `<span class="new">${n}</span>` : ''}`; }
 // задания: прогресс до их появления засчитывается сразу, без сообщений
 function initQuests() {
   for (const [k, v] of [['wave', Math.max(0, ...Object.values(waves).map(w => +w || 0))], ['kinds', beaten.size], ['boss', beaten.size], ['guns', gunsWon()], ['tens', tens()]]) QUESTS.best(k, v, true);
@@ -882,7 +895,7 @@ function initLessons() {
   LESSONS.init({ get S() { return S; }, touch: () => touchMode, place, zombie(d, a, o) { const p = place(d, a); Object.assign(spawn('walker', p.x, p.z), { free: true }, o); },
     coin(p) { S.money.push({ x: S.x + (p.x - S.x) * 0.7, y: 2.5, z: S.z + (p.z - S.z) * 0.7, vx: (p.x - S.x) * 1.6, vy: 5, vz: (p.z - S.z) * 1.6, v: 1, t: 0, sp: 0, pull: false, w: rnd(6) }); },
     gift(v) { gain(v); save(); SOUND.play('prize'); burst(S.x, 2.4, S.z, '#ffd24a', 26, 6, 0.22); } });
-  INTRO.init({ get S() { return S; }, get map() { return MAP; }, get crew() { return CREW.id; }, rig: makeRig, dress: dressRig, go(id) { S.foes = []; buildMap(id); }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k; if (!k) SOUND.map(MAP.id); } });
+  INTRO.init({ get S() { return S; }, get map() { return MAP; }, get crew() { return CREW.id; }, rig: makeRig, dress: dressRig, go(id) { S.foes = []; buildMap(id); }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k || MAPS.list[MAP.id].weather; if (!k) SOUND.map(MAP.id); } });
   SETTINGS.onStory(id => { SETTINGS.close(); leave(() => tale(id, () => { toMenu(); camK = 0; fx = MENU.x; fz = MENU.z; })); });
   SETTINGS.onLearn(() => { SETTINGS.close(); leave(() => { LESSONS.repeat(); start(); }); });
 }
@@ -896,6 +909,7 @@ for (const k of ['go', 'go2', 'go3', 'start', 'again']) click(k, start);
 $('tPause').addEventListener('pointerdown', () => setMode('pause'));
 document.querySelectorAll('.openQuests').forEach(b => b.onclick = () => QUESTS.open(() => b.focus({ preventScroll: true })));
 document.querySelectorAll('.openLeaders').forEach(b => b.onclick = () => LEADERS.open(() => b.focus({ preventScroll: true }), mode === 'over'));
+click('openParty', () => QUESTS.open(() => { partyButton(); $('openParty').focus({ preventScroll: true }); }, 'party'));
 click('openMail', () => MAIL.open(() => $('openMail').focus({ preventScroll: true })));
 click('openLang', () => LANG.open(() => $('openLang').focus({ preventScroll: true })));
 document.querySelectorAll('.openSet').forEach(b => b.onclick = () => SETTINGS.open(() => b.focus({ preventScroll: true })));
@@ -922,7 +936,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('pagehide', save);
 addEventListener('blur', () => { if (mode === 'play') setMode('pause'); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); if (document.hidden && mode === 'play') setMode('pause'); if (!document.hidden && idle()) QUESTS.fresh(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); if (document.hidden && mode === 'play') setMode('pause'); if (!document.hidden && idle()) { if (PARTY.on !== PARTY.due()) { save(); location.reload(); return; } QUESTS.fresh(); } }); // праздник начался или кончился, пока игра спала: она запускается заново
 addEventListener('contextmenu', e => e.preventDefault());
 const cv = renderer.domElement;
 // Экранные стики: 0 бег, 1 стрельба
@@ -968,7 +982,7 @@ SETTINGS.onChange((o, patch) => { if (!patch || !('allMaps' in patch) || isOpen(
 // Сцена меню: несколько топляков бродят у маяка
 function menuScene() {
   S.yaw = 0.75; S.x = MENU.x; S.z = MENU.z;
-  const cast = [['brute', -9, -8], ['diver', -3.5, -7], ['bomber', -5.5, -4.5], ['piglet', 2, -8], ...Array.from({ length: 12 }, (_, i) => [i % 5 === 4 ? 'runner' : 'walker'])];
+  const cast = [['brute', -9, -8], ['diver', PARTY.on ? -7.8 : -3.5, PARTY.on ? -5.2 : -7], ['bomber', PARTY.on ? -8.5 : -5.5, PARTY.on ? -3 : -4.5], ['piglet', 2, -8], ...Array.from({ length: 12 }, (_, i) => [i % 5 === 4 ? 'runner' : 'walker'])];
   for (let [t, x, z] of cast) {
     const c = C.enemies[t]; let i = 0;
     if (x === undefined) do { x = rnd(-15, 4); z = rnd(-14, -5); } while (++i < 40 && (S.foes.some(f => Math.hypot(f.x - MENU.x - x, f.z - MENU.z - z) < f.c.radius + c.radius + 0.7) || obstacles.some(o => !o.flat && Math.hypot(o.x - MENU.x - x, o.z - MENU.z - z) < o.r + c.radius + 0.3)));

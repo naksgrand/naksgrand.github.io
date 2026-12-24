@@ -51,6 +51,7 @@ const DECOR = (() => {
   // [модель, сколько групп, штук в группе, разброс группы, размер от и до, где, цвет света]
   // где: '' по всей карте, 'path' на дорожке к постройке, 'pond' на прудах, 'rim' у края прудов, 'foot' у предметов, 'shore' ближе к берегу
   const list = {
+    party: () => [[drift('#f4fafd', '#dfecf5'), 44, 1, 0, 0.7, 1.5, 'foot'], [drift('#eff7fc', '#d6e6f0'), 26, 1, 0, 0.7, 1.4], [prints('#a9c2d2'), 26, 1, 0, 0.9, 1.15], [blades(9, 0.5, '#a9b56a', '#86984e', 0.17), 34, 3, 1, 0.8, 1.3, 'foot'], [bush('#e6f2f8', '#c8deea', '#e0483c'), 20, 1, 0, 0.8, 1.2, 'foot'], [boulder('#8794a8', '#6d7a90', '#f4fafd'), 14, 1, 0, 0.7, 1.1], [stone('#8f8c8a', '#c9d4da'), 16, 1, 0, 0.55, 0.85, 'path'], [twigs('#7a5a44', '#94745a'), 12, 1, 0, 0.9, 1.3]],
     island: () => [[blades(9, 0.5, '#86b53a', '#5f932e'), 46, 3, 1.1, 0.8, 1.4, 'foot'], [flower('#fffaf0', '#ffc62a'), 30, 3, 1.3, 0.85, 1.25], [flower('#ffb0c8', '#ffe27a'), 12, 3, 1.2, 0.8, 1.15], [shroom('#e2402c', '#fff6e6'), 16, 2, 0.9, 0.8, 1.35, 'foot'], [merge([[0, 0], [0.2, 0.08], [-0.12, 0.18], [0.06, -0.2]].flatMap(([x, z], i) => ring(3, a => [[ball(0.075, 0), i % 2 ? '#4f9a34' : '#68b044', [x + Math.sin(a) * 0.075, 0.07, z + Math.cos(a) * 0.075], [0, 0, 0], [1, 0.35, 1]]], i))), 34, 3, 0.9, 0.9, 1.5], [leaves('#f08a2a', '#d9622a', '#ffb23f'), 40, 2, 1.6, 0.9, 1.4, 'foot'], [pebbles('#9a9ca6', '#7c7f8c'), 26, 1, 0, 0.9, 1.5], [boulder('#8a8d98', '#72757f', '#86a83c'), 14, 1, 0, 0.7, 1.1], [stone('#8f8c8a', '#aaa7a2'), 16, 1, 0, 0.55, 0.85, 'path'], [pebbles('#b8a27a', '#9a9ca6'), 18, 1, 0, 0.7, 1.2, 'path'], [fern('#6fa03a', '#558a30'), 20, 2, 0.9, 0.8, 1.3, 'foot'], [starS('#ff8a4a'), 8, 1, 0, 0.9, 1.2, 'shore'], [shellS('#f0b8a0', '#fff0e0'), 12, 1, 0, 0.9, 1.4, 'shore']],
     port: () => [[splat('#5f7f95', '#86a8ba', 1.0, 11), 16, 1, 0, 0.8, 1.6], [splat('#3c3a42', '#55505c', 0.6, 9, 0.008), 14, 1, 0, 0.7, 1.4], [manhole, 9, 1, 0, 0.95, 1.1], [stripes, 14, 1, 0, 1, 1.2], [rope('#cfa15c', '#a97d40'), 11, 1, 0, 0.9, 1.25, 'foot'], [blades(7, 0.36, '#8aa04a', '#66803a', 0.12), 60, 2, 0.8, 0.8, 1.4, 'foot'], [cable, 10, 1, 0, 1, 1.5], [can, 18, 1, 0, 0.9, 1.3], [plank('#a07a50', '#85623e'), 14, 1, 0, 0.8, 1.1], [pebbles('#8a8580', '#6f6a68'), 40, 1, 0, 0.7, 1.4]],
     ice: () => [[drift('#f4fafd', '#e2eff7'), 48, 1, 0, 0.5, 0.95, 'rim'], [drift('#f2f9fd', '#dbeaf4'), 40, 1, 0, 0.7, 1.5, 'foot'], [prints('#b4cee0'), 26, 1, 0, 0.9, 1.15], [blades(9, 0.52, '#9fc8d0', '#6fa4ae', 0.18), 34, 3, 1, 0.8, 1.3], [shards(['#9fe0f4', '#d8f6ff', '#6cc0e0'], 1.1), 26, 1, 0, 0.8, 1.5, 'rim'], [shards(['#9fe0f4', '#d8f6ff', '#6cc0e0'], 1), 16, 1, 0, 0.7, 1.3], [cracks('#e8fbff', 1.2), 12, 1, 0, 0.9, 1.5, 'pond'], [cracks('#4f9cc0', 0.8), 8, 1, 0, 0.8, 1.2, 'pond'], [boulder('#8794a8', '#6d7a90', '#f4fafd'), 24, 1, 0, 0.8, 1.3], [bush('#e6f2f8', '#c8deea', '#e0483c'), 12, 1, 0, 0.8, 1.2], [twigs('#7a5a44', '#94745a'), 12, 1, 0, 0.9, 1.3]],
@@ -95,6 +96,7 @@ const DECOR = (() => {
     return { g, h, rnd, fill, line, poly, blotch, specks, strokes, plates, crack, ripples, net };
   }
   const tiles = {
+    party: t => tiles.ice(t),
     island: t => { t.blotch(46, 40, 130, 104, 150, 0.3); t.strokes(420, 17, 3, 96, 168); t.specks(60, 3, 7, 168, 190); },
     port: t => { const s = N / 3; t.blotch(26, 40, 120, 108, 142, 0.3); for (let i = 0; i < 3; i++) for (const v of [0, 1]) { const a = v ? [[0, i * s], [N, i * s]] : [[i * s, 0], [i * s, N]]; t.line(t.g, a.map(([x, y]) => [x + 4, y + 4]), tone(165, 0.7), 4); t.line(t.g, a, tone(66, 0.95), 6); } for (let i = 0; i < 9; i++) t.fill(t.g, t.poly((i % 3) * s, (i / 3 | 0) * s, t.rnd(5, 26), 6), tone(80, 0.7)); t.crack(t.g, 13, 210, 4, tone(72, 0.85)); t.specks(110, 3, 7, 84, 158); },
     ice: t => { t.blotch(30, 60, 170, 116, 142, 0.35); t.ripples(7, 26, 113, 142); t.specks(90, 2, 5, 150, 160); },
@@ -106,7 +108,7 @@ const DECOR = (() => {
     cave: t => { t.plates(7, 0.22, 7, 62, 172, 26, 2); t.crack(t.g, 16, 150, 3.5, tone(72, 0.8)); t.specks(110, 3, 9, 88, 168); },
     dark: t => { t.blotch(50, 40, 150, 92, 150, 0.33); t.strokes(200, 16, 3, 88, 166); t.crack(t.g, 16, 230, 5, tone(62, 0.8)); t.specks(110, 3, 8, 84, 160); t.crack(t.h, 3, 330, 16, tone(60)); },
   };
-  const GROW = { island: 1.35, beach: 1.35, seabed: 1.3, ice: 1.15, swamp: 1.15, park: 1.15 }; // на этих картах мелочи крупнее, иначе с высоты их не видно
+  const GROW = { party: 1.25, island: 1.35, beach: 1.35, seabed: 1.3, ice: 1.15, swamp: 1.15, park: 1.15 }; // на этих картах мелочи крупнее, иначе с высоты их не видно
   const glows = { volcano: ['#ff6414', 2.0], cave: ['#8a5cff', 1.1], seabed: ['#c8fff4', 0.3], dark: ['#ff2a1c', 0.25] };
   const mat = FX.lit(new T.MeshLambertMaterial({ vertexColors: true }), 'decor'); let tex = null, chunks = [], share = 1;
   function tile(id) {
@@ -118,7 +120,7 @@ const DECOR = (() => {
   // ================= расстановка =================
   // Одинаковая при каждом входе на карту. Куски карты прячутся, когда их не видно; share: какая доля мелочей рисуется
   function build(MAP, { world, hotMat, shore, groundY, obstacles, lights }) {
-    tile(MAP.id); let q = 4177; const rnd = (a = 1, b) => { q = q * 16807 % 2147483647; const v = q / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
+    const look = MAP.decor || MAP.id; tile(look); let q = 4177; const rnd = (a = 1, b) => { q = q * 16807 % 2147483647; const v = q / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
     const R = MAP.radius, pits = [...(MAP.lakes || []), ...(MAP.pads || []).map(p => [p[0], p[1], 1.9]), ...(MAP.geysers || []).map(p => [p[0], p[1], 1.4])], ponds = MAP.ponds || [], hard = obstacles.filter(o => o.r < 2.2), big = obstacles.filter(o => o.r >= 2.2);
     const pathX = z => MAP.mark.x * Math.max(0, Math.min(1, -z / 27)), isPath = (x, z) => z < 2 && z > -27 && Math.abs(x - pathX(z)) < 1.7, lawn = (x, z) => { const r = Math.hypot(x, z), k = Math.min(Math.abs(x), Math.abs(z)); return !(r < 8.6 || k < 3.6 || Math.abs(r - 23) < 3); };
     const free = (x, z, where, s) => { const r = Math.hypot(x, z); if (r > shore(Math.atan2(z, x)) * (MAP.flat ? 0.88 : 0.95)) return false; if (pits.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 0.6)) return false; const wet = ponds.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 0.25); if (where !== 'pond' && wet) return false; if (obstacles.some(o => Math.hypot(o.x - x, o.z - z) < o.r * 0.95 + 0.2 * s)) return false; if (where !== 'path' && MAP.id !== 'park' && isPath(x, z)) return false; if (where === 'lawn') return lawn(x, z); if (where === 'floor') return !lawn(x, z); return true; };
@@ -129,9 +131,9 @@ const DECOR = (() => {
       if (where === 'shore') { const r = shore(a) * rnd(0.86, 0.94); return [Math.cos(a) * r, Math.sin(a) * r]; }
       const r = Math.sqrt(rnd()) * R * 0.93; return [Math.cos(a) * r, Math.sin(a) * r]; };
     const items = [], put = (geo, x, z, rot, s, hot) => items.push({ geo, x, y: groundY(x, z), z, rot, s, hot, k: rnd(), shade: rnd(0.9, 1.1) });
-    for (const [geo, groups, each, spread, s0, s1, where = '', light] of list[MAP.id]()) {
+    for (const [geo, groups, each, spread, s0, s1, where = '', light] of list[look]()) {
       if (where === 'rails') { for (const [x0, z0, a0, n, bend] of [[-26, 4, 1.9, 9, -0.07], [12, 30, 2.9, 8, 0.09], [26, -4, 3.6, 6, 0.05]]) { let x = x0, z = z0, a = a0; for (let i = 0; i < n; i++) { if (free(x, z, 'path', 2)) put(geo, x, z, a, 1, false); a += bend; x += Math.sin(a) * 3.6; z += Math.cos(a) * 3.6; } } continue; }
-      for (let i = 0; i < groups; i++) for (let t = 0; t < 12; t++) { const [cx, cz] = spot(where, i), s = rnd(s0, s1) * (GROW[MAP.id] || 1); if (!free(cx, cz, where, s)) continue;
+      for (let i = 0; i < groups; i++) for (let t = 0; t < 12; t++) { const [cx, cz] = spot(where, i), s = rnd(s0, s1) * (GROW[look] || 1); if (!free(cx, cz, where, s)) continue;
         for (let k = 0; k < each; k++) { const x = k ? cx + rnd(-spread, spread) : cx, z = k ? cz + rnd(-spread, spread) : cz, size = k ? s * rnd(0.65, 0.95) : s; if (k && !free(x, z, where, size)) continue; const rot = rnd(TAU); put(geo, x, z, rot, size, where === 'hot' || geo === embers || geo === bubbles); if (geo === cone1) { put(cone1Hot, x, z, rot, size, true); lights.floor.push([x, 0.05, z, 2.2 * size, '#ff6a1c', 0.4]); } }
         if (light) lights.floor.push([cx, 0.05, cz, 2.0 * s, light, 0.34]); break; }
     }

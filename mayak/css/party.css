@@ -1,0 +1,13 @@
+/* Новогоднее событие: гирлянда на вывеске, зелёная кнопка рядом с рекордом, вкладка заданий. Класс party у body ставит game.js, пока событие идёт */
+.garland{background:center/contain no-repeat}
+.party #logo::after{content:"";position:absolute;z-index:2;left:1%;top:-5%;width:80%;aspect-ratio:5.8;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+#hang{display:flex;align-items:flex-start;gap:14px;width:max-content}
+#hang #record{margin-left:calc(var(--w)*.09)}
+#openParty{--c:9px;--e:5px;--hi:#3fa65a;--base:#24803f;--edge:#0f4a22;pointer-events:auto;min-height:48px;margin-top:4px;padding:0 14px 6px 50px;font-size:16px;line-height:1.05;text-align:left}
+#record[hidden]+#openParty{margin-left:calc(var(--w)*.09)}
+#openParty>.ico{position:absolute;left:2px;bottom:4px;width:48px;height:48px;filter:drop-shadow(0 3px 0 rgba(9,36,44,.4))}
+#openParty small{display:block;font-size:13px;font-weight:600;color:#e2ffe0;margin-top:2px;white-space:nowrap}
+#openParty .new{animation:hop 2.4s infinite}
+#board .garland{height:42px;margin:-8px 0 2px}
+@media(min-width:1100px) and (min-height:640px){#openParty{min-height:60px;font-size:19px;padding-left:66px}#openParty>.ico{width:64px;height:64px}#openParty small{font-size:15px}#board .garland{height:84px}}
+@media(orientation:portrait) and (max-width:700px){#hang{flex-direction:column;gap:4px}#openParty{margin-left:calc(var(--w)*.09)}}

@@ -9,12 +9,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=3925b30c4f">
+<link rel="stylesheet" href="css/fonts-lang.css?v=76ff9a1378">
 <link rel="stylesheet" href="css/ui.css?v=d049ce7c1a">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=997f8bae53">
 <link rel="stylesheet" href="css/mail.css?v=7534820a83">
+<link rel="stylesheet" href="css/party.css?v=6b010d0246">
 <link rel="stylesheet" href="css/lessons.css?v=3a3f727223">
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
@@ -52,7 +53,7 @@
 </div>
 
 <section class="screen" id="menu">
-  <div id="logo"><h1><span>Последний</span><b>маяк</b></h1><div id="record"></div></div>
+  <div id="logo"><h1><span>Последний</span><b>маяк</b></h1><div id="hang"><div id="record"></div><button id="openParty" class="f" hidden></button></div></div>
   <div id="top"><button class="f openQuests top" aria-label="Задания"><i data-icon="scroll"></i><span>Задания</span></button><div id="purse0" class="f chip"></div><button id="openMail" class="f sq" aria-label="Почта"><i data-icon="mail"></i></button><button id="openLang" class="f sq" aria-label="Язык"><i data-icon="globe"></i></button><button class="f sq openSet" aria-label="Настройки"><i data-icon="gear"></i></button></div>
   <div id="picks"><button id="maps" class="f tile"></button><button id="guns" class="f tile"></button><button id="heroes" class="f tile openLeaders"></button></div>
   <div id="deals" aria-label="Специальные предложения"></div>
@@ -144,8 +145,9 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=9bae7f32bc"></script>
-<script src="js/words.js?v=2764f78500"></script>
+<script src="js/config.js?v=18eac073a4"></script>
+<script src="js/party.js?v=6ba2483e95"></script>
+<script src="js/words.js?v=4e81fc4fca"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=8e40fa1d23"></script>
@@ -153,27 +155,27 @@
 <script src="js/heroes.js?v=faf4092106"></script>
 <script src="js/bosses.js?v=27be35a3fa"></script>
 <script src="js/maps.js?v=0311bae197"></script>
-<script src="js/map-pics.js?v=7fa4ce6573"></script>
+<script src="js/map-pics.js?v=81268e54b3"></script>
 <script src="js/synth.js?v=1e65d9dc4c"></script>
 <script src="js/sfx.js?v=c2e981f2e9"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=b215c7e879"></script>
-<script src="js/icon-pics.js?v=ee2ae1de51"></script>
-<script src="js/icons.js?v=bd220e43d4"></script>
+<script src="js/icon-pics.js?v=57796bee9e"></script>
+<script src="js/icons.js?v=4cbfe90372"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
 <script src="js/settings.js?v=d2a115e0a3"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/pack-pics.js?v=bd1caa28bb"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
-<script src="js/quests.js?v=69506a7552"></script>
+<script src="js/quests.js?v=d582d8abff"></script>
 <script src="js/mail.js?v=1f940bfd0d"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
-<script src="js/decor.js?v=d1b950ab17"></script>
+<script src="js/decor.js?v=ef41433634"></script>
 <script src="js/intro.js?v=9a891d303a"></script>
 <script src="js/tales.js?v=a536ae3d4f"></script>
-<script src="js/game.js?v=2a1e371b5f"></script>
+<script src="js/game.js?v=6386333f3b"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
