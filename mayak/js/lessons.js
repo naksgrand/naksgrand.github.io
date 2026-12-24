@@ -1,44 +1,67 @@
-// Обучение: короткая тренировка перед первой волной и подсказки, которые показываются по одному разу.
-// Хранится в браузере: mayak-lessons. Повторить тренировку можно в настройках, вкладка «Управление».
+// Обучение: сразу после вступительной сценки Тихон за минуту показывает всё руками игрока. Плюс подсказки, которые показываются по одному разу.
+// Хранится в браузере: mayak-lessons. Повторить можно в настройках, вкладка «Управление».
 const LESSONS = (() => {
-  const KEY = 'mayak-lessons', $ = id => document.getElementById(id), C = CONFIG, ico = k => `<span class="ico">${ICON[k]}</span>`;
-  let game, d = null, again = false, wait = 0; // d.done: тренировка пройдена или пропущена; d.tips: какие подсказки уже показаны, null = не показывать
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') d = { done: !!o.done, tips: Array.isArray(o.tips) ? o.tips.map(String) : null }; } catch (e) {}
+  const KEY = 'mayak-lessons', NOW = 2, $ = id => document.getElementById(id), C = CONFIG, ico = k => `<span class="ico">${ICON[k]}</span>`, PARTS = ['s0', 's1', 'tAxe'];
+  const GIFT = 25, CASH = 5; // подарок в конце (один раз за всё время) и сколько монет высыпается в уроке про монеты
+  // done: пройдено или пропущено; v: какое обучение (после переделки оно показывается ещё раз); gift: подарок уже получен; tips: какие подсказки уже показаны
+  let game, d = { done: false, v: NOW, gift: false, tips: [] }, again = false, wait = 0, talk = null, cardT = 0;
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') d = { done: !!o.done && o.v === NOW, v: NOW, gift: !!o.gift, tips: Array.isArray(o.tips) ? o.tips.map(String) : [] }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
-  const side = i => (SETTINGS.v.swap ? 1 - i : i) ? 1 : 0, key = (...k) => k.map(t => `<kbd>${t}</kbd>`).join('');
+  const right = i => !!(SETTINGS.v.swap ? 1 - i : i), key = (...k) => k.map(t => `<kbd>${t}</kbd>`).join('');
 
-  // ---------- тренировка ----------
-  // mark: какую кнопку на экране подсветить; gun: можно ли стрелять; start: что происходит в начале; have: сколько сделано из n; near: куда показывает стрелка; min: сколько секунд шаг виден самое меньшее
+  // ---------- уроки ----------
+  // say: реплика Тихона, how: что нажать. show: сколько кнопок уже на экране (1 джойстик, 2 оба, 3 и удар). mark: где рука показывает жест
+  // gun: 'hand' стрелять можно только самому, без автоприцела, 'any' как обычно; hit: можно ли бить вблизи
+  // start: что происходит в начале, have: сколько сделано из n, near: куда показывает стрелка, min: сколько секунд урок виден самое меньшее
   const STEPS = [
-    { mark: 's0', n: 12, min: 1.5, title: 'Бегите', text: () => game.touch() ? tr(side(0) ? 'Правый стик двигает героя' : 'Левый стик двигает героя') : tr('{0} или стрелки', key('W', 'A', 'S', 'D')),
-      start(t) { t.x = game.S.x; t.z = game.S.z; }, have(t, S) { const m = Math.hypot(S.x - t.x, S.z - t.z); t.x = S.x; t.z = S.z; return t.got + Math.min(m, 1); } },
-    { mark: 's1', gun: true, n: 4, min: 4, title: 'Стреляйте', text: () => SETTINGS.v.auto ? tr('Герой сам стреляет, если зомби рядом.') + ' ' + tr(!game.touch() ? 'Мышью можно целиться самому' : side(1) ? 'Правый стик: целиться самому' : 'Левый стик: целиться самому') : game.touch() ? tr(side(1) ? 'Тяните правый стик в сторону зомби' : 'Тяните левый стик в сторону зомби') : tr('Наведите мышь на зомби и держите левую кнопку'),
-      start() { for (let i = 0; i < 4; i++) game.zombie(8, i * 1.57 + 0.6, { sp: 1.5, gift: 1 }); }, have: (t, S) => 4 - S.foes.length, near: S => S.foes },
-    { gun: true, n: 2, min: 2, title: 'Соберите монеты', text: () => tr('Подбегите к ним вплотную. На монеты покупают оружие'), skip: S => !S.money.length || S.coins > 1, have: (t, S) => S.money.length ? S.coins : 2, near: S => S.money },
-    { mark: 'tAxe', n: 2, min: 1.5, title: 'Бейте вблизи', text: () => (game.touch() ? tr('Подпустите зомби и нажмите красную кнопку') : tr('Подпустите зомби и нажмите {0} или правую кнопку мыши', key(tr('Пробел')))),
-      start() { for (let i = 0; i < 2; i++) game.zombie(6.5, i * 3.14 + 0.9, { sp: 2.2, hp: 1, free: true }); }, have: (t, S) => 2 - S.foes.length, near: S => S.foes },
-    { gun: true, n: 1, min: 3, title: 'Вы готовы', text: () => tr('Обычный зомби отнимает {0} здоровья из {1}. Бегайте и не давайте себя окружить', C.enemies.walker.damage, game.S.max), start(t, S) { S.hp = S.max; S.ammo = S.gun.magazine; S.reload = 0; }, have: t => t.time > 2.9 ? 1 : 0 },
+    { show: 1, mark: 's0', n: 2, min: 1, say: 'Веди меня к отметке!', how: () => !game.touch() ? tr('{0} или стрелки', key('W', 'A', 'S', 'D')) : tr(right(0) ? 'Двигайте правый джойстик' : 'Двигайте левый джойстик'),
+      start(t) { t.spot = game.place(6, 0.9); }, have(t, S) { if (Math.hypot(t.spot.x - S.x, t.spot.z - S.z) > 1.4) return t.got; SOUND.play('ready'); if (!t.got) t.spot = game.place(8, 4.4); return t.got + 1; }, near: t => [t.spot] },
+    { show: 2, mark: 's1', gun: 'hand', n: 1, min: 1.5, say: 'Гость пожаловал. Угости его!', how: () => !game.touch() ? tr('Наведите мышь на зомби и держите левую кнопку') : tr(right(1) ? 'Тяните правый джойстик в сторону зомби' : 'Тяните левый джойстик в сторону зомби'),
+      start(t, S) { S.ammo = S.gun.magazine; S.reload = 0; game.zombie(8, 1.2, { sp: 0.9 }); }, have: (t, S) => 1 - S.foes.length, near: (t, S) => S.foes },
+    { show: 3, mark: 'tAxe', hit: true, n: 1, min: 1.5, say: 'Подпусти поближе и бей!', how: () => game.touch() ? tr('Когда зомби рядом, нажмите красную кнопку') : tr('Когда зомби рядом, нажмите {0} или правую кнопку мыши', key(tr('Пробел'))),
+      start() { game.zombie(6, 5, { sp: 2.2, hp: 0.5 }); }, have: (t, S) => 1 - S.foes.length, near: (t, S) => S.foes },
+    { show: 3, n: CASH, min: 1.5, say: 'Сами в карман не прыгнут, собирай!', how: () => tr('Пробегите по монетам'),
+      start() { for (let i = 0; i < CASH; i++) game.coin(game.place(3.2 + i % 2 * 1.8, i * 1.257 + 0.4)); }, have: (t, S) => CASH - S.money.length, near: (t, S) => S.money },
+    { show: 3, n: 1, min: 1.5, say: 'Ох, спина! Сердечко бы сюда', how: () => tr('Подберите сердечко: оно лечит {0} здоровья', C.heal.heart),
+      start(t, S) { S.hp = Math.min(S.hp, S.max - C.heal.heart); S.hearts = [{ ...game.place(6.5, 2.4), t: 1e6 }]; }, have: (t, S) => S.hearts.length ? 0 : 1, near: (t, S) => S.hearts },
+    { show: 3, gun: 'any', hit: true, n: 3, min: 1.5, say: 'Трое на одного? Бедные зомби!', how: () => SETTINGS.v.auto ? tr('Герой сам стреляет, если зомби рядом.') : tr('Теперь без подсказок'),
+      start(t, S) { S.hp = S.max; S.ammo = S.gun.magazine; S.reload = 0; for (let i = 0; i < 3; i++) game.zombie(9, i * 2.09 + 0.5, { sp: 2.2 }); }, have: (t, S) => 3 - S.foes.length },
+    { show: 3, gun: 'any', hit: true, n: 1, min: 4, skip: () => d.gift, say: 'Держи на первое оружие!', how: () => tr('Подарок: {0|монета|монет|монеты}. Магазин в главном меню', GIFT), start(t, S) { S.hp = S.max; d.gift = true; save(); game.gift(GIFT); }, have: () => 1 },
+    { show: 3, gun: 'any', hit: true, n: 1, min: 3.5, say: 'Чую, Спрут пришлёт кого покрупнее…', how: () => tr('Первый босс придёт в {0}-й волне', C.bossPlan.from), have: () => 1 },
   ];
   const now = () => game.S.teach && STEPS[game.S.teach.i];
-  function begin() { const S = game.S; again = false; S.teach = { i: -1, got: 0, time: 0 }; next(); }
+  function begin() { const S = game.S; S.teach = { i: -1, got: 0, time: 0, free: again && d.gift }; again = false; next(); } // free: повтор, монеты ненастоящие
   function next() {
-    const S = game.S, t = S.teach; do t.i++; while (STEPS[t.i]?.skip?.(S)); t.got = t.time = 0; t.ok = false;
+    const S = game.S, t = S.teach; do t.i++; while (STEPS[t.i]?.skip?.()); t.got = t.time = 0; t.ok = 0; t.spot = null;
     const q = STEPS[t.i]; if (!q) return finish(); q.start?.(t, S); show();
   }
-  function finish() { // и после последнего шага, и по кнопке «Пропустить»
-    const S = game.S; S.teach = null; S.foes = []; S.hp = S.max; S.ammo = S.gun.magazine; S.reload = 0; S.rest = 1.2; S.time = 0; d.done = true; save(); hide();
+  function finish() { // и после последнего урока, и по кнопке «Пропустить»
+    const S = game.S; if (S.teach.free) S.coins = 0; Object.assign(S, { teach: null, foes: [], hearts: [], money: [], hp: S.max, ammo: S.gun.magazine, reload: 0, rest: 1.2, time: 0, kills: 0, axeKills: 0, score: 0, combo: 0 }); d.done = true; save(); hide();
   }
   function step(dt) {
-    const S = game.S, t = S.teach, q = STEPS[t.i]; t.time += dt; if (!t.ok) { t.got = Math.min(q.n, q.have(t, S)); if (t.got >= q.n) { t.ok = true; if (t.i < STEPS.length - 1) SOUND.play('task'); } }
-    $('lessonBar').style.transform = `scaleX(${t.got / q.n})`; $('lesson').classList.toggle('ok', t.ok); if (t.ok && t.time >= q.min) next();
+    const S = game.S, t = S.teach, q = STEPS[t.i]; t.time += dt; hum(dt);
+    if (t.ok) t.ok += dt; else { t.got = Math.min(q.n, q.have(t, S)); if (t.got >= q.n) { t.ok = 1e-6; if (q.near) SOUND.play('task'); $('hand').hidden = true; } }
+    $('lessonBar').style.transform = `scaleX(${t.got / q.n})`; $('lesson').classList.toggle('ok', !!t.ok); if (t.ok > 0.6 && t.time >= q.min) next();
   }
+  // карточка с портретом: Тихон говорит, под репликой написано, что делать
+  function card(say, how) {
+    const e = $('lesson'); e.hidden = false; e.classList.remove('ok', 'in'); void e.offsetWidth; e.classList.add('in'); $('lessonFace').src = HERO_PICS.keeper;
+    $('lessonText').innerHTML = `<b>${tr(say)}</b><span>${how}</span>`; talk = { t: 0, n: 0, end: Math.min(1.5, 0.4 + tr(say).length * 0.035) };
+  }
+  const hum = dt => { if (!talk) return; talk.t += dt; if (talk.t > talk.end) talk = null; else if (talk.t > talk.n * 0.15) { talk.n++; SOUND.play('talk'); } };
   function show() {
-    const S = game.S, q = now(); if (!q) return hide(); const e = $('lesson'); e.hidden = false; e.classList.remove('ok', 'in'); void e.offsetWidth; e.classList.add('in');
-    $('lessonText').innerHTML = `<b>${tr(q.title)}</b><span>${q.text()}</span>`; $('lessonSkip').hidden = S.teach.i === STEPS.length - 1; for (const k of ['s0', 's1', 'tAxe']) $(k).classList.toggle('teach', q.mark === k);
+    const S = game.S, q = now(); if (!q) return hide(); card(q.say, q.how()); $('lessonBar').parentNode.hidden = !q.near && q.n < 2; $('lessonSkip').hidden = false;
+    PARTS.forEach((k, i) => { $(k).classList.toggle('off', i >= q.show); $(k).classList.toggle('teach', q.mark === k); });
+    const h = $('hand'), at = q.mark && $(q.mark); h.hidden = !at || !!S.teach.ok; if (at) { at.append(h); h.className = q.mark === 'tAxe' ? 'tap' : 'drag'; }
   }
-  function hide() { $('lesson').hidden = true; for (const k of ['s0', 's1', 'tAxe']) $(k).classList.remove('teach'); }
-  // ближайшая цель шага: на неё показывает стрелка у ног героя
-  function goal() { const S = game.S, l = now()?.near?.(S); let b = null, bd = 1e9; for (const o of l || []) { const v = Math.hypot(o.x - S.x, o.z - S.z); if (v < bd) { bd = v; b = o; } } return b; }
+  function hide() { talk = null; cardT = 0; for (const k of ['lesson', 'lessonSkip', 'hand']) $(k).hidden = true; for (const k of PARTS) $(k).classList.remove('teach', 'off'); }
+  // ближайшая цель урока: на неё показывает стрелка у ног героя
+  function goal() { const S = game.S, l = now()?.near?.(S.teach, S); let b = null, bd = 1e9; for (const o of l || []) { const v = Math.hypot(o.x - S.x, o.z - S.z); if (v < bd) { bd = v; b = o; } } return b; }
+  // первый босс в жизни игрока: пока он идёт, Тихон говорит, как с ним драться. Возвращает, сколько секунд на это нужно
+  function boss() {
+    if (d.tips.includes('boss')) return 0; d.tips.push('boss'); save(); cardT = 5.5;
+    card('А вот и покрупнее! Гляди под ноги', tr('Уходите с красного. После удара босс отдыхает: стреляйте')); $('lessonBar').parentNode.hidden = true; return cardT;
+  }
 
   // ---------- подсказки по ходу игры ----------
   // when: когда показать. Каждая один раз, между ними не меньше 7 секунд
@@ -51,15 +74,15 @@ const LESSONS = (() => {
     reload: { icon: 'again', when: S => S.reload > 0 && S.wave > 1 && S.foes.length > 2, text: () => tr('Герой перезаряжает оружие сам. Удар вблизи в это время работает') },
   };
   function watch(dt) {
-    if (!d.tips || (wait -= dt) > 0) return; const S = game.S; if (S.dead) return;
+    hum(dt); if (cardT > 0 && (cardT -= dt) <= 0) hide();
+    if (cardT > 0 || (wait -= dt) > 0) return; const S = game.S; if (S.dead) return;
     const k = Object.keys(TIPS).find(k => !d.tips.includes(k) && TIPS[k].when(S)); if (!k) { wait = 0.25; return; }
     d.tips.push(k); save(); wait = 7; QUESTS.say(`<span class="pic">${ico(TIPS[k].icon)}</span>`, tr('Подсказка'), TIPS[k].text(), 4500);
   }
 
   return {
-    // veteran: игрок уже играл до появления обучения, ему оно само не показывается
-    init(o, veteran) { game = o; if (!d) { d = veteran ? { done: true, tips: null } : { done: false, tips: [] }; save(); } $('lessonSkip').onclick = () => { if (game.S.teach) finish(); }; },
-    get due() { return again || !d.done; }, repeat() { again = true; d.tips = []; save(); }, begin, step, watch, hide, show, goal, get gun() { return !!now()?.gun; }, get data() { return d; },
-    get part() { return (game.S.teach.i + 1) / STEPS.length; },
+    init(o) { game = o; $('lessonSkip').onclick = () => { if (game.S.teach) finish(); }; },
+    get due() { return again || !d.done; }, repeat() { again = true; d.tips = []; save(); }, begin, step, watch, boss, hide, show, goal, get data() { return d; },
+    get gun() { return now()?.gun; }, get hit() { return !!now()?.hit; }, get spot() { return game.S.teach?.spot; }, get free() { return !!game.S.teach?.free; }, get part() { return (game.S.teach.i + 1) / STEPS.length; },
   };
 })();

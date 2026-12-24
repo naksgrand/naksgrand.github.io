@@ -289,7 +289,7 @@ function dropCoins(f, dx, dz) {
   for (let i = 0; i < n; i++) { const cost = Math.floor(v / n) + (i < v % n ? 1 : 0); if (S.money.length > 400) { S.money[i].v += cost; continue; }
     const a = rnd(6.283), p = rnd(1, 2.5) + n * 0.4; S.money.push({ x: f.x, y: groundY(f.x, f.z) + 1, z: f.z, vx: Math.cos(a) * p + dx * 2, vy: rnd(4, 6.5), vz: Math.sin(a) * p + dz * 2, v: cost, t: 0, sp: 0, pull: false, w: rnd(6) }); }
 }
-function gain(v) { S.coins += v; bank += v; QUESTS.add('coins', v); }
+function gain(v) { S.coins += v; if (LESSONS.free) return; bank += v; QUESTS.add('coins', v); }
 function money(dt) { // монеты: выпрыгивают и лежат, пока герой не подбежит вплотную; magnet в config.js включает притяжение
   S.chainT -= dt; if (S.chainT <= 0) S.chain = 0;
   S.money = S.money.filter(w => {
@@ -436,7 +436,7 @@ function input() {
     if (Math.hypot(p.axes[2], p.axes[3]) > 0.3) { aim = Math.atan2(p.axes[2], p.axes[3]); fire = true; }
     const ax = [0, 5, 7].some(i => p.buttons[i]?.pressed), re = p.buttons[2]?.pressed; if (ax && !padWas.ax) axeAsk = true; if (re && !padWas.re) reload(); padWas = { ax, re }; break; }
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-  const assisted = target(aim); if (OPT().auto && !fire) { const n = nearest(); if (n) { aim = Math.atan2(n.x - S.x, n.z - S.z); fire = true; } else if (touchMode && l > 0.1) aim = Math.atan2(mx, mz); } else if (assisted !== null && fire) aim = assisted; else if (aim === null && l > 0.1) aim = Math.atan2(mx, mz);
+  const assisted = target(aim); if (OPT().auto && !fire && !(S.teach && LESSONS.gun !== 'any')) { const n = nearest(); if (n) { aim = Math.atan2(n.x - S.x, n.z - S.z); fire = true; } else if (touchMode && l > 0.1) aim = Math.atan2(mx, mz); } else if (assisted !== null && fire) aim = assisted; else if (aim === null && l > 0.1) aim = Math.atan2(mx, mz);
   return { mx, mz, aim: aim ?? S.yaw, fire };
 }
 function nearest() { let b = null, bd = S.gun.autoRange ** 2; for (const f of S.foes) { if (f.born < 0.6) continue; const d = f.c.boss ? Math.max(0, Math.hypot(f.x - S.x, f.z - S.z) - f.c.radius) ** 2 : (f.x - S.x) ** 2 + (f.z - S.z) ** 2; if (d < bd) { bd = d; b = f; } } return b; }
@@ -448,7 +448,7 @@ function reload() { if (S.reload <= 0 && S.ammo < S.gun.magazine) { S.reload = S
 
 // ================= шаг игры =================
 function step(dt) {
-  S.time += dt; const inp = S.dead ? { mx: 0, mz: 0, aim: S.yaw, fire: false } : input(); if (S.teach && !LESSONS.gun) inp.fire = false;
+  S.time += dt; const inp = S.dead ? { mx: 0, mz: 0, aim: S.yaw, fire: false } : input(); if (S.teach) { if (!LESSONS.gun) inp.fire = false; if (!LESSONS.hit) axeAsk = false; else if (!LESSONS.gun) { const n = nearest(); if (n) inp.aim = Math.atan2(n.x - S.x, n.z - S.z); } } // в уроке про ближний бой герой сам поворачивается к зомби
   // герой
   const k = 1 - Math.exp(-dt * (slippery(S.x, S.z) ? MAP.grip : 13)); S.boost -= dt; for (const p of pads) if (Math.hypot(p.x - S.x, p.z - S.z) < 1.7 && Math.hypot(S.vx, S.vz) > 2) { if (S.boost < MAP.boost.time - 0.4) SOUND.play('whoosh'); S.boost = MAP.boost.time; }
   if (S.boost > 0 && rnd() < dt * 40) burst(S.x, 0.2, S.z, '#8fe6ff', 1, 2, 0.14); const run = H.speed * S.gun.slow * sticky(S.x, S.z) * (S.boost > 0 ? MAP.boost.speed : 1); S.vx += (inp.mx * run - S.vx) * k; S.vz += (inp.mz * run - S.vz) * k; S.x += S.vx * dt; S.z += S.vz * dt;
@@ -509,7 +509,7 @@ function nextWave() {
   for (const t in C.enemies) for (let i = 0; i < w[t]; i++) S.queue.push(t);
   for (let i = S.queue.length - 1; i > 0; i--) { const j = Math.floor(rnd(i + 1)); [S.queue[i], S.queue[j]] = [S.queue[j], S.queue[i]]; }
   const was = C.wave(S.wave - 1), fresh = S.wave > 1 && Object.keys(C.enemies).find(t => w[t] && !was[t]);
-  if (C.bossOf(S.wave)) { S.bossT = C.bossPlan.delay; banner(tr('Волна {0}', S.wave), tr('Приближается босс')); SOUND.play('horn', { rate: 0.8 }); return; }
+  if (C.bossOf(S.wave)) { const talk = LESSONS.boss(); S.bossT = talk || C.bossPlan.delay; if (!talk) banner(tr('Волна {0}', S.wave), tr('Приближается босс')); SOUND.play('horn', { rate: 0.8 }); return; }
   banner(tr('Волна {0}', S.wave), S.wave === 1 ? MAP.hint : fresh ? C.enemies[fresh].hint : ''); SOUND.play('horn');
 }
 function foes(dt) {
@@ -629,7 +629,8 @@ if (OPT().shadows !== 'none' || lower > 2) { const k = blobs() ? 0.62 : 0.4, q =
   S.debris = S.debris.filter(d => { d.life -= dt; d.vy -= 20 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.rx += d.wx * dt; d.rz += d.wz * dt; const g = groundY(d.x, d.z) + d.floor; if (d.y < g) { d.y = g; d.vy *= -0.38; d.vx *= 0.55; d.vz *= 0.55; d.wx *= 0.45; d.wz *= 0.45; }
     place(M, d.x, d.y, d.z, d.rx, d.ry, d.rz, d.size * Math.min(1, d.life * 2.5)); if (d.life > 0) { if (limb(d.k)) pushLimb(rigs[d.type][d.k], M, col, C.bosses[d.type] ? 0 : 0.6, GAIT[d.type]?.elbowY || -0.35); else push(rigs[d.type][d.k], M, col); } return d.life > 0; });
   for (const t in rigs) for (const k of JOINTS) done(rigs[t][k]); done(hatches);
-  { const g = S.teach && mode === 'play' && LESSONS.goal(); guide.visible = !!g && Math.hypot(g.x - S.x, g.z - S.z) > 2.6; if (guide.visible) { const a = Math.atan2(g.x - S.x, g.z - S.z), r = 1.7 + Math.sin(clock * 7) * 0.15; guide.position.set(S.x + Math.sin(a) * r, 0.3, S.z + Math.cos(a) * r); guide.rotation.y = a; } }
+  { const g = S.teach && mode === 'play' && LESSONS.goal(); guide.visible = !!g && Math.hypot(g.x - S.x, g.z - S.z) > 2.6; if (guide.visible) { const a = Math.atan2(g.x - S.x, g.z - S.z), r = 1.7 + Math.sin(clock * 7) * 0.15; guide.position.set(S.x + Math.sin(a) * r, 0.3, S.z + Math.cos(a) * r); guide.rotation.y = a; }
+    const p = S.teach && mode === 'play' && LESSONS.spot; if (p) { mark.visible = ray3.visible = true; mark.position.set(p.x, 0.05, p.z); mark.scale.setScalar(1.05 + Math.sin(clock * 5) * 0.08); mark.material.opacity = 0.9; ray3.position.set(p.x, 8, p.z); ray3.material.opacity = 0.2 + 0.06 * Math.sin(clock * 5); } }
   drawHero(dt); if (mode === 'intro') INTRO.pose(); drawWorld(dt); if (MAP.mark.beam && burning) FX.glow(MAP.mark.x, MAP.mark.lamp, MAP.mark.z, 4, '#ffdf90', 0.75); if (mode === 'intro') { beams.children.forEach(b => b.material.opacity = 0.42); INTRO.view(); } FX.end(dt);
 }
 // Позы боссов: наклон тела и углы рук для каждого приёма
@@ -857,9 +858,11 @@ function initQuests() {
 LANG.onChange(() => { for (const w of LIST) Object.assign(w, { name: C.weapons[w.id].name, about: C.weapons[w.id].about }); for (const w of COLD) Object.assign(w, { name: C.blades[w.id].name, about: C.blades[w.id].about }); $('goods').replaceChildren(); labels(); });
 // обучение: зомби для тренировки выходят на заданном расстоянии от героя
 function initLessons() {
-  LESSONS.init({ get S() { return S; }, touch: () => touchMode, zombie(d, a, o) {
-    let x, z, i = 0; do { x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.75; a += 0.35; } while (++i < 30 && (Math.hypot(x, z) > shore(Math.atan2(z, x)) * 0.88 || obstacles.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 1))); Object.assign(spawn('walker', x, z), o);
-  } }, best > 0 || bank > 0 || owned.size > 1 || Object.keys(waves).length > 0 || beaten.size > 0);
+  // свободное место на расстоянии d от героя: не в воде, не в дереве и так, чтобы дорогу к нему ничто не загораживало
+  const place = (d, a) => { let x, z, i = 0; const shut = (px, pz, r) => obstacles.some(q => Math.hypot(q.x - px, q.z - pz) < q.r + r); do { x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.6; a += 0.35; } while (++i < 36 && (Math.hypot(x, z) > shore(Math.atan2(z, x)) * 0.85 || shut(x, z, 1.4) || (i < 19 && [0.25, 0.5, 0.75].some(k => shut(S.x + (x - S.x) * k, S.z + (z - S.z) * k, 0.7))))); return { x, z }; };
+  LESSONS.init({ get S() { return S; }, touch: () => touchMode, place, zombie(d, a, o) { const p = place(d, a); Object.assign(spawn('walker', p.x, p.z), { free: true }, o); },
+    coin(p) { S.money.push({ x: S.x + (p.x - S.x) * 0.7, y: 2.5, z: S.z + (p.z - S.z) * 0.7, vx: (p.x - S.x) * 1.6, vy: 5, vz: (p.z - S.z) * 1.6, v: 1, t: 0, sp: 0, pull: false, w: rnd(6) }); },
+    gift(v) { gain(v); save(); SOUND.play('prize'); burst(S.x, 2.4, S.z, '#ffd24a', 26, 6, 0.22); } });
   INTRO.init({ get S() { return S; }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k; if (!k) SOUND.map(MAP.id); } });
   SETTINGS.onStory(() => { SETTINGS.close(); story(() => { toMenu(); camK = 0; fx = MENU.x; fz = MENU.z; }); });
   SETTINGS.onLearn(() => { SETTINGS.close(); LESSONS.repeat(); start(); });

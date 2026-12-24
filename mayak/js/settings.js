@@ -30,12 +30,12 @@ const SETTINGS = (() => {
       { title: 'Показывать счётчик кадров', key: 'showFps' },
     ] },
     { name: 'Управление', rows: [
+      { title: 'Обучение', act: 'Пройти', note: () => 'Тихон покажет всё за минуту', need: () => !document.getElementById('menu').hidden, run: () => learn() },
+      { title: 'История', act: 'Смотреть', note: () => 'Как погас маяк', need: () => !document.getElementById('menu').hidden, run: () => story() },
       { title: 'Автоприцел', key: 'auto', note: () => 'Герой сам стреляет в ближайшего врага' },
       { title: 'Стики на экране', key: 'stick', touch: true, opts: [['float', 'Под пальцем'], ['fixed', 'На месте']] },
       { title: 'Размер кнопок', key: 'tsize', touch: true, opts: [['s', 'Меньше##размер'], ['m', 'Обычный'], ['l', 'Крупнее']] },
       { title: 'Поменять стороны', key: 'swap', touch: true, note: () => 'Бег справа, стрельба слева' },
-      { title: 'Обучение', act: 'Пройти', note: () => 'Тренировка перед первой волной', need: () => !document.getElementById('menu').hidden, run: () => learn() },
-      { title: 'История', act: 'Смотреть', note: () => 'Как погас маяк', need: () => !document.getElementById('menu').hidden, run: () => story() },
       { keys: true },
     ] },
     { name: 'Звук', rows: [

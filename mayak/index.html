@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=43a7d996e1">
+<link rel="stylesheet" href="css/fonts-lang.css?v=f0478cb658">
 <link rel="stylesheet" href="css/ui.css?v=0e8d36eb02">
 <link rel="stylesheet" href="css/menu.css?v=a7ab3aed1e">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=4bc9469a0f">
-<link rel="stylesheet" href="css/lessons.css?v=f0bfb97686">
+<link rel="stylesheet" href="css/lessons.css?v=3a3f727223">
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
 <link rel="stylesheet" href="css/lang.css?v=a8424549eb">
@@ -40,11 +40,13 @@
   </div>
   <div id="banner"><div class="big"></div><p></p></div>
 </div>
-<div id="lesson" role="status" hidden><div id="lessonText"></div><button id="lessonSkip">Пропустить</button><u><i id="lessonBar"></i></u></div>
+<div id="lesson" role="status" hidden><figure><img id="lessonFace" alt=""></figure><div id="lessonText"></div><u><i id="lessonBar"></i></u></div>
+<button id="lessonSkip" class="f" hidden>Пропустить</button>
 <div id="touch" hidden>
   <div class="home l" id="h0"></div><div class="home rt" id="h1"></div>
   <div class="stick" id="s0"><i></i><b>Бежать</b></div><div class="stick" id="s1"><i></i><b>Стрелять</b></div>
   <button id="tAxe" class="f red" aria-label="Удар"><img alt="" src="data:,"></button>
+  <div id="hand" aria-hidden="true" hidden><svg viewBox="0 0 48 60"><path d="M17 4l4-3h4l4 4v18l13 4 4 6-3 18-6 8H18L4 40l1-6 6-1 6 5z" fill="#4a3316"/><path d="M19.5 6l2.5-2h2l2.5 2.5V25l13.5 4 3 4.5-2.700 16-4.800 7H19.5L7 39.5l.5-3h3L19.5 44z" fill="#fff6dc"/><path d="M26.5 25l13.5 4 3 4.5-2.700 16-4.800 7H30l6-10z" fill="#e3cf9f"/></svg></div>
 </div>
 
 <section class="screen" id="menu">
@@ -129,7 +131,7 @@
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
 <script src="js/config.js?v=e1a781b6c6"></script>
-<script src="js/words.js?v=5b4d3847bc"></script>
+<script src="js/words.js?v=cbed7beb7b"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=a21c7e8267"></script>
@@ -145,16 +147,16 @@
 <script src="js/icon-pics.js?v=ddbe45dc03"></script>
 <script src="js/icons.js?v=bd220e43d4"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
-<script src="js/settings.js?v=418006cebf"></script>
+<script src="js/settings.js?v=bb89d1db80"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
 <script src="js/quests.js?v=9586152514"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
-<script src="js/lessons.js?v=d6564de671"></script>
+<script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=d1b950ab17"></script>
 <script src="js/intro.js?v=0cfac12564"></script>
-<script src="js/game.js?v=bdd0f641a4"></script>
+<script src="js/game.js?v=a54cac99a1"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

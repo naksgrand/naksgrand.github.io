@@ -1,30 +1,43 @@
 /* Обучение: карточка шага под счётчиком волны, подсветка кнопок и подсказки */
-#lesson{position:fixed;z-index:3;left:50%;top:calc(var(--gap) + var(--st) + 50px);transform:translateX(-50%);width:max-content;max-width:min(430px,calc(100vw - 2*var(--gap)));display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:9px 12px 12px 16px;color:var(--brown);isolation:isolate}
-body:not(.play) #lesson{visibility:hidden}
+#lesson{position:fixed;z-index:3;left:50%;top:calc(var(--gap) + var(--st) + 50px);transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 2*var(--gap)));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;padding:8px 16px 11px 9px;color:var(--brown);isolation:isolate}
+body:not(.play) #lesson,body:not(.play) #lessonSkip{visibility:hidden}
 #lesson::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#fff8e3 0 24%,transparent 24.2%),var(--paper);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
 #lesson.in{animation:lesson .28s ease-out}
 @keyframes lesson{from{transform:translateX(-50%) translateY(-14px);opacity:0}}
-#lessonText b{display:block;font:400 19px/1.1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif}
-#lessonText span{display:block;font-size:15px;font-weight:500;line-height:1.25;margin-top:3px}
-#lessonSkip{border:0;background:none;min-height:44px;padding:0 6px;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#lesson figure{margin:0;width:60px;height:60px;overflow:hidden;position:relative;background:linear-gradient(150deg,#3f8ba0 50%,var(--sea) 50.4%);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#lessonFace{position:absolute;width:190%;left:-54%;top:-13%}
+#lesson.in #lessonFace{animation:chat .3s 4}
+@keyframes chat{50%{transform:translateY(-3px) rotate(-2deg)}}
+#lessonText b{display:block;font:400 18px/1.12 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;text-wrap:balance}
+#lessonText span{display:block;font-size:15px;font-weight:500;line-height:1.22;margin-top:3px}
+#lessonSkip{position:fixed;z-index:3;right:calc(var(--gap) + var(--sr));top:calc(var(--gap) + var(--st) + 84px);min-height:46px;padding:0 14px 5px;font-size:15px;--c:9px}
 #lesson u{grid-column:1/-1;height:8px;background:rgba(74,51,22,.2);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
-#lessonBar{display:block;height:100%;background:var(--sea);transform:scaleX(0);transform-origin:left}
+#lessonBar{display:block;height:100%;background:var(--sea);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 #lesson.ok #lessonBar{background:#5b9a2c}
 kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;margin-right:3px;background:var(--sea);color:var(--ink);font:700 14px/1 "Golos Text",sans-serif;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+/* кнопки появляются по одной, рука показывает жест */
+#touch .off{visibility:hidden}
 .stick.teach{opacity:1}
 .stick.teach:not(.on) i{animation:drag 2.4s infinite ease-in-out}
 @keyframes drag{0%,100%{transform:translate(0,0)}25%{transform:translate(42%,-14%)}50%{transform:translate(0,-42%)}75%{transform:translate(-42%,14%)}}
 #tAxe.teach{animation:press .8s infinite}
-@keyframes press{50%{transform:scale(1.16)}}
+@keyframes press{50%{transform:scale(1.14)}}
+#hand{position:absolute;z-index:4;left:50%;top:50%;width:58px;height:72px;margin:-6px 0 0 -26px;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(8,30,37,.5))}
+#hand.drag{animation:hand 2.4s infinite ease-in-out}
+.stick.on #hand{opacity:0}
+#hand.tap{animation:tap .8s infinite}
+@keyframes hand{0%,100%{transform:translate(0,0)}25%{transform:translate(24px,-8px)}50%{transform:translate(0,-24px)}75%{transform:translate(-24px,8px)}}
+@keyframes tap{0%,100%{transform:translate(6px,-6px)}50%{transform:translate(0,-18px) scale(.92)}}
 /* подсказка по ходу боя не должна закрывать кнопку топора */
 .touch.play #toast{width:max-content;max-width:min(272px,86vw)}
 body:not(.play) #toast.tip{visibility:hidden}
 .setAct{flex:none;min-height:46px!important}
 #advice{max-width:560px;font-size:16px;line-height:1.3}
 /* на телефоне боком карточка встаёт на место счётчика волны, чтобы не закрывать героя */
-@media(max-height:480px){#hud:has(~#lesson:not([hidden])) #mid{visibility:hidden}#lesson{top:calc(10px + var(--st));gap:4px 8px;padding:6px 10px 10px 14px}#over{gap:9px}#over #total{font-size:44px}#over h2{font-size:28px}#advice{font-size:15px}}
-@media(orientation:portrait) and (max-width:700px){#lesson{top:calc(var(--gap) + var(--st) + 124px);width:calc(100vw - 2*var(--gap))}}
-@media(min-width:1100px) and (min-height:640px){#lesson{top:calc(var(--gap) + var(--st) + 70px);max-width:560px;padding:14px 18px 16px 22px}#lessonText b{font-size:26px}#lessonText span{font-size:18px}#lessonSkip{font-size:16px}#advice{font-size:18px}}
+@media(max-height:480px){#hud:has(~#lesson:not([hidden])) #mid{visibility:hidden}#lesson{top:calc(10px + var(--st));gap:5px 9px;padding:6px 13px 9px 8px}#lessonText b{font-size:16px}#lessonText span{font-size:14px}#over{gap:9px}#over #total{font-size:44px}#over h2{font-size:28px}#advice{font-size:15px}}
+@media(orientation:portrait) and (max-width:700px){#hud:has(~#lesson:not([hidden])) #mid{visibility:hidden}#lesson{top:calc(var(--gap) + var(--st) + 134px);width:calc(100vw - 2*var(--gap))}}
+@media(min-width:1100px) and (min-height:640px){#lesson{top:calc(var(--gap) + var(--st) + 100px);max-width:620px;gap:10px 16px;padding:14px 24px 17px 15px}#lesson figure{width:92px;height:92px}#lessonText b{font-size:26px}#lessonText span{font-size:18px}#lessonSkip{font-size:17px;top:calc(var(--gap) + var(--st) + 110px)}#advice{font-size:18px}}
 /* телефон боком: карточка стоит между счётчиками слева и справа, вырез экрана на них её не сдвигает */
-@media(orientation:landscape) and (max-height:480px){#lesson{--from:calc(var(--gap) + var(--sl) + 268px);--to:calc(var(--gap) + var(--sr) + 118px);left:calc((var(--from) + 100vw - var(--to))/2);max-width:min(350px,calc(100vw - var(--from) - var(--to)))}}
+@media(orientation:landscape) and (max-height:480px){#lesson{--from:calc(var(--gap) + var(--sl) + 268px);--to:calc(var(--gap) + var(--sr) + 138px);left:calc((var(--from) + 100vw - var(--to))/2);max-width:min(380px,calc(100vw - var(--from) - var(--to)))}}
 @media(orientation:landscape) and (min-width:700px) and (max-height:480px){#lesson{--from:calc(var(--gap) + var(--sl) + 300px)}}
+@media(prefers-reduced-motion:reduce){#hand,.stick.teach i,#tAxe.teach,#lesson.in,#lesson.in #lessonFace{animation-duration:0s!important}#hand{opacity:1}}
