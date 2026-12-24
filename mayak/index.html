@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=c6f905916d">
+<link rel="stylesheet" href="css/fonts-lang.css?v=43a7d996e1">
 <link rel="stylesheet" href="css/ui.css?v=0e8d36eb02">
 <link rel="stylesheet" href="css/menu.css?v=a7ab3aed1e">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/over.css?v=103f65c3be">
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
 <link rel="stylesheet" href="css/lang.css?v=a8424549eb">
+<link rel="stylesheet" href="css/intro.css?v=4bcae3781e">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Маяк">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6339699709">
@@ -122,11 +123,13 @@
     <div id="lList"><form id="lNick"><label for="nick">Ваше имя</label><input id="nick" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Впишите имя"><button class="f gold">Готово</button></form><p id="lNote"></p><ol id="lRows"></ol></div>
   </div>
 </section>
+<div id="intro" hidden><div id="say" role="status" hidden><span></span></div><button id="introSkip" class="f">Пропустить</button></div>
+<div id="iris" hidden></div>
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
 <script src="js/config.js?v=e1a781b6c6"></script>
-<script src="js/words.js?v=389875c7b2"></script>
+<script src="js/words.js?v=5b4d3847bc"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=a21c7e8267"></script>
@@ -136,13 +139,13 @@
 <script src="js/maps.js?v=0311bae197"></script>
 <script src="js/map-pics.js?v=7fa4ce6573"></script>
 <script src="js/synth.js?v=1e65d9dc4c"></script>
-<script src="js/sfx.js?v=ccf4d6d76b"></script>
+<script src="js/sfx.js?v=3e0f65b2d6"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=b215c7e879"></script>
 <script src="js/icon-pics.js?v=ddbe45dc03"></script>
 <script src="js/icons.js?v=bd220e43d4"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
-<script src="js/settings.js?v=38dd92f3e8"></script>
+<script src="js/settings.js?v=418006cebf"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
 <script src="js/quests.js?v=9586152514"></script>
@@ -150,7 +153,8 @@
 <script src="js/lessons.js?v=d6564de671"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=d1b950ab17"></script>
-<script src="js/game.js?v=3ca88eb184"></script>
+<script src="js/intro.js?v=2e07316c8b"></script>
+<script src="js/game.js?v=bdd0f641a4"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

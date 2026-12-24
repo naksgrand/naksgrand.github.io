@@ -1,0 +1,14 @@
+/* Вступительная сценка: чёрные полосы, реплика Тихона, кнопка «Пропустить» и круглая шторка */
+#intro{position:fixed;inset:0;z-index:6;pointer-events:none}
+#intro::before,#intro::after{content:"";position:absolute;left:0;right:0;height:6.5%;background:#0b0f18}
+#intro::before{top:0}
+#intro::after{bottom:0}
+#introSkip{pointer-events:auto;position:absolute;right:calc(var(--gap) + var(--sr));bottom:calc(6.5% + 10px + var(--sb));z-index:1;min-height:48px;font-size:16px}
+#say{position:absolute;left:0;top:0;max-width:min(330px,calc(100vw - 24px));color:var(--brown);filter:drop-shadow(0 3px 0 rgba(11,15,24,.45))}
+#say span{display:block;padding:12px 18px 13px;font:400 19px/1.22 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;text-wrap:balance;background:linear-gradient(112deg,#fff8e3 0 24%,transparent 24.2%),var(--paper);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+#say::after{content:"";position:absolute;top:calc(100% - 1px);left:var(--tail,50%);width:24px;height:16px;margin-left:-12px;background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+#say.in span,#say.in::after{animation:say .22s ease-out}
+@keyframes say{from{transform:scale(.7);opacity:0}}
+#iris{position:fixed;inset:0;z-index:5;pointer-events:none}
+@media(min-width:1100px) and (min-height:640px){#say{max-width:460px}#say span{font-size:27px;padding:18px 26px 20px}#introSkip{font-size:19px;min-height:56px}}
+@media(prefers-reduced-motion:reduce){#say.in span,#say.in::after{animation:none}}

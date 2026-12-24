@@ -67,12 +67,17 @@ function lamplight(geo, x, y, z, rot, s, k = 1) {
   const lx = x + (q.x * Math.cos(rot) + q.z * Math.sin(rot)) * s, lz = z + (q.z * Math.cos(rot) - q.x * Math.sin(rot)) * s, r = Math.min(q.r * s, 4);
   if (geo.boundingBox.max.y - geo.boundingBox.min.y > 0.4) lights.halo.push([lx, y + q.y * s, lz, r * 1.5 + 0.7, q.c, 0.34 * k]); if (y > -0.5) lights.floor.push([lx, 0.06, lz, r * 1.7 + 2.2, q.c, 0.32 * k]);
 }
+function mood(q) { // цвет неба, свет и вода: свои у каждой карты и у ночной сценки
+  skyPlain.set(q.sky); scene.fog.color.set(q.sky); [scene.fog.near, scene.fog.far] = q.fog || [34, 85]; hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); hemi.intensity = q.hemi[2]; sun.color.set(q.sun[0]); sun.intensity = q.sun[1]; FX.map(q, shore);
+}
+// Огонь на Острове маяка: горит в меню, а в бою погас, потому что его украл Капитан Спрут (js/intro.js)
+let burning = true;
+function light(on) { if (!MAP.mark.beam) return; burning = lamp.visible = beams.visible = on; spot.intensity = on ? 130 : 0; }
 function buildMap(id) {
   if (MAP?.id === id) return;
   if (world) { scene.remove(world); world.traverse(o => { if (!o.userData.own) return; o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material !== mat && o.material !== hotMat && o.material !== groundMat && !o.userData.keep) o.material.dispose(); }); }
   SOUND.map(id); MAP = { ...C.maps[id], ...MAPS.list[id], id }; R = MAP.radius; world = new T.Group(); scene.add(world); obstacles.length = 0;
-  skyPlain.set(MAP.sky); scene.fog.color.set(MAP.sky); [scene.fog.near, scene.fog.far] = MAP.fog || [34, 85]; hemi.color.set(MAP.hemi[0]); hemi.groundColor.set(MAP.hemi[1]); hemi.intensity = MAP.hemi[2]; sun.color.set(MAP.sun[0]); sun.intensity = MAP.sun[1];
-  FX.map(MAP, shore); lights = { halo: [], floor: [], dark: [] };
+  mood(MAP); lights = { halo: [], floor: [], dark: [] };
   buildGround();
   // главная постройка и вид на неё из меню
   const m = MAP.mark, tower = mesh(m.geo, towerMat); tower.position.set(m.x, 0, m.z); world.add(tower); towerMat.opacity = 1;
@@ -95,8 +100,8 @@ function buildMap(id) {
   DECOR.build(MAP, { world, hotMat, shore, groundY, obstacles, lights });
   for (const [x, z, r] of MAP.lakes || []) lights.floor.push([x, 0.05, z, r * 2.3, '#ff6a1c', 0.55]);
   for (const o of obstacles) if (!o.flat && !o.barrel) lights.dark.push([o.x, groundY(o.x, o.z) + 0.02, o.z, o.r * 1.75, '#ffffff', 0.62]);
-  { const c = { island: '#ffdf90', dark: '#ff4a30', volcano: '#ff7a24' }[id]; if (c) lights.halo.push([m.x, m.lamp, m.z, id === 'volcano' ? 6.5 : 4, c, 0.75]); } // огонь на главной постройке
-  FX.lamps(lights, world);
+  { const c = { dark: '#ff4a30', volcano: '#ff7a24' }[id]; if (c) lights.halo.push([m.x, m.lamp, m.z, id === 'volcano' ? 6.5 : 4, c, 0.75]); } // огонь на главной постройке
+  FX.lamps(lights, world); light(true);
 }
 function grassCount() { grass.count = Math.round(MAP.tuft.n * { none: 0, few: 0.4, full: 1 }[OPT().grass]); grass.visible = grass.count > 0; DECOR.amount({ none: 0.35, few: 0.65, full: 1 }[OPT().grass]); }
 const inPond = (x, z) => !!MAP.ponds && MAP.ponds.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < p[2] ** 2), slippery = (x, z) => !!MAP.grip && inPond(x, z), sticky = (x, z) => MAP.mud && inPond(x, z) ? MAP.mud : 1;
@@ -625,7 +630,7 @@ if (OPT().shadows !== 'none' || lower > 2) { const k = blobs() ? 0.62 : 0.4, q =
     place(M, d.x, d.y, d.z, d.rx, d.ry, d.rz, d.size * Math.min(1, d.life * 2.5)); if (d.life > 0) { if (limb(d.k)) pushLimb(rigs[d.type][d.k], M, col, C.bosses[d.type] ? 0 : 0.6, GAIT[d.type]?.elbowY || -0.35); else push(rigs[d.type][d.k], M, col); } return d.life > 0; });
   for (const t in rigs) for (const k of JOINTS) done(rigs[t][k]); done(hatches);
   { const g = S.teach && mode === 'play' && LESSONS.goal(); guide.visible = !!g && Math.hypot(g.x - S.x, g.z - S.z) > 2.6; if (guide.visible) { const a = Math.atan2(g.x - S.x, g.z - S.z), r = 1.7 + Math.sin(clock * 7) * 0.15; guide.position.set(S.x + Math.sin(a) * r, 0.3, S.z + Math.cos(a) * r); guide.rotation.y = a; } }
-  drawHero(dt); drawWorld(dt); FX.end(dt);
+  drawHero(dt); if (mode === 'intro') INTRO.pose(); drawWorld(dt); if (MAP.mark.beam && burning) FX.glow(MAP.mark.x, MAP.mark.lamp, MAP.mark.z, 4, '#ffdf90', 0.75); if (mode === 'intro') { beams.children.forEach(b => b.material.opacity = 0.42); INTRO.view(); } FX.end(dt);
 }
 // Позы боссов: наклон тела и углы рук для каждого приёма
 function drawBoss(f, dt) {
@@ -816,9 +821,11 @@ function pickMap(id) {
   if (!isOpen(id)) { SOUND.play('deny'); const e = $('cards').querySelector(`[data-id=${id}]`); if (e) { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); } return false; }
   if (id !== ground) { ground = id; store.set('mayak-map', id); buildMap(id); reset(); menuScene(); fx = MENU.x; fz = MENU.z; SOUND.play('ready'); labels(); fillAtlas(); $('cards').querySelector('.sel').focus({ preventScroll: true }); } return true;
 }
-function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('hud').hidden = idle() || m === 'over'; $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
+function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('hud').hidden = idle() || m === 'over' || m === 'intro'; if (m !== 'intro') light(idle()); $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
 function toMenu() { save(); QUESTS.fresh(); buildMap(ground); reset(); menuScene(); labels(); setMode('menu'); }
-function start() { SOUND.init(); SOUND.play('go'); save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
+// вступительная сценка: всегда Тихон, водяной пистолет, кухонный нож и Остров маяка
+function story(next) { SOUND.init(); SOUND.play('go'); save(); wide(); LESSONS.hide(); buildMap(MAP_IDS[0]); reset(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(next); }
+function start() { if (INTRO.due) { story(start); return; } SOUND.init(); SOUND.play('go'); save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
 function gameOver() {
   save(); const rec = S.score > best; if (rec) { best = S.score; store.set('mayak-best', best); } const t = Math.floor(S.time), place = LEADERS.add({ s: S.score, w: S.wave, k: S.kills, m: MAP.id, g: chosen });
   $('total').textContent = num(S.score); $('totalNote').textContent = rec ? tr('Новый рекорд!') : tr('Рекорд: {0}', best) + (place > 1 ? ' · ' + tr('этот бой на {0}-м месте', place) : ''); $('totalNote').classList.toggle('rec', rec);
@@ -853,6 +860,8 @@ function initLessons() {
   LESSONS.init({ get S() { return S; }, touch: () => touchMode, zombie(d, a, o) {
     let x, z, i = 0; do { x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.75; a += 0.35; } while (++i < 30 && (Math.hypot(x, z) > shore(Math.atan2(z, x)) * 0.88 || obstacles.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 1))); Object.assign(spawn('walker', x, z), o);
   } }, best > 0 || bank > 0 || owned.size > 1 || Object.keys(waves).length > 0 || beaten.size > 0);
+  INTRO.init({ get S() { return S; }, scene, camera, hero, sun, hemi, flash, mesh, push, done, burst, spawn, shore, hot: hotMat, gun: gunM, axe: axeM, lamp: light, ground: groundY, pool: (geo, cap) => pool(geo, mat, cap, true), mood: q => mood(q || MAP), weather(k) { MAP.weather = k; if (!k) SOUND.map(MAP.id); } });
+  SETTINGS.onStory(() => { SETTINGS.close(); story(() => { toMenu(); camK = 0; fx = MENU.x; fz = MENU.z; }); });
   SETTINGS.onLearn(() => { SETTINGS.close(); LESSONS.repeat(); start(); });
 }
 const toggleAuto = () => { SETTINGS.set({ auto: !OPT().auto }); banner(tr('Автоприцел'), tr(OPT().auto ? 'включён' : 'выключен')); };
@@ -878,6 +887,7 @@ addEventListener('keydown', e => {
   if (QUESTS.isOpen) { if (e.code === 'Escape') QUESTS.close(); return; }
   if (LEADERS.isOpen) { if (e.code === 'Escape') LEADERS.close(); return; }
   if (!$('offer').hidden) { if (e.code === 'Escape') closeOffer(); return; }
+  if (mode === 'intro') { if (e.code === 'Escape') INTRO.skip(); return; }
   if (mode === 'play') { if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); keys[e.code] = true; if (e.repeat) return; if (e.code === 'Space') axeAsk = true; if (e.code === 'KeyR') reload(); if (e.code === 'KeyQ') toggleAuto(); if (e.code === 'Escape' || e.code === 'KeyP') setMode('pause'); }
   else if (mode === 'armory' && e.code === 'Escape') $('back').click();
   else if (mode === 'atlas' && e.code === 'Escape') $('shut').click();
@@ -958,12 +968,14 @@ let prev = 0, slow = 0, quiet = 0, raf = true, due = 0, seen = 0, seenT = 0;
 menuScene(); drawPics(); labels(); initQuests(); initLessons(); LEADERS.init({ best(v) { if (v > best) { best = v; store.set('mayak-best', v); if (mode === 'menu') labels(); } } }, best); setTouch(touchMode); applySettings(OPT()); greet();
 // какая музыка сейчас нужна: меню, своя у каждой карты, у босса отдельная; гибель героя обрывает её
 function soundscape(dt) {
+  if (mode === 'intro') { SOUND.music(INTRO.song, INTRO.soft); return; }
   const over = mode === 'over' || S.dead > 0, boss = S.boss || S.bossT > 0; SOUND.music(idle() ? 'menu' : over ? '' : boss ? 'boss' : MAP.id, mode === 'pause' ? 'pause' : !idle() && S.rest > 0 ? 'rest' : 'full');
   if (S.dead > 0.7 && !S.sung) { S.sung = true; SOUND.play('over'); } if (mode === 'play' || idle()) SOUND.tick(dt, S, mode === 'play' && !S.dead);
 }
 function frame(dt) {
   soundscape(dt);
-  clock += dt; if (mode === 'play') { if (stop > 0) { stop -= dt; dt *= 0.08; } step(dt); } else if (idle()) stroll(dt);
+  clock += dt; if (mode === 'play') { if (stop > 0) { stop -= dt; dt *= 0.08; } step(dt); } else if (mode === 'intro') INTRO.step(dt); else if (idle()) stroll(dt);
+  INTRO.tick(dt);
   draw(mode === 'pause' ? 0 : dt); hud(dt);
 }
 function loop(t) {
@@ -973,7 +985,7 @@ function loop(t) {
   const real = (t - prev) / 1000; prev = t; if (real <= 0) return;
   seen++; if (t - seenT > 500) { if (OPT().showFps) $('fps').textContent = Math.round(seen * 1000 / (t - seenT)) + ' FPS'; seen = 0; seenT = t; }
   // если устройство не успевает, картинка сама становится проще: сначала чёткость, потом тени
-  if (OPT().adapt && (mode === 'play' || (idle() && SOUND.ready)) && real < 0.25) { slow += (real - slow) * 0.03; quiet += real; if (slow > Math.max(cap / 1000, 1 / 60) * 1.42 && quiet > 3 && lower < 3) { quiet = 0; lower++; applyGraphics(); } }
+  if (OPT().adapt && (mode === 'play' || mode === 'intro' || (idle() && SOUND.ready)) && real < 0.25) { slow += (real - slow) * 0.03; quiet += real; if (slow > Math.max(cap / 1000, 1 / 60) * 1.42 && quiet > 3 && lower < 3) { quiet = 0; lower++; applyGraphics(); } }
   frame(Math.min(real, 0.04)); FX.render();
 }
 requestAnimationFrame(loop);

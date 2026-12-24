@@ -35,6 +35,7 @@ const SETTINGS = (() => {
       { title: 'Размер кнопок', key: 'tsize', touch: true, opts: [['s', 'Меньше##размер'], ['m', 'Обычный'], ['l', 'Крупнее']] },
       { title: 'Поменять стороны', key: 'swap', touch: true, note: () => 'Бег справа, стрельба слева' },
       { title: 'Обучение', act: 'Пройти', note: () => 'Тренировка перед первой волной', need: () => !document.getElementById('menu').hidden, run: () => learn() },
+      { title: 'История', act: 'Смотреть', note: () => 'Как погас маяк', need: () => !document.getElementById('menu').hidden, run: () => story() },
       { keys: true },
     ] },
     { name: 'Звук', rows: [
@@ -49,7 +50,7 @@ const SETTINGS = (() => {
     ] },
   ];
   const KEYS = [['WASD или стрелки', 'бежать'], ['Левая кнопка мыши', 'стрелять'], ['Правая кнопка или пробел', 'удар холодным оружием'], ['R', 'перезарядка'], ['Q', 'автоприцел'], ['Esc', 'пауза']];
-  let tab = 0, root, onClose, learn = () => {};
+  let tab = 0, root, onClose, learn = () => {}, story = () => {};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = tr(text); return e; };
   const val = k => k === 'quality' ? quality() : v[k];
   function draw() {
@@ -70,7 +71,7 @@ const SETTINGS = (() => {
     body.scrollTop = top; if (focus) root.querySelector(`[data-f="${focus}"]`)?.focus({ preventScroll: true });
   }
   return {
-    get v() { return v; }, touch, set, quality, onChange(f) { subs.push(f); }, onLearn(f) { learn = f; },
+    get v() { return v; }, touch, set, quality, onChange(f) { subs.push(f); }, onLearn(f) { learn = f; }, onStory(f) { story = f; },
     open(done) { root = document.getElementById('settings'); onClose = done; root.hidden = false; root.querySelector('.closeBtn').onclick = this.close; root.querySelector('.resetBtn').onclick = () => set({ ...BASE, auto: touch }); draw(); },
     close() { if (!root || root.hidden) return false; root.hidden = true; onClose?.(); return true; },
     get isOpen() { return !!root && !root.hidden; },

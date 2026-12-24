@@ -432,6 +432,14 @@ WASD или стрелки ¦ WASD or arrows ¦ WASD o flechas ¦ WASD ou setas 
 Других игроков здесь пока нет. ¦ No other players here yet. ¦ Aún no hay otros jugadores. ¦ Ainda não há outros jogadores. ¦ Noch keine anderen Spieler. ¦ Pas encore d'autres joueurs. ¦ Henüz başka oyuncu yok. ¦ 这里还没有其他玩家。 ¦ まだ他のプレイヤーはいません。 ¦ 아직 다른 플레이어가 없어요.
 Все карты ¦ All maps ¦ Todos los mapas ¦ Todos os mapas ¦ Alle Karten ¦ Toutes les cartes ¦ Tüm haritalar ¦ 所有地图 ¦ 全マップ ¦ 모든 지도
 последний бой ¦ last run ¦ última partida ¦ última partida ¦ letzter Kampf ¦ dernier combat ¦ son savaş ¦ 最近一局 ¦ 直近のバトル ¦ 최근 전투
+== Вступительная сценка
+Сорок лет, и ни одного происшествия ¦ Forty years and not a single incident ¦ Cuarenta años y ni un solo incidente ¦ Quarenta anos e nenhum incidente ¦ Vierzig Jahre und kein einziger Zwischenfall ¦ Quarante ans et pas un seul incident ¦ Kırk yıldır tek bir olay bile olmadı ¦ 四十年了，一次事故都没有 ¦ 四十年、事件ひとつなし ¦ 40년 동안 아무 일도 없었지
+Даже чай не дали допить! ¦ They won't even let me finish my tea! ¦ ¡Ni el té me dejan terminar! ¦ Nem o chá me deixam terminar! ¦ Nicht mal den Tee lassen sie mich austrinken! ¦ Même pas le temps de finir mon thé ! ¦ Çayımı bile bitirtmediler! ¦ 连茶都不让人喝完！ ¦ お茶も飲ませてくれんのか！ ¦ 차도 다 못 마시게 하네!
+А ну верни! ¦ Hey, give that back! ¦ ¡Eh, devuélvelo! ¦ Ei, devolve isso! ¦ He, gib das zurück! ¦ Hé, rends-moi ça ! ¦ Hey, onu geri ver! ¦ 喂，还给我！ ¦ こら、返せ！ ¦ 야, 돌려줘!
+Ну всё. Теперь я злой ¦ That's it. Now I'm angry ¦ Se acabó. Ahora sí que me enfadé ¦ Chega. Agora fiquei bravo ¦ Jetzt reicht's. Jetzt bin ich sauer ¦ Ça suffit. Là, je suis fâché ¦ Yeter artık. Şimdi kızdım ¦ 够了。我真的生气了 ¦ もういい。わしは怒ったぞ ¦ 됐어. 이제 나 화났다
+История ¦ Story ¦ Historia ¦ História ¦ Geschichte ¦ Histoire ¦ Hikâye ¦ 故事 ¦ ストーリー ¦ 이야기
+Смотреть ¦ Watch ¦ Ver ¦ Ver ¦ Ansehen ¦ Voir ¦ İzle ¦ 观看 ¦ 見る ¦ 보기
+Как погас маяк ¦ How the lighthouse went dark ¦ Cómo se apagó el faro ¦ Como o farol se apagou ¦ Wie der Leuchtturm erlosch ¦ Comment le phare s'est éteint ¦ Deniz feneri nasıl söndü ¦ 灯塔是如何熄灭的 ¦ 灯台の火が消えた夜 ¦ 등대가 꺼진 이야기
 == Обучение и подсказки
 Бегите ¦ Run ¦ Corre ¦ Corra ¦ Lauf ¦ Courez ¦ Koş ¦ 跑起来 ¦ 走ろう ¦ 달리세요
 Правый стик двигает героя ¦ The right stick moves the hero ¦ El joystick derecho mueve al héroe ¦ O direcional direito move o herói ¦ Der rechte Stick bewegt den Helden ¦ Le stick droit déplace le héros ¦ Sağ çubuk kahramanı hareket ettirir ¦ 右摇杆控制英雄移动 ¦ 右スティックで移動します ¦ 오른쪽 스틱으로 영웅을 움직여요
