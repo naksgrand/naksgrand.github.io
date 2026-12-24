@@ -441,7 +441,7 @@ function solid(o, r, list = obstacles) { // выталкивание из пре
 // ================= ввод =================
 const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), -1.1), hitP = new T.Vector3(), v2 = new T.Vector2();
 function input() {
-  let mx = 0, mz = 0, aim = null, fire = false;
+  let mx = 0, mz = 0, aim = null, fire = false, auto = false;
   if (keys.KeyW || keys.ArrowUp) mz--; if (keys.KeyS || keys.ArrowDown) mz++; if (keys.KeyA || keys.ArrowLeft) mx--; if (keys.KeyD || keys.ArrowRight) mx++;
   if (!touchMode) { v2.set(pointer.x / innerWidth * 2 - 1, 1 - pointer.y / innerHeight * 2); ray.setFromCamera(v2, camera); if (ray.ray.intersectPlane(plane, hitP)) aim = Math.atan2(hitP.x - S.x, hitP.z - S.z); fire = pointer.down; }
   const st = i => { const s = sticks[i]; if (!s) return [0, 0]; const x = s.x - s.ox, y = s.y - s.oy, d = Math.hypot(x, y), k = clamp((d / s.r - 0.12) / 0.7, 0, 1) / (d || 1); return [x * k, y * k]; }; // мёртвая зона 12%, полный ход с 82%
@@ -451,13 +451,31 @@ function input() {
     if (Math.hypot(p.axes[2], p.axes[3]) > 0.3) { aim = Math.atan2(p.axes[2], p.axes[3]); fire = true; }
     const ax = [0, 5, 7].some(i => p.buttons[i]?.pressed), re = p.buttons[2]?.pressed; if (ax && !padWas.ax) axeAsk = true; if (re && !padWas.re) reload(); padWas = { ax, re }; break; }
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-  const assisted = target(aim); if (OPT().auto && !fire && !(S.teach && LESSONS.gun !== 'any')) { const n = nearest(); if (n) { aim = Math.atan2(n.x - S.x, n.z - S.z); fire = true; } else if (touchMode && l > 0.1) aim = Math.atan2(mx, mz); } else if (assisted !== null && fire) aim = assisted; else if (aim === null && l > 0.1) aim = Math.atan2(mx, mz);
-  return { mx, mz, aim: aim ?? S.yaw, fire };
+  const assisted = target(aim); if (OPT().auto && !fire && !(S.teach && LESSONS.gun !== 'any')) { const a = pickShot(S.gun.autoRange, () => true); if (a !== null) { aim = a; fire = auto = true; } else if (touchMode && l > 0.1) aim = Math.atan2(mx, mz); } else if (assisted !== null && fire) aim = assisted; else if (aim === null && l > 0.1) aim = Math.atan2(mx, mz);
+  return { mx, mz, aim: aim ?? S.yaw, fire, auto };
 }
-function nearest() { let b = null, bd = S.gun.autoRange ** 2; for (const f of S.foes) { if (f.born < 0.6) continue; const d = f.c.boss ? Math.max(0, Math.hypot(f.x - S.x, f.z - S.z) - f.c.radius) ** 2 : (f.x - S.x) ** 2 + (f.z - S.z) ** 2; if (d < bd) { bd = d; b = f; } } return b; }
+function nearest() { let b = null, bd = S.gun.autoRange ** 2; for (const f of S.foes) { if (f.born < 0.6) continue; const d = gapTo(f) ** 2; if (d < bd) { bd = d; b = f; } } return b; }
+const gapTo = f => Math.max(0, Math.hypot(f.x - S.x, f.z - S.z) - (f.c.boss ? f.c.radius : 0));
+// Прицел стреляет только в тех, до кого пуля долетит. Круги те же, что у полёта пули (flyOn).
+const enter = (x, z, dx, dz, o, r) => { const ex = o.x - x, ez = o.z - z, t = ex * dx + ez * dz, q = r * r - (ex - dx * t) ** 2 - (ez - dz * t) ** 2; return q > 0 && t + Math.sqrt(q) > 0 ? Math.max(0, t - Math.sqrt(q)) : Infinity; }; // через сколько метров луч войдёт в круг
+function firstWall(x, z, a, far, gap = 0) { const dx = Math.sin(a), dz = Math.cos(a); let t = far, wall = null; for (const o of obstacles) if (o.block) { const d = enter(x, z, dx, dz, o, o.r * 0.9 + gap); if (d < t) { t = d; wall = o; } } return { t, wall }; }
+// Куда стрелять, чтобы попасть в f: { a: угол, open: путь свободен } или null, если его закрывает стена
+function shotAt(f) {
+  const G = S.gun, dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz) || 1, mid = Math.atan2(dx, dz); if (G.wave) return { a: mid, open: true }; // ревуну стены не мешают
+  const from = a => [S.x + Math.sin(a) * 0.5 - Math.cos(a) * 0.12, S.z + Math.cos(a) * 0.5 + Math.sin(a) * 0.12], side = Math.asin(Math.min(0.9, f.c.radius * 0.6 / d));
+  for (const gap of [0.15, 0]) for (const a of [mid, mid + side, mid - side]) { const [x, z] = from(a), t = enter(x, z, Math.sin(a), Math.cos(a), f, f.c.radius + G.fat); if (t < Infinity && !firstWall(x, z, a, t, gap).wall) return { a, open: true }; } // сначала с запасом от края стены; если зомби виден наполовину, целимся в открытый край
+  const [x, z] = from(mid), { t, wall } = firstWall(x, z, mid, d); if (!wall) return { a: mid, open: true };
+  const boom = wall.barrel ? MAP.barrel.blast : G.blast || (G.pull && !f.c.boss ? G.pull : 0); // бочка или взрыв у стены достанут и того, кто за ней
+  return boom && Math.hypot(x + Math.sin(mid) * t - f.x, z + Math.cos(mid) * t - f.z) < boom * 0.8 + f.c.radius ? { a: mid, open: false } : null;
+}
+function pickShot(far, fits) { // ближайший, в кого можно попасть прямо; если таких нет, ближайший, кого достанет взрыв
+  let best = null, bd = far, spare = null, sd = far;
+  for (const f of S.foes) { if (f.born < 0.6) continue; const d = gapTo(f); if (d >= bd || !fits(f)) continue; const s = shotAt(f); if (s?.open) { bd = d; best = s; } else if (s && d < sd) { sd = d; spare = s; } }
+  return (best || spare)?.a ?? null;
+}
 function target(aim) { // лёгкая помощь в прицеливании
-  if (aim === null) return null; let r = null, bd = 1e9; const cone = S.gun.assistDeg * Math.PI / 180;
-  for (const f of S.foes) { const dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz); if (d > S.gun.range) continue; const a = Math.atan2(dx, dz); if (Math.abs(angDiff(a, aim)) < cone && d < bd) { bd = d; r = a; } } return r;
+  if (aim === null) return null; const cone = S.gun.assistDeg * Math.PI / 180;
+  return pickShot(S.gun.range, f => Math.abs(angDiff(Math.atan2(f.x - S.x, f.z - S.z), aim)) < cone);
 }
 function reload() { if (S.reload <= 0 && S.ammo < S.gun.magazine) { S.reload = S.gun.reload; SOUND.reload(S.gun.id); } }
 
@@ -478,7 +496,9 @@ function step(dt) {
       for (const b of barrels) if (b.live && Math.hypot(b.x - S.x, b.z - S.z) < S.blade.radius && Math.abs(angDiff(Math.atan2(b.x - S.x, b.z - S.z), S.yaw)) <= S.blade.arcDeg * Math.PI / 360) { pop(b); n++; }
       if (n) { stop = Math.max(stop, 0.045); shake = Math.max(shake, 0.28 + Math.min(n, 8) * 0.03); SOUND.play('chop'); buzz(18); } } if (S.swing >= 1) S.swing = -1; }
   // автомат
-  if (inp.fire && S.swing < 0 && S.reload <= 0 && S.cool <= 0) {
+  let turning = false; if (inp.auto && inp.fire && !S.gun.wave && Math.abs(angDiff(inp.aim, S.yaw)) > 0.05) { // автоприцел ещё поворачивается, а перед стволом стена и ни одного зомби: подождать долю секунды
+    const q = firstWall(S.x, S.z, S.yaw, S.gun.range), sx = Math.sin(S.yaw), sz = Math.cos(S.yaw); turning = !!q.wall && !S.foes.some(f => enter(S.x, S.z, sx, sz, f, f.c.radius + S.gun.fat) < q.t); }
+  if (inp.fire && !turning && S.swing < 0 && S.reload <= 0 && S.cool <= 0) {
     if (S.ammo <= 0) reload(); else { S.cool = Math.max(S.cool, -dt) + 1 / S.gun.rate; S.ammo--; S.shots++; S.kick = 1; const G = S.gun; shake = Math.max(shake, G.kick); SOUND.shot(G.id);
       const sx = Math.sin(S.yaw), sz = Math.cos(S.yaw), ox = S.x - Math.cos(S.yaw) * 0.12, oz = S.z + Math.sin(S.yaw) * 0.12;
       if (G.wave) { cause = G.lent ? 'lent' : ''; hornWave(G); cause = ''; } else for (let i = 0; i < G.pellets; i++) { const a = S.yaw + (G.pellets > 1 ? (i / (G.pellets - 1) * 2 - 1) * G.spread + rnd(-0.04, 0.04) : rnd(-1, 1) * G.spread);
@@ -488,14 +508,15 @@ function step(dt) {
   // пули
   const flyOn = b => {
     const G = b.gun; let L = Math.min(G.speed * dt, b.left);
-    if (G.seek) { if (!b.prey || b.prey.hp <= 0) { const near = S.foes.filter(f => f.hp > 0).map(f => [(f.x - b.x) ** 2 + (f.z - b.z) ** 2, f]).filter(q => q[0] < 144).sort((p, q) => p[0] - q[0]).slice(0, 5); b.prey = near.length ? near[Math.floor(rnd(near.length))][1] : null; } // у каждой пчелы своя цель из ближайших
+    if (G.seek) { if (!b.prey || b.prey.hp <= 0) { const near = S.foes.filter(f => f.hp > 0).map(f => [(f.x - b.x) ** 2 + (f.z - b.z) ** 2, f]).filter(q => q[0] < 144).sort((p, q) => p[0] - q[0]).filter(([, f]) => !firstWall(b.x, b.z, Math.atan2(f.x - b.x, f.z - b.z), Math.hypot(f.x - b.x, f.z - b.z)).wall).slice(0, 5); b.prey = near.length ? near[Math.floor(rnd(near.length))][1] : null; } // у каждой пчелы своя цель из ближайших, до кого можно долететь
       if (b.prey) b.a += clamp(angDiff(Math.atan2(b.prey.x - b.x, b.prey.z - b.z), b.a), -G.seek * dt, G.seek * dt); b.dx = Math.sin(b.a); b.dz = Math.cos(b.a); }
     if (b.home) { b.a = Math.atan2(S.x - b.x, S.z - b.z); b.dx = Math.sin(b.a); b.dz = Math.cos(b.a); if (Math.hypot(S.x - b.x, S.z - b.z) < 0.9) return false; } // бумеранг летит обратно
     if (G.blast && G.shot !== 'flare' && G.shot !== 'storm' && S.bits.length < 380) S.bits.push({ x: b.x, y: 1.1, z: b.z, vx: rnd(-1, 1), vy: rnd(1, 3), vz: rnd(-1, 1), s: 0.2, r: 0, life: 0.4, c: new T.Color(rnd() < 0.4 ? '#ffb52e' : '#d8d2cc') });
     while (true) { let bt = L, tgt = null, wall = null;
     const cast = (x, z, r) => { const ex = x - b.x, ez = z - b.z, t = clamp(ex * b.dx + ez * b.dz, 0, L); return (ex - b.dx * t) ** 2 + (ez - b.dz * t) ** 2 < r * r ? Math.max(0, t - r * 0.5) : -1; };
     for (const f of S.foes) { if (f.hp <= 0 || b.seen.includes(f)) continue; const t = cast(f.x, f.z, f.c.radius + G.fat); if (t >= 0 && t <= bt) { bt = t; tgt = f; } }
-    if (!b.home) for (const o of obstacles) if (o.block) { const t = cast(o.x, o.z, o.r * 0.9); if (t >= 0 && t < bt) { bt = t; tgt = null; wall = o; } }
+    if (!b.home) { const e = tgt ? enter(b.x, b.z, b.dx, b.dz, tgt, tgt.c.radius + G.fat) : Infinity; // зомби перед самой стеной ловит пулю раньше стены
+      for (const o of obstacles) if (o.block) { const t = cast(o.x, o.z, o.r * 0.9); if (t >= 0 && (wall || !tgt ? t < bt : enter(b.x, b.z, b.dx, b.dz, o, o.r * 0.9) < e)) { bt = t; tgt = null; wall = o; } } }
     b.x += b.dx * bt; b.z += b.dz * bt; b.left -= bt; L -= bt; if (wall?.barrel) pop(wall);
     if (G.blast && (tgt || wall || b.left <= 0.001)) { explode(b.x, b.z, G.blast, G.damage, G.push, G.shot === 'storm', G.boss); if (G.chain) chain(b.x, b.z, G, null); return false; }
     if (G.pull && (tgt || wall || b.left <= 0.001)) { S.wells.push({ x: b.x, z: b.z, t: 0, tick: 0, gun: G }); return false; }
