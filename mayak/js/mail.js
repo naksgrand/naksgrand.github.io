@@ -23,12 +23,12 @@ const MAIL = (() => {
     if (busy || !PROMO.norm(text)) { $('promoCode').focus(); return 0; } busy = true; answer('wait');
     let p, h; try { h = await PROMO.hash(text); p = CONFIG.promos.find(p => p.hash === h); } catch (e) { busy = false; answer('fail'); return 0; }
     busy = false; d.codes = [...new Set([...d.codes, ...(read()?.codes || [])])];
-    if (!p || d.codes.includes(h) || late(p)) { SOUND.play('deny'); answer(!p ? 'none' : d.codes.includes(h) ? 'used' : 'late'); return 0; }
-    d.codes.push(h); save(); game.pay(p.gems || 0, p.coins || 0); SOUND.play('prize'); $('promoCode').value = ''; $('promoCode').blur(); answer('ok', p); $('mailPurse').innerHTML = game.purse(); return 1;
+    const used = !p?.many && d.codes.includes(h); if (!p || used || late(p)) { SOUND.play('deny'); answer(!p ? 'none' : used ? 'used' : 'late'); return 0; }
+    if (!p.many) { d.codes.push(h); save(); } game.pay(p.gems || 0, p.coins || 0); SOUND.play('prize'); $('promoCode').value = ''; $('promoCode').blur(); answer('ok', p); $('mailPurse').innerHTML = game.purse(); return 1;
   }
   function answer(k, p) {
     word = p ? { p } : k; const e = $('promoSay'); e.className = p ? 'ok' : /none|used|late|fail/.test(k) ? 'bad' : '';
-    e.innerHTML = p ? `${ico('check')}${tr('Код принят!')}${p.gems ? `<b>${ico('gem')}+${p.gems}</b>` : ''}${p.coins ? `<b>${ico('coin')}+${p.coins}</b>` : ''}` : tr(SAY[k]);
+    e.innerHTML = p ? `${ico('check')}${tr('Код принят!')}${p.gems ? `<b>${ico('gem')}+${LANG.fill('{0}', [p.gems])}</b>` : ''}${p.coins ? `<b>${ico('coin')}+${LANG.fill('{0}', [p.coins])}</b>` : ''}` : tr(SAY[k]);
   }
   function pick(k) { tab = k; $('post').hidden = k !== 'letters'; $('promo').hidden = k !== 'promo'; for (const b of $('mailTabs').children) b.setAttribute('aria-selected', b.dataset.tab === k); }
 
