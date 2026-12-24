@@ -9,9 +9,9 @@ const CONFIG = {
     keeper: { name: 'Смотритель Тихон', short: 'Тихон', about: 'Хозяин маяка. Знает здесь каждый камень.', plus: 'Без слабых мест', minus: 'Ни в чём не лучший', price: 0, hp: 90, speed: 6.2, fire: 1, reload: 1, melee: 1, reach: 1, swing: 1, cure: 1, color: '#f6b81c' },
     cook:   { name: 'Кок Савелий', short: 'Савелий', about: 'Кормил весь флот. Сдвинуть его с места непросто.', plus: 'Много здоровья, сердечки лечат сильнее', minus: 'Медленно бегает', price: 5000, hp: 140, speed: 5.5, fire: 1, reload: 1, melee: 1.1, reach: 1, swing: 1, cure: 1.4, color: '#f4efe6', size: 1.04 },
     swift:  { name: 'Спасательница Майя', short: 'Майя', about: 'Обгонит любую волну, даже волну зомби.', plus: 'Бегает и перезаряжает быстрее всех', minus: 'Мало здоровья', price: 12000, hp: 75, speed: 7.8, fire: 1.1, reload: 0.65, melee: 1, reach: 1, swing: 0.9, cure: 1, color: '#ee4a35', size: 0.97 },
-    bee:    { name: 'Пчеловодка Злата', short: 'Злата', about: 'Механик и пчеловод. Её оружие жужжит без остановки.', plus: 'Стреляет чаще всех', minus: 'Мало здоровья', price: 22000, hp: 75, speed: 6.4, fire: 1.5, reload: 0.8, melee: 1, reach: 1, swing: 1, cure: 1, color: '#f0a21a' },
-    lumber: { name: 'Лесоруб Потап', short: 'Потап', about: 'Валит дубы. Зомби для него просто кусты.', plus: 'Страшный удар вблизи и крепкое здоровье', minus: 'Стреляет реже других', price: 38000, hp: 130, speed: 6.1, fire: 0.85, reload: 1.1, melee: 2, reach: 1.25, swing: 0.75, cure: 1, color: '#c93a2b', size: 1.05 },
-    robot:  { name: 'Робот Фонарь', short: 'Фонарь', about: 'Собран из старого маяка. Светит, стреляет, не спит.', plus: 'Больше всех здоровья и частая стрельба', minus: 'Медленный, и сердечки лечат вдвое слабее', price: 60000, hp: 160, speed: 5.7, fire: 1.35, reload: 0.7, melee: 1.3, reach: 1, swing: 1, cure: 0.5, color: '#2f8a8c', size: 1.05 },
+    bee:    { name: 'Пчеловодка Злата', short: 'Злата', about: 'Механик и пчеловод. Её оружие жужжит без остановки.', plus: 'Стреляет чаще всех', minus: 'Мало здоровья', price: 22000, hp: 92, speed: 6.4, fire: 1.5, reload: 0.8, melee: 1, reach: 1, swing: 1, cure: 1, color: '#f0a21a' },
+    lumber: { name: 'Лесоруб Потап', short: 'Потап', about: 'Валит дубы. Зомби для него просто кусты.', plus: 'Страшный удар вблизи и крепкое здоровье', minus: 'Стреляет реже других', price: 38000, hp: 130, speed: 6.1, fire: 0.85, reload: 1.1, melee: 1.7, reach: 1.15, swing: 0.9, cure: 1, color: '#c93a2b', size: 1.05 },
+    robot:  { name: 'Робот Фонарь', short: 'Фонарь', about: 'Собран из старого маяка. Светит, стреляет, не спит.', plus: 'Больше всех здоровья и частая стрельба', minus: 'Медленный, и сердечки лечат вдвое слабее', price: 60000, hp: 160, speed: 5.7, fire: 1.45, reload: 0.7, melee: 1.3, reach: 1, swing: 1, cure: 0.5, color: '#2f8a8c', size: 1.05 },
   },
   heal: { heart: 25, wave: 20 }, // сколько здоровья даёт сердечко и отбитая волна
   // Карты открываются по цепочке. need: сколько волн надо отбить за один бой на предыдущей карте (сами карты тоже всё труднее, см. rise); radius: размер; mix: во сколько раз больше или меньше таких врагов в волне; hint: подсказка в первой волне
@@ -19,11 +19,11 @@ const CONFIG = {
   // rocks: удары по отмеченным местам (kind: rock камни с горы, geyser гейзеры, sky молнии), ранят и героя, и врагов; в бою с боссом их нет
   maps: {
     island:  { name: 'Остров маяка', on: 'на Острове маяка', about: 'Осенний остров с маяком', radius: 37.5, mix: {}, hint: '' },
-    port:    { name: 'Старый порт', on: 'в Старом порту', about: 'Красные бочки взрываются', need: 10, radius: 37, mix: { piglet: 1.3, diver: 1.5, spitter: 0.7 }, hint: 'Стреляйте в красные бочки, когда рядом зомби',
+    port:    { name: 'Старый порт', on: 'в Старом порту', about: 'Красные бочки взрываются', need: 7, radius: 37, mix: { piglet: 1.3, diver: 1.5, spitter: 0.7 }, hint: 'Стреляйте в красные бочки, когда рядом зомби',
                barrel: { damage: 8, blast: 3.8 } }, // бочки ранят только врагов и возвращаются с новой волной
-    ice:     { name: 'Ледяная бухта', on: 'в Ледяной бухте', about: 'На льду вас заносит', need: 10, radius: 39, mix: { runner: 1.35, brute: 1.3, walker: 0.9 }, hint: 'Осторожно: на голубом льду скользко',
+    ice:     { name: 'Ледяная бухта', on: 'в Ледяной бухте', about: 'На льду вас заносит', need: 8, radius: 39, mix: { runner: 1.35, brute: 1.3, walker: 0.9 }, hint: 'Осторожно: на голубом льду скользко',
                grip: 3.2 }, // сцепление на льду, на земле оно 13
-    volcano: { name: 'Огненная гора', on: 'на Огненной горе', about: 'С горы летят горящие камни', need: 10, radius: 40, mix: { bomber: 1.5, spitter: 1.4, walker: 0.9 }, hint: 'Уходите из красных кругов, лаву обходите',
+    volcano: { name: 'Огненная гора', on: 'на Огненной горе', about: 'С горы летят горящие камни', need: 9, radius: 40, mix: { bomber: 1.5, spitter: 1.4, walker: 0.9 }, hint: 'Уходите из красных кругов, лаву обходите',
                rocks: { kind: 'rock', every: [6, 10], count: 4, damage: 20, foeDamage: 8, radius: 2, flight: 1.7 } },
     beach:   { name: 'Пляж сокровищ', on: 'на Пляже сокровищ', about: 'Старые пушки стреляют за вас', need: 10, radius: 39, mix: { runner: 1.3, piglet: 1.4, diver: 0.7 }, hint: 'Подбегите к пушке, и она выстрелит по зомби',
                cannon: { near: 2.6, reach: 18, damage: 10, blast: 3.4, every: 9 } }, // near: с какого расстояния срабатывает, every: перезарядка, сек
@@ -46,7 +46,7 @@ const CONFIG = {
   // price: цена в монетах (0 = есть с начала). donate: за монеты не продаётся, лежит в отделе «Специальное предложение»; gems: цена в алмазах
   // cold: сколько холода даёт попадание (на 1 зомби замерзает), back: снаряд возвращается, seek: как быстро снаряд поворачивает к врагу, pull: радиус воронки, wave: радиус звуковой волны вокруг героя
   // shelf: полка в магазине. Порядок в списке = порядок по силе.
-  // boss: во сколько раз больше урон по боссу; нужно оружию, которое сильно против толпы, но слабо против одного
+  // boss: во сколько раз больше урон по боссу, и пулей, и взрывом; нужно оружию, которое сильно против толпы, но слабо против одного
   gun: { boss: 1, rate: 10, damage: 1, speed: 48, range: 19, magazine: 45, reload: 1.15, spread: 0.045, pellets: 1, pierce: 0, blast: 0, chain: 0, fat: 0.12, push: 4.2, slow: 1, kick: 0.09, assistDeg: 8, autoRange: 13 },
   shelves: ['Игрушки и самоделки', 'Пистолеты и ПП', 'Боевое оружие', 'Тяжёлое оружие', 'Легенды маяка', 'Диковины'],
   weapons: {
@@ -54,30 +54,30 @@ const CONFIG = {
     dart:     { shelf: 0, name: 'Присосочник', about: 'Лепит присоски зомби прямо в лоб.', power: 3.9, price: 25, shot: 'dart', rate: 3.6, damage: 1.5, speed: 30, range: 13, magazine: 12, reload: 0.9, spread: 0.04, push: 5, kick: 0.05, autoRange: 11 },
     ball:     { shelf: 0, name: 'Мячемёт', about: 'Мяч сбивает одного и летит в следующего.', power: 5, price: 60, shot: 'ball', rate: 2.2, damage: 1.5, pierce: 1, fat: 0.25, speed: 28, range: 14, magazine: 10, reload: 0.9, spread: 0.03, push: 9, kick: 0.08, autoRange: 11 },
     nail:     { shelf: 0, name: 'Гвоздомёт', about: 'Строительный инструмент. Сыплет гвоздями.', power: 6, price: 110, shot: 'nail', rate: 8, damage: 0.9, speed: 42, range: 13, magazine: 32, reload: 1, spread: 0.07, push: 3, kick: 0.05, autoRange: 11 },
-    flare:    { shelf: 0, name: 'Сигналка', about: 'Огонёк с маленьким взрывом.', power: 6.6, price: 180, shot: 'flare', rate: 1.3, damage: 1.1, blast: 1.2, speed: 26, range: 16, magazine: 5, reload: 1, spread: 0.02, push: 6, kick: 0.12, autoRange: 12 },
+    flare:    { shelf: 0, name: 'Сигналка', about: 'Огонёк с маленьким взрывом.', power: 6.6, price: 180, boss: 4, shot: 'flare', rate: 1.5, damage: 2.4, blast: 1.9, speed: 26, range: 16, magazine: 5, reload: 1, spread: 0.02, push: 6, kick: 0.12, autoRange: 12 },
     pistol:   { shelf: 1, name: 'Пистолет', about: 'Первое настоящее оружие.', power: 7.2, price: 280, rate: 5, damage: 2.1, range: 17, magazine: 16, reload: 0.8, spread: 0.03, kick: 0.1 },
-    revolver: { shelf: 1, name: 'Револьвер', about: 'Тяжёлая пуля пробивает двоих.', power: 8.3, price: 420, rate: 1.8, damage: 3, pierce: 1, speed: 54, range: 19, magazine: 6, reload: 1, spread: 0.015, push: 7, kick: 0.18 },
+    revolver: { shelf: 1, name: 'Револьвер', about: 'Тяжёлая пуля пробивает двоих.', power: 8.3, price: 420, rate: 2.4, damage: 4, pierce: 1, speed: 54, range: 19, magazine: 6, reload: 1, spread: 0.015, push: 7, kick: 0.18 },
     minismg:  { shelf: 1, name: 'Мини-ПП', about: 'Маленький и очень быстрый.', power: 9, price: 600, rate: 15, damage: 1, range: 14, magazine: 36, reload: 0.9, spread: 0.1, push: 3, kick: 0.08, autoRange: 11 },
-    smg:      { shelf: 1, name: 'ПП', about: 'Ровная очередь на среднюю дальность.', power: 10.5, price: 850, rate: 13, damage: 1.1, range: 16, magazine: 45, reload: 0.95, spread: 0.06, push: 3.5, autoRange: 12 },
-    drumsmg:  { shelf: 1, name: 'Дисковый ПП', about: 'Большой диск: реже перезарядка.', power: 12, price: 1150, rate: 14, damage: 1.2, range: 17, magazine: 80, reload: 1.2, spread: 0.065, push: 3.6 },
-    rifle:    { shelf: 2, name: 'Автомат', about: 'Надёжный и точный, бьёт далеко.', power: 12.6, price: 1500, rate: 10, damage: 1.9, range: 20, reload: 1.05 },
-    sawn:     { shelf: 2, name: 'Обрез', about: 'Два ствола. Вблизи сметает всех.', power: 15.5, price: 2000, rate: 3, damage: 1, pellets: 9, spread: 0.36, range: 9.5, magazine: 4, reload: 0.9, push: 9, kick: 0.3, autoRange: 7.5 },
-    shotgun:  { shelf: 2, name: 'Дробовик', about: 'Сносит толпу вблизи, издалека слаб.', power: 16.5, price: 2600, rate: 2.3, damage: 1.2, pellets: 9, spread: 0.28, range: 12, magazine: 8, reload: 1, push: 9, kick: 0.3, autoRange: 9.5 },
-    sniper:   { shelf: 2, name: 'Снайперка', about: 'Достаёт любого и пробивает строй.', power: 18.5, price: 3400, beam: '#fff3c0', rate: 2, damage: 9, pierce: 5, speed: 1500, range: 30, magazine: 8, reload: 1.1, spread: 0.004, push: 8, kick: 0.26, autoRange: 18 },
-    harpoon:  { shelf: 2, name: 'Гарпун', about: 'Прошивает насквозь целый ряд врагов.', power: 21.5, price: 4300, shot: 'harpoon', rate: 2, damage: 9, pierce: 6, fat: 0.25, speed: 58, range: 25, magazine: 10, reload: 1, spread: 0.01, push: 6, kick: 0.22, autoRange: 16 },
-    frost:    { shelf: 5, name: 'Морозильник', about: 'Замораживает толпу: лёд держит зомби, а боссов замедляет.', power: 25, donate: true, gems: 60, boss: 1.8, shot: 'frost', rate: 14, damage: 1.15, cold: 0.3, pierce: 99, fat: 0.45, speed: 18, range: 9.5, magazine: 70, reload: 1.3, spread: 0.16, push: 0.6, kick: 0.04, autoRange: 8.5 },
-    heavy:    { shelf: 3, name: 'Тяжёлый автомат', about: 'Крупный калибр: пули бьют насквозь.', power: 24, price: 5500, rate: 10, damage: 2.4, pierce: 1, speed: 54, range: 21, magazine: 50, reload: 1.15, spread: 0.04, push: 5, kick: 0.13, autoRange: 14 },
-    boomer:   { shelf: 5, name: 'Бумеранг', about: 'Летит насквозь и возвращается: бьёт дважды.', power: 27, donate: true, gems: 120, shot: 'boomer', back: true, rate: 2.6, damage: 5.2, pierce: 99, fat: 0.5, speed: 24, range: 11, magazine: 6, reload: 0.9, spread: 0.02, push: 5, kick: 0.1, autoRange: 11 },
-    autoshot: { shelf: 3, name: 'Автодробовик', about: 'Дробь очередями, не отпуская курок.', power: 28.5, price: 7000, rate: 4, damage: 1.5, pellets: 9, spread: 0.3, range: 12, magazine: 20, reload: 1.3, push: 6, kick: 0.24, autoRange: 9.5 },
-    grenade:  { shelf: 3, name: 'Гранатомёт', about: 'Граната разносит целую кучу.', power: 30, price: 8800, shot: 'grenade', rate: 2.2, damage: 9, blast: 3, speed: 24, range: 17, magazine: 8, reload: 1.3, spread: 0.02, push: 11, kick: 0.25, autoRange: 13 },
-    hive:     { shelf: 5, name: 'Улей', about: 'Сердитые пчёлы сами находят зомби.', power: 31, donate: true, gems: 220, shot: 'bee', seek: 9, rate: 5, damage: 3.9, pellets: 3, spread: 0.5, fat: 0.25, speed: 17, range: 24, magazine: 24, reload: 1.2, push: 2, kick: 0.05, autoRange: 15 },
-    minigun:  { shelf: 3, name: 'Пулемёт', about: 'Ливень пуль, но с ним бегают медленнее.', power: 33, price: 11000, rate: 24, damage: 1.7, pierce: 1, spread: 0.08, range: 20, magazine: 180, reload: 2, slow: 0.86, push: 3.4, kick: 0.12 },
+    smg:      { shelf: 1, name: 'ПП', about: 'Ровная очередь на среднюю дальность.', power: 10.5, price: 850, rate: 13, damage: 1.25, range: 16, magazine: 45, reload: 0.95, spread: 0.06, push: 3.5, autoRange: 12 },
+    drumsmg:  { shelf: 1, name: 'Дисковый ПП', about: 'Большой диск: реже перезарядка.', power: 12, price: 1150, rate: 14, damage: 1.4, range: 17, magazine: 80, reload: 1.2, spread: 0.065, push: 3.6 },
+    rifle:    { shelf: 2, name: 'Автомат', about: 'Надёжный и точный, бьёт далеко.', power: 12.6, price: 1500, rate: 10, damage: 2.35, range: 20, reload: 1.05 },
+    sawn:     { shelf: 2, name: 'Обрез', about: 'Два ствола. Вблизи сметает всех.', power: 15.5, price: 2000, rate: 3, damage: 1.75, pellets: 9, spread: 0.36, range: 9.5, magazine: 4, reload: 0.9, push: 9, kick: 0.3, autoRange: 7.5 },
+    shotgun:  { shelf: 2, name: 'Дробовик', about: 'Сносит толпу вблизи, издалека слаб.', power: 16.5, price: 2600, rate: 2.3, damage: 1.6, pellets: 9, spread: 0.28, range: 12, magazine: 8, reload: 1, push: 9, kick: 0.3, autoRange: 9.5 },
+    sniper:   { shelf: 2, name: 'Снайперка', about: 'Достаёт любого и пробивает строй.', power: 18.5, price: 3400, beam: '#fff3c0', boss: 2, rate: 2.4, damage: 10, pierce: 5, speed: 1500, range: 30, magazine: 8, reload: 1.1, spread: 0.004, push: 8, kick: 0.26, autoRange: 18 },
+    harpoon:  { shelf: 2, name: 'Гарпун', about: 'Прошивает насквозь целый ряд врагов.', power: 21.5, price: 4300, boss: 2, shot: 'harpoon', rate: 2.5, damage: 10, pierce: 6, fat: 0.25, speed: 58, range: 25, magazine: 10, reload: 1, spread: 0.01, push: 6, kick: 0.22, autoRange: 16 },
+    frost:    { shelf: 5, name: 'Морозильник', about: 'Замораживает толпу: лёд держит зомби, а боссов замедляет.', power: 25, donate: true, gems: 60, boss: 1.8, shot: 'frost', rate: 14, damage: 1.4, cold: 0.3, pierce: 99, fat: 0.45, speed: 18, range: 9.5, magazine: 70, reload: 1.3, spread: 0.16, push: 0.6, kick: 0.04, autoRange: 8.5 },
+    heavy:    { shelf: 3, name: 'Тяжёлый автомат', about: 'Крупный калибр: пули бьют насквозь.', power: 24, price: 5500, rate: 10, damage: 3.1, pierce: 1, speed: 54, range: 21, magazine: 50, reload: 1.15, spread: 0.04, push: 5, kick: 0.13, autoRange: 14 },
+    boomer:   { shelf: 5, name: 'Бумеранг', about: 'Летит насквозь и возвращается: бьёт дважды.', power: 27, donate: true, gems: 120, shot: 'boomer', back: true, rate: 2.6, damage: 7.5, pierce: 99, fat: 0.5, speed: 24, range: 11, magazine: 6, reload: 0.9, spread: 0.02, push: 5, kick: 0.1, autoRange: 11 },
+    autoshot: { shelf: 3, name: 'Автодробовик', about: 'Дробь очередями, не отпуская курок.', power: 28.5, price: 7000, rate: 4, damage: 1.75, pellets: 9, spread: 0.3, range: 12, magazine: 20, reload: 1.3, push: 6, kick: 0.24, autoRange: 9.5 },
+    grenade:  { shelf: 3, name: 'Гранатомёт', about: 'Граната разносит целую кучу.', power: 30, price: 8800, boss: 2.5, shot: 'grenade', rate: 2.6, damage: 12, blast: 3, speed: 28, range: 17, magazine: 8, reload: 1.3, spread: 0.02, push: 11, kick: 0.25, autoRange: 13 },
+    hive:     { shelf: 5, name: 'Улей', about: 'Сердитые пчёлы сами находят зомби.', power: 31, donate: true, gems: 220, boss: 0.67, shot: 'bee', seek: 9, rate: 5, damage: 3.9, pellets: 3, spread: 0.5, fat: 0.25, speed: 17, range: 24, magazine: 24, reload: 1.2, push: 2, kick: 0.05, autoRange: 15 },
+    minigun:  { shelf: 3, name: 'Пулемёт', about: 'Ливень пуль, но с ним бегают медленнее.', power: 33, price: 11000, rate: 24, damage: 2.1, pierce: 1, spread: 0.08, range: 20, magazine: 180, reload: 2, slow: 0.86, push: 3.4, kick: 0.12 },
     vortex:   { shelf: 5, name: 'Воронка', about: 'Стягивает толпу в одну точку и взрывается.', power: 35, donate: true, gems: 350, boss: 3, shot: 'vortex', pull: 6.5, rate: 0.9, damage: 14, fat: 0.3, speed: 20, range: 13, magazine: 4, reload: 1.4, spread: 0.01, push: 8, kick: 0.22, autoRange: 13 },
-    flame:    { shelf: 3, name: 'Огнемёт', about: 'Струя огня жжёт всех, кого заденет.', power: 38, price: 14000, shot: 'flame', rate: 20, damage: 2, pierce: 99, fat: 0.4, speed: 17, range: 9.5, magazine: 120, reload: 1.6, spread: 0.14, push: 1.2, kick: 0.05, autoRange: 8.5 },
+    flame:    { shelf: 3, name: 'Огнемёт', about: 'Струя огня жжёт всех, кого заденет.', power: 38, price: 14000, boss: 1.2, shot: 'flame', rate: 20, damage: 2.3, pierce: 99, fat: 0.4, speed: 17, range: 9.5, magazine: 120, reload: 1.6, spread: 0.14, push: 1.2, kick: 0.05, autoRange: 8.5 },
     horn:     { shelf: 5, name: 'Ревун', about: 'Гудок маяка отбрасывает всех вокруг и сбивает плевки.', power: 40, donate: true, gems: 500, boss: 4, shot: 'horn', wave: 8, rate: 1.5, damage: 9, range: 8, magazine: 10, reload: 1.3, push: 20, kick: 0.3, autoRange: 7.5 },
-    rocket:   { shelf: 4, name: 'Ракетница', about: 'Взрыв накрывает всех вокруг цели.', power: 40.5, donate: true, gems: 800, shot: 'rocket', rate: 3.2, damage: 14, blast: 4.5, speed: 30, range: 21, magazine: 8, reload: 1.4, spread: 0.01, push: 12, kick: 0.3, autoRange: 15 },
-    tesla:    { shelf: 4, name: 'Молниемёт', about: 'Молния перескакивает с врага на врага.', power: 45, donate: true, gems: 1100, shot: 'bolt', rate: 7, damage: 5.2, chain: 5, speed: 90, range: 17, magazine: 40, reload: 1.3, spread: 0.02, push: 3, kick: 0.12, autoRange: 13 },
-    beam:     { shelf: 4, name: 'Луч маяка', about: 'Свет маяка прожигает всех до берега.', power: 50, donate: true, gems: 1500, sound: 'laser', beam: '#ffe27a', rate: 16, damage: 3.1, pierce: 99, fat: 0.4, speed: 1500, range: 26, magazine: 100, reload: 1.4, spread: 0.004, push: 2, kick: 0.07, autoRange: 17 },
+    rocket:   { shelf: 4, name: 'Ракетница', about: 'Взрыв накрывает всех вокруг цели.', power: 40.5, donate: true, gems: 800, shot: 'rocket', rate: 3.2, damage: 17, blast: 4.5, speed: 30, range: 21, magazine: 8, reload: 1.4, spread: 0.01, push: 12, kick: 0.3, autoRange: 15 },
+    tesla:    { shelf: 4, name: 'Молниемёт', about: 'Молния перескакивает с врага на врага.', power: 45, donate: true, gems: 1100, shot: 'bolt', rate: 7, damage: 8, chain: 5, speed: 90, range: 17, magazine: 40, reload: 1.3, spread: 0.02, push: 3, kick: 0.12, autoRange: 13 },
+    beam:     { shelf: 4, name: 'Луч маяка', about: 'Свет маяка прожигает всех до берега.', power: 50, donate: true, gems: 1500, sound: 'laser', beam: '#ffe27a', rate: 16, damage: 3.8, pierce: 99, fat: 0.4, speed: 1500, range: 26, magazine: 100, reload: 1.4, spread: 0.004, push: 2, kick: 0.07, autoRange: 17 },
     cannon:   { shelf: 4, name: 'Корабельная пушка', about: 'Ядро с огромным взрывом.', power: 55, donate: true, gems: 2000, shot: 'cannon', rate: 3.2, damage: 26, blast: 6.2, fat: 0.4, speed: 34, range: 22, magazine: 8, reload: 1.5, slow: 0.9, spread: 0.01, push: 16, kick: 0.45, autoRange: 15 },
     storm:    { shelf: 4, name: 'Штормовая пушка', about: 'Шаровая молния: и взрыв, и разряды.', power: 68, donate: true, gems: 3000, shot: 'storm', rate: 6.5, damage: 24, blast: 5, chain: 7, fat: 0.35, speed: 32, range: 23, magazine: 20, reload: 1.3, spread: 0.01, push: 10, kick: 0.25, autoRange: 16 },
   },
@@ -98,7 +98,7 @@ const CONFIG = {
   // Сколько монет падает в среднем: 0.15 значит одна монета примерно с каждого седьмого врага. pick: на каком расстоянии герой подбирает монету. magnet: с какого расстояния монеты сами летят к герою (0 = притягивания нет, его будут продавать в магазине)
   coins: { walker: 0.15, runner: 0.25, bomber: 0.5, piglet: 1, spitter: 1, diver: 2, brute: 4, pick: 1.25, magnet: 0 },
   rest: 3.2, restCoins: 7, restBoss: 14, // пауза между волнами; restCoins: самая долгая пауза, пока на земле остались монеты, restBoss: то же после босса
-  airdrop: { fromWave: 3, every: 4, delayMin: 4, delayMax: 9, distMin: 5, distMax: 8, fall: 2.6, crush: 2.6, time: 30, stepMin: 2, stepMax: 8 }, // ящик с временным оружием: первый в волне fromWave, потом раз в every волн; time: на сколько секунд боя даётся оружие, crush: радиус удара при падении; stepMin и stepMax: на сколько ступеней оружие из ящика сильнее своего
+  airdrop: { fromWave: 3, every: 4, delayMin: 4, delayMax: 9, distMin: 5, distMax: 8, fall: 2.6, crush: 2.6, time: 30, stepMin: 2, stepMax: 8, boost: 2 }, // ящик с временным оружием: первый в волне fromWave, потом раз в every волн; time: на сколько секунд боя даётся оружие, crush: радиус удара при падении; stepMin и stepMax: на сколько ступеней оружие из ящика сильнее своего; если сильнее ничего нет, своё оружие на это время бьёт в boost раз сильнее
   // Холодное оружие, по возрастанию силы и цены. Продаётся только за монеты, с первого начинают. Модели: MODELS.blades в guns.js
   // damage: урон каждому, кого задел удар; radius: докуда достаёт; arcDeg: ширина взмаха; cooldown: секунд между ударами; shield: сколько прочности снимает с люка водолаза спереди (у люка armor); rack: полка
   racks: ['С кухни и из сарая', 'Для большого боя'],
@@ -117,7 +117,8 @@ const CONFIG = {
   maxAlive: 150,
   heartChance: 0.02,
   // С волной у врагов растёт здоровье: с волны from на per за каждую волну (0.07 = на 7% от начального). Взрывун не меняется, чтобы его можно было обезвредить одним ударом. У боссов свой рост, смотрите bossPlan
-  tough: { from: 3, per: 0.07, not: ['bomber'] },
+  // late и grow: после волны late здоровье всех врагов, и боссов тоже, каждую волну ещё в 1 + grow раза больше, чтобы и лучшее оружие не давало играть без конца
+  tough: { from: 3, per: 0.07, not: ['bomber'], late: 20, grow: 0.18 },
   // С каждой следующей картой: hp: насколько больше здоровья у врагов и боссов (кроме tough.not), damage: насколько сильнее они бьют, coins: насколько больше монет с них падает. Доли от числа на первой карте
   rise: { hp: 0.04, damage: 0.03, coins: 0.07 },
   // damage: сколько здоровья из 100 отнимает удар; mass: кто кого расталкивает; size: рост модели; hint: подсказка в волне, где враг появился впервые; tip: совет в итогах боя, если героя победил он (без tip показывается hint)
@@ -168,6 +169,9 @@ const CONFIG = {
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-24-balance', date: '2026-12-24', title: 'Оружие стало честнее', text: 'Мы проверили всё оружие, героев и карты и подправили то, что было слабее своей цены.', gems: 0,
+      news: ['Оружие дороже Пистолета стало сильнее, и разница между ступенями заметнее.', 'Старый порт открывается за 7 волн, Ледяная бухта за 8, Огненная гора за 9.', 'У Пчеловодки Златы больше здоровья, Робот Фонарь стреляет чаще, а Лесоруб Потап бьёт чуть слабее.', 'После 20-й волны враги крепнут гораздо быстрее.'],
+      fixed: ['Сигналка и Гранатомёт теперь как следует ранят боссов.', 'В ящике больше не бывает оружия слабее вашего.'] },
     { id: '2026-12-24-party', date: '2026-12-24', title: 'С наступающим!', text: 'На маяке праздник. Зомби тоже принарядились.', gems: 0,
       news: ['На Острове маяка выпал снег, на башне горят гирлянды.', 'На каждой карте стоит ёлка, а зомби пришли в колпаках.', 'Пять праздничных заданий: кнопка «Новый год» в главном меню.', 'Праздник идёт до 14 января, потом всё станет как прежде.'],
       fixed: ['Сердечки лучше видно на снегу.'] },
@@ -191,16 +195,16 @@ const CONFIG = {
     // text: {n} число, {n|волну|волн|волны} число со словом (для 1, для 5 и для 2; третье слово можно не писать, если оно как второе); one: засчитывается лучший бой, а не сумма; from: предлагать, если игрок доходил до такой волны; map: только если карта открыта
     // pic: значок из icons.js или портрет врага
     tasks: {
-      kills:  { text: 'Победите {n|зомби|зомби}', pic: 'walker', goals: [150, 300, 500, 900, 1500], pay: 0.9 },
+      kills:  { text: 'Победите {n|зомби|зомби}', pic: 'walker', goals: [150, 300, 500, 800, 1100], pay: 0.9 },
       axe:    { text: 'Победите холодным оружием {n|зомби|зомби}', pic: 'axe', goals: [15, 25, 40, 60, 80], pay: 1 },
-      runner: { text: 'Победите {n|шустрика|шустриков}', pic: 'runner', goals: [20, 50, 90, 150, 250], pay: 0.9 },
-      waves:  { text: 'Отбейте {n|волну|волн|волны}', pic: 'flag', goals: [8, 12, 16, 22, 30], pay: 1.1 },
-      coins:  { text: 'Соберите в бою {n|монету|монет|монеты}', pic: 'coin', goals: [40, 120, 250, 500, 900], pay: 0.9 },
+      runner: { text: 'Победите {n|шустрика|шустриков}', pic: 'runner', goals: [20, 50, 90, 130, 180], pay: 0.9 },
+      waves:  { text: 'Отбейте {n|волну|волн|волны}', pic: 'flag', goals: [8, 12, 16, 20, 24], pay: 1.1 },
+      coins:  { text: 'Соберите в бою {n|монету|монет|монеты}', pic: 'coin', goals: [40, 120, 250, 400, 600], pay: 0.9 },
       wave:   { text: 'Дойдите до {n}-й волны', pic: 'flag', goals: [5, 7, 9, 12, 16], pay: 1.2, one: true },
       combo:  { text: 'Соберите серию из {n|зомби|зомби}', pic: 'bolt', goals: [20, 40, 70, 100, 150], pay: 1.1, one: true },
       clean:  { text: 'Отбейте {n|волну|волн|волны} подряд без единого удара', pic: 'shield', goals: [2, 2, 3, 4, 5], pay: 1.4, one: true },
       box:    { text: 'Подберите {n|ящик|ящиков|ящика} с парашютом', pic: 'box', goals: [1, 2, 3, 3, 4], pay: 1.1, from: 3 },
-      lent:   { text: 'Победите {n|зомби|зомби} оружием из ящика', pic: 'box', goals: [20, 40, 80, 150, 250], pay: 1.1, from: 3 },
+      lent:   { text: 'Победите {n|зомби|зомби} оружием из ящика', pic: 'box', goals: [20, 40, 80, 120, 170], pay: 1.1, from: 3 },
       bomber: { text: 'Победите {n|взрывуна|взрывунов}', pic: 'bomber', goals: [6, 12, 25, 40, 60], pay: 1, from: 4 },
       defuse: { text: 'Обезвредьте холодным оружием {n|взрывуна|взрывунов}', pic: 'bomber', goals: [2, 5, 8, 10, 15], pay: 1.3, from: 4 },
       piglet: { text: 'Победите {n|подсвинка|подсвинков}', pic: 'piglet', goals: [5, 10, 18, 28, 40], pay: 1, from: 5 },
@@ -209,15 +213,15 @@ const CONFIG = {
       spitter: { text: 'Победите {n|плевуна|плевунов}', pic: 'spitter', goals: [4, 6, 12, 20, 30], pay: 1.1, from: 8 },
       diver:  { text: 'Победите {n|водолаза|водолазов}', pic: 'diver', goals: [4, 6, 12, 20, 30], pay: 1.1, from: 9 },
       barrel: { text: 'Взорвите бочками {n|зомби|зомби} в порту', pic: 'barrel', goals: [10, 15, 25, 40, 60], pay: 1.2, map: 'port' },
-      'on-port': { text: 'Отбейте в Старом порту {n|волну|волн|волны}', pic: 'map:port', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'port' },
-      'on-ice': { text: 'Отбейте в Ледяной бухте {n|волну|волн|волны}', pic: 'map:ice', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'ice' },
-      'on-volcano': { text: 'Отбейте на Огненной горе {n|волну|волн|волны}', pic: 'map:volcano', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'volcano' },
-      'on-beach': { text: 'Отбейте на Пляже сокровищ {n|волну|волн|волны}', pic: 'map:beach', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'beach' },
-      'on-swamp': { text: 'Отбейте в Туманной топи {n|волну|волн|волны}', pic: 'map:swamp', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'swamp' },
-      'on-park': { text: 'Отбейте в Луна-парке {n|волну|волн|волны}', pic: 'map:park', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'park' },
-      'on-seabed': { text: 'Отбейте на Морском дне {n|волну|волн|волны}', pic: 'map:seabed', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'seabed' },
-      'on-cave': { text: 'Отбейте в Кристальной пещере {n|волну|волн|волны}', pic: 'map:cave', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'cave' },
-      'on-dark': { text: 'Отбейте у Чёрного маяка {n|волну|волн|волны}', pic: 'map:dark', goals: [5, 7, 9, 12, 15], pay: 1.1, map: 'dark' },
+      'on-port': { text: 'Отбейте в Старом порту {n|волну|волн|волны}', pic: 'map:port', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'port' },
+      'on-ice': { text: 'Отбейте в Ледяной бухте {n|волну|волн|волны}', pic: 'map:ice', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'ice' },
+      'on-volcano': { text: 'Отбейте на Огненной горе {n|волну|волн|волны}', pic: 'map:volcano', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'volcano' },
+      'on-beach': { text: 'Отбейте на Пляже сокровищ {n|волну|волн|волны}', pic: 'map:beach', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'beach' },
+      'on-swamp': { text: 'Отбейте в Туманной топи {n|волну|волн|волны}', pic: 'map:swamp', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'swamp' },
+      'on-park': { text: 'Отбейте в Луна-парке {n|волну|волн|волны}', pic: 'map:park', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'park' },
+      'on-seabed': { text: 'Отбейте на Морском дне {n|волну|волн|волны}', pic: 'map:seabed', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'seabed' },
+      'on-cave': { text: 'Отбейте в Кристальной пещере {n|волну|волн|волны}', pic: 'map:cave', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'cave' },
+      'on-dark': { text: 'Отбейте у Чёрного маяка {n|волну|волн|волны}', pic: 'map:dark', goals: [5, 7, 9, 10, 12], pay: 1.1, map: 'dark' },
     },
     // goals: бронза, серебро, золото. Счёт ведётся за всё время игры
     awards: {

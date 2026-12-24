@@ -254,13 +254,14 @@ reset();
 const pointer = { x: innerWidth / 2, y: innerHeight / 2, down: false }, keys = {}, sticks = [null, null]; let axeAsk = false, padWas = {};
 
 const rise = (k, id = MAP.id) => 1 + MAP_IDS.indexOf(id) * C.rise[k]; // во сколько раз враги этой карты сильнее (или щедрее), чем на первой
+const late = () => (1 + C.tough.grow) ** Math.max(0, S.wave - C.tough.late); // после волны late враги крепнут гораздо быстрее
 function spawn(type, x, z) {
   if (x === undefined) { let i = 0; do { // кольцо вокруг героя; за берегом точка сдвигается к кромке воды
       const q = rnd(6.283), d = rnd(C.arena.spawnMin, C.arena.spawnMax); x = S.x + Math.cos(q) * d; z = S.z + Math.sin(q) * d;
       const a = Math.atan2(z, x), lim = shore(a) + 1.1, l = Math.hypot(x, z); if (l > lim) { x *= lim / l; z *= lim / l; }
     } while (++i < 12 && Math.hypot(x - S.x, z - S.z) < 12); }
   const c = C.enemies[type] || C.bosses[type], f = { type, c, x, z, hp: c.hp, sp: c.speed * rnd(0.85, 1.2), kx: 0, kz: 0, yaw: Math.atan2(-x, -z), phase: rnd(6), flash: 0, hitT: 0, state: 'go', t: rnd(1, 2.5), size: (c.size || 1) * (c.big ? 1 : rnd(0.94, 1.12)), armor: c.armor || 0, clang: 0, side: rnd() < 0.5 ? -1 : 1, sway: rnd(6), born: 0, dx: 0, dz: 0, chk: 2, cx: x, cz: z, ghost: 0, max: c.hp, turn: 0 };
-  const T = C.tough; if (!c.boss && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + Math.max(0, S.wave - T.from + 1) * T.per) * rise('hp'); // с волной и с каждой картой враги крепче
+  const T = C.tough; if (!c.boss && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + Math.max(0, S.wave - T.from + 1) * T.per) * rise('hp') * late(); // с волной и с каждой картой враги крепче
   S.foes.push(f); const y = groundY(x, z); burst(x, y < -0.3 ? -0.5 : 0.1, z, y < -0.3 ? MAP.foam : MAP.dirt, y < -0.3 ? 5 : 8, 3); FX.dust(x, z, MAP.dirt, 5, 0.85); return f;
 }
 function burst(x, y, z, color, n, power, size = 0.16) {
@@ -319,7 +320,7 @@ function heal(v) { S.hp = Math.min(S.max, S.hp + cure(v)); SOUND.play('heart'); 
 function callBoss() {
   const { id, lap } = C.bossOf(S.wave, MAP.bosses), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
   do { const a = Math.hypot(S.x, S.z) > 12 ? Math.atan2(-S.z, -S.x) + rnd(-0.7, 0.7) : rnd(6.283); x = S.x + Math.cos(a) * 14; z = S.z + Math.sin(a) * 14; } while (++i < 30 && (Math.hypot(x, z) > R * 0.85 || walls.some(o => Math.hypot(x - o.x, z - o.z) < o.r + (o.flat || barrels.length ? 2.5 : 4.5))));
-  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (MAP.bossHp?.[id] || 1) * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp')); f.t = 0.4; f.last = '';
+  const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (MAP.bossHp?.[id] || 1) * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp') * late()); f.t = 0.4; f.last = '';
   banner(c.name, c.hint); SOUND.roar(f); shake = 0.9; buzz(120); burst(x, 0.3, z, MAP.dirt, 34, 8, 0.4);
 }
 function bossDown(f) {
@@ -386,10 +387,10 @@ function hazards(dt) { // плевки в полёте и мины, которы
   S.fuses = S.fuses.filter(f => (f.t -= dt) > 0 || void S.boom.push(f)); for (const f of S.boom.splice(0)) { cause = f.cause || ''; blow(f.x, f.z, f.c); cause = ''; }
   S.spits = S.spits.filter(p => { if ((p.t += dt) < p.c.flight) return true; burst(p.x, 0.2, p.z, '#b6f03c', 12, 5, 0.2); SOUND.play('splat', { at: p }); if (Math.hypot(S.x - p.x, S.z - p.z) < p.c.splash + 0.2) hurt(p.x, p.z, p.c.spitDamage, 'spitter'); return false; });
 }
-function explode(x, z, r, dmg, power = S.gun.push, cold = false) {
+function explode(x, z, r, dmg, power = S.gun.push, cold = false, boss = 1) { // boss: во сколько раз больше урон по боссу
   S.blasts.push({ x, z, r, t: 0, cold }); burst(x, 0.8, z, cold ? '#6ff5e4' : '#ffb52e', 14, 8, 0.24); burst(x, 0.6, z, '#4a4650', 10, 5, 0.3); shake = Math.max(shake, Math.min(0.6, 0.13 * r)); SOUND.play('boom', { at: { x, z }, v: Math.min(1, 0.45 + r * 0.1), rate: r < 2 ? 1.5 : 1.15 - r * 0.03 });
   for (const b of barrels) if (Math.hypot(b.x - x, b.z - z) < r + 0.5) pop(b, 0.12);
-  for (const f of [...S.foes]) { const dx = f.x - x, dz = f.z - z, d = Math.hypot(dx, dz) || 1; if (d < r + f.c.radius) hit(f, dmg * (d < r * 0.6 ? 1 : 0.6), dx / d, dz / d, power); }
+  for (const f of [...S.foes]) { const dx = f.x - x, dz = f.z - z, d = Math.hypot(dx, dz) || 1; if (d < r + f.c.radius) hit(f, dmg * (d < r * 0.6 ? 1 : 0.6) * (f.c.boss ? boss : 1), dx / d, dz / d, power); }
 }
 // холод: накопится до 1, и зомби замерзает; крупные мёрзнут медленнее, боссы только замедляются
 function chill(f, k) { if (f.c.boss) { f.chill = Math.min(0.35, (f.chill || 0) + k * 0.2); return; } if (f.ice > 0) return; f.chill = (f.chill || 0) + k / (f.c.big ? 4 : f.c.mass > 2 ? 2 : 1); if (f.chill >= 1) { f.chill = 0; f.ice = C.frozen; burst(f.x, 0.9, f.z, '#d8f6ff', 5, 4, 0.16); } }
@@ -408,7 +409,8 @@ function hornWave(G) {
 }
 // ящик с оружием: раз в несколько волн, спускается на парашюте недалеко от героя
 function callBox(id) {
-  const A = C.airdrop, me = IDS.indexOf(S.own), up = IDS.slice(me + A.stepMin, me + A.stepMax + 1), pool = (up.length > 2 ? up : IDS.slice(-7)).filter(k => k !== S.own && k !== S.gun.id); let x = S.x, z = S.z;
+  const A = C.airdrop, me = IDS.indexOf(S.own), up = IDS.slice(me + A.stepMin, me + A.stepMax + 1), better = (up.length > 1 ? up : IDS.slice(me + 1)).filter(k => k !== S.gun.id), pool = better.length ? better : [S.own]; // сильнее ничего нет: в ящике своё оружие с двойным уроном
+  let x = S.x, z = S.z;
   for (let i = 0; i < 40; i++) { const a = rnd(6.283), d = rnd(A.distMin, A.distMax); x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.75; if (Math.hypot(x, z) < R * 0.86 && obstacles.every(o => Math.hypot(o.x - x, o.z - z) > o.r + 1.4)) break; x = S.x; z = S.z; }
   S.box = { x, z, id: id || pool[Math.floor(rnd(pool.length))], t: 0, land: false }; banner(tr('Летит ящик с оружием'), tr('Подбегите к жёлтому кругу')); SOUND.play('crate');
 }
@@ -417,7 +419,7 @@ function boxStep(dt) {
   if (S.boxT > 0 && !S.rest) { S.boxT -= dt; if (S.boxT <= 0 && !S.box) callBox(); }
   const b = S.box, A = C.airdrop; if (!b) return; b.t += dt;
   if (!b.land && b.t >= A.fall) { b.land = true; shake = Math.max(shake, 0.4); SOUND.play('land', { at: b }); burst(b.x, 0.2, b.z, '#d9c48c', 16, 5, 0.25); for (const f of [...S.foes]) { const dx = f.x - b.x, dz = f.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < A.crush) hit(f, 6, dx / d, dz / d, 12); } }
-  if (b.land && !S.dead && Math.hypot(b.x - S.x, b.z - S.z) < 1.7) { const w = C.weapons[b.id]; equip(b.id, A.time); S.box = null; QUESTS.add('box'); SOUND.play('gift'); burst(b.x, 0.7, b.z, '#5b7a4a', 14, 6, 0.28); burst(b.x, 0.9, b.z, '#f6b81c', 10, 5, 0.2); banner(w.name, tr('У вас {0} секунд', A.time)); }
+  if (b.land && !S.dead && Math.hypot(b.x - S.x, b.z - S.z) < 1.7) { const w = C.weapons[b.id], same = b.id === S.own; equip(b.id, A.time); if (same) S.gun.damage *= A.boost; S.box = null; QUESTS.add('box'); SOUND.play('gift'); burst(b.x, 0.7, b.z, '#5b7a4a', 14, 6, 0.28); burst(b.x, 0.9, b.z, '#f6b81c', 10, 5, 0.2); banner(same ? tr('Двойной урон') : w.name, tr('У вас {0} секунд', A.time)); }
 }
 function chain(x, z, G, from) { // молния перескакивает на ближайших соседей, каждый следующий получает чуть меньше
   const seen = new Set([from]); let dmg = G.damage * 0.5;
@@ -495,7 +497,7 @@ function step(dt) {
     for (const f of S.foes) { if (f.hp <= 0 || b.seen.includes(f)) continue; const t = cast(f.x, f.z, f.c.radius + G.fat); if (t >= 0 && t <= bt) { bt = t; tgt = f; } }
     if (!b.home) for (const o of obstacles) if (o.block) { const t = cast(o.x, o.z, o.r * 0.9); if (t >= 0 && t < bt) { bt = t; tgt = null; wall = o; } }
     b.x += b.dx * bt; b.z += b.dz * bt; b.left -= bt; L -= bt; if (wall?.barrel) pop(wall);
-    if (G.blast && (tgt || wall || b.left <= 0.001)) { explode(b.x, b.z, G.blast, G.damage, G.push, G.shot === 'storm'); if (G.chain) chain(b.x, b.z, G, null); return false; }
+    if (G.blast && (tgt || wall || b.left <= 0.001)) { explode(b.x, b.z, G.blast, G.damage, G.push, G.shot === 'storm', G.boss); if (G.chain) chain(b.x, b.z, G, null); return false; }
     if (G.pull && (tgt || wall || b.left <= 0.001)) { S.wells.push({ x: b.x, z: b.z, t: 0, tick: 0, gun: G }); return false; }
     if (G.back && !b.home && (wall || b.left <= 0.001)) { b.home = true; b.left = 60; b.seen = []; return true; }
     if (tgt && G.cold) chill(tgt, G.cold);
