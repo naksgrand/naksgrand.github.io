@@ -74,10 +74,11 @@ function mood(q) { // цвет неба, свет и вода: свои у ка�
 // Огонь на Острове маяка: горит в меню, а в бою погас, потому что его украл Капитан Спрут (js/intro.js). После финала горит всегда
 let burning = true;
 function light(on) { if (!MAP.mark.beam) return; burning = lamp.visible = beams.visible = on; spot.intensity = on ? 130 : 0; }
-function buildMap(id) {
-  if (MAP?.id === id) return;
+// skin: другой свет и земля для испытания дня (LOOKS в maps.js)
+function buildMap(id, skin = '') {
+  if (MAP?.id === id && MAP.skin === skin) return;
   if (world) { scene.remove(world); world.traverse(o => { if (!o.userData.own) return; o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material !== mat && o.material !== hotMat && o.material !== groundMat && !o.userData.keep) o.material.dispose(); }); }
-  SOUND.map(id); MAP = { ...C.maps[id], ...MAPS.list[id], id }; R = MAP.radius; world = new T.Group(); scene.add(world); obstacles.length = 0;
+  SOUND.map(id); MAP = { ...C.maps[id], ...MAPS.list[id], ...MAPS.LOOKS[skin], id, skin }; R = MAP.radius; world = new T.Group(); scene.add(world); obstacles.length = 0;
   mood(MAP); lights = { halo: [], floor: [], dark: [] };
   buildGround();
   // главная постройка и вид на неё из меню
@@ -85,7 +86,7 @@ function buildMap(id) {
   for (const [g, q] of [[m.extra, mat], [m.hot, hotMat]]) if (g) { const o = new T.Mesh(g, q); o.receiveShadow = q === mat; o.position.copy(tower.position); world.add(o); }
   wheel = null; if (m.turn) { wheel = new T.Group(); wheel.position.set(m.x, m.turnY, m.z); const w = new T.Mesh(m.turn[0], mat); w.castShadow = true; wheel.add(w, new T.Mesh(m.turn[1], hotMat)); world.add(wheel); } // колесо обозрения
   for (const [x, z, r] of m.blocks) obstacles.push({ x: m.x + x, z: m.z + z, r, block: true, wall: true });
-  lamp.position.set(m.x, m.lamp, m.z); lamp.visible = beams.visible = !!m.beam; beams.position.copy(lamp.position); spot.position.copy(lamp.position); spot.intensity = m.dark ? 0 : 130;
+  lamp.position.set(m.x, m.lamp, m.z); lamp.visible = beams.visible = !!m.beam; beams.position.copy(lamp.position); spot.position.copy(lamp.position); spot.intensity = m.dark ? 0 : 130; spot.angle = 0.2; spot.penumbra = 0.6; spot.distance = 60;
   MENU = { x: m.x + 5, z: -10.5 }; cam.set(MENU.x + 3.2, 2.1, MENU.z + 7.6); look.set(MENU.x - 3.2, 2.9, MENU.z - 4); camTall.set(MENU.x + 10, 3.2, MENU.z + 14); lookTall.set(MENU.x + 0.3, 2.7, MENU.z - 1.1);
   for (const p of MAP.props) put(p);
   for (const [x, z, r] of MAP.lakes || []) { for (const [g, q] of [[MAPS.poolHot, hotMat], [MAPS.poolRim, mat]]) { const o = new T.Mesh(g, q); o.position.set(x, 0, z); o.rotation.y = x; o.scale.set(r, 1 + r * 0.35, r); o.receiveShadow = q === mat; world.add(o); } obstacles.push({ x, z, r: r + 0.1, wall: true, flat: true }); }
@@ -106,7 +107,7 @@ function buildMap(id) {
   FX.lamps(lights, world); light(true);
 }
 function grassCount() { grass.count = Math.round(MAP.tuft.n * { none: 0, few: 0.4, full: 1 }[OPT().grass]); grass.visible = grass.count > 0; DECOR.amount({ none: 0.35, few: 0.65, full: 1 }[OPT().grass]); }
-const inPond = (x, z) => !!MAP.ponds && MAP.ponds.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < p[2] ** 2), slippery = (x, z) => !!MAP.grip && inPond(x, z), sticky = (x, z) => MAP.mud && inPond(x, z) ? MAP.mud : 1;
+const inPond = (x, z) => !!MAP.ponds && MAP.ponds.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < p[2] ** 2), slippery = (x, z) => !!trial?.ice || (!!MAP.grip && inPond(x, z)), sticky = (x, z) => MAP.mud && inPond(x, z) ? MAP.mud : 1;
 // красные бочки: взрываются от пули, удара и соседнего взрыва, ранят только врагов
 function pop(b, delay = 0) { if (b.live && !b.t) b.t = delay || 1e-6; }
 function barrelStep(dt) { for (const b of barrels) if (b.live && b.t && (b.t -= dt) <= 0) { const q = MAP.barrel; setBarrel(b, false); cause = q.zap ? 'crystal' : 'barrel'; explode(b.x, b.z, q.blast, q.damage, q.zap ? 5 : 12, !!q.zap); if (q.zap) { chain(b.x, b.z, { chain: q.zap, damage: q.damage * 2, push: 6 }, null); SOUND.play('zap', { at: b }); } cause = ''; burst(b.x, 0.8, b.z, MAP.charge?.color || '#dc3a26', 10, 7, 0.26); } }
@@ -192,7 +193,7 @@ const halfRig = {}; const lite = () => OPT().fx === 'low' || lower > 1, slim = (
 function rigStep(t) { const r = halfRig[t] ||= {}, k = JOINTS.find(q => !r[q]); r[k] = rigPart(t, k); slim(t, k, r[k]); if (Object.keys(r).length === JOINTS.length) { rigs[t] = r; delete halfRig[t]; } }
 function rig(t) { while (!rigs[t]) rigStep(t); return rigs[t]; }
 function dropRigs(keep) { if (S) { const gone = q => C.bosses[q.type] && !keep.includes(q.type); S.debris = S.debris.filter(q => !gone(q)); S.foes = S.foes.filter(q => !gone(q)); } for (const o of [rigs, halfRig]) for (const t in o) if (C.bosses[t] && !keep.includes(t)) { for (const k in o[t]) { scene.remove(o[t][k]); o[t][k].geometry.dispose(); o[t][k].dispose(); } delete o[t]; MODELS.forget(t); } } // ушли на другую карту: память свободна
-function warmBoss() { const p = C.bossPlan, n = p.from + Math.max(0, Math.ceil((S.wave + 0.5 - p.from) / p.every)) * p.every, id = C.bossOf(n, MAP.bosses).id; if (!rigs[id]) rigStep(id); }
+function warmBoss() { if (trial) { const w = trial.waves.slice(S.wave).find(w => w.boss !== undefined), id = w && MAP.bosses[w.boss]; if (id && !rigs[id]) rigStep(id); return; } const p = C.bossPlan, n = p.from + Math.max(0, Math.ceil((S.wave + 0.5 - p.from) / p.every)) * p.every, id = C.bossOf(n, MAP.bosses).id; if (!rigs[id]) rigStep(id); }
 const pushLimb = (o, m, c, angle, y) => { const n = o.count; push(o, m, c); if (o.count > n) o.geometry.attributes.aBend.setXY(n, angle, y); };
 const plain = new T.MeshLambertMaterial(), glow = new T.MeshBasicMaterial();
 const bits = pool(new T.OctahedronGeometry(0.75, 0), plain, 420, false), shots = pool(new T.BoxGeometry(0.09, 0.09, 1.5), glow, 80, false);
@@ -235,17 +236,19 @@ let edges = new Set([EDGES[0], ...(store.get('mayak-blades') || '').split(',').f
 { const v = Math.max(0, Math.floor(+store.get('mayak-run')) || 0); if (v) { bank += v; store.set('mayak-coins', bank); store.set('mayak-run', 0); } }
 const save = () => { store.set('mayak-coins', bank); store.set('mayak-run', S.loot); store.set('mayak-gems', gems); store.set('mayak-guns', [...owned].join(',')); store.set('mayak-gun', chosen); store.set('mayak-blades', [...edges].join(',')); store.set('mayak-blade', edge); CREW.save(); QUESTS.save(); };
 const tens = () => Object.values(waves).filter(w => w >= 10).length, gunsWon = () => [...owned].filter(k => !C.weapons[k].donate).length + edges.size;
-const idle = () => mode === 'menu' || mode === 'armory' || mode === 'atlas' || mode === 'crew'; // экраны, за которыми видна сцена меню
+let trial = null; // испытание дня, которое сейчас идёт: день, карта и условия из trials (config.js); в обычном бою null
+function setTrial(t) { trial = t; document.body.classList.toggle('trial', !!t); document.body.classList.toggle('nogun', !!t && !t.gun); }
+const idle = () => mode === 'menu' || mode === 'trial' || mode === 'armory' || mode === 'atlas' || mode === 'crew'; // экраны, за которыми видна сцена меню
 let mode = 'menu', S, best = +(store.get('mayak-best') || 0), shake = 0, stop = 0, clock = 0, camK = 0;
 function reset() {
   dress(CREW.id);
   FX.clear(); S = { shots: 0, step: 1, x: 0, z: 0, vx: 0, vz: 0, yaw: 0, legYaw: 0, phase: 0, hp: H.hp, max: H.hp, safe: 0, ammo: 0, reload: 0, cool: 0, axe: 0, swing: -1, struck: false, kick: 0,
     wave: 0, queue: [], spawnT: 0, rest: 1.2, score: 0, kills: 0, axeKills: 0, combo: 0, comboT: 0, time: 0, dead: 0,
     foes: [], bullets: [], bits: [], debris: [], decals: [], hearts: [], toys: [],
-    coins: 0, loot: 0, money: [], chain: 0, chainT: 0, boxT: -1, box: null, blasts: [], spits: [], fuses: [], boom: [], gun: null, own: owned.has(chosen) ? chosen : FIRST, rays: [], wells: [], waves: [], left: Infinity,
+    coins: 0, loot: 0, money: [], chain: 0, chainT: 0, boxT: -1, box: null, blasts: [], spits: [], fuses: [], boom: [], gun: null, own: trial ? trial.gun || FIRST : owned.has(chosen) ? chosen : FIRST, rays: [], wells: [], waves: [], left: Infinity,
     boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '', final: false }; BRAWL.fresh(S);
   for (const b of barrels) setBarrel(b, true);
-  equip(S.own); wield(edge);
+  if (trial?.life) S.hp = S.max = trial.life; equip(S.own); wield(trial ? trial.blade : edge);
 }
 // Берёт оружие в руки. left: сколько секунд оно остаётся у героя; своё остаётся всегда
 function equip(id, left = Infinity) {
@@ -260,7 +263,7 @@ function wield(id) { // холодное оружие в руки
 reset();
 const pointer = { x: innerWidth / 2, y: innerHeight / 2, down: false }, keys = {}, sticks = [null, null]; let axeAsk = false, padWas = {};
 
-const rise = (k, id = MAP.id) => 1 + MAP_IDS.indexOf(id) * C.rise[k]; // во сколько раз враги этой карты сильнее (или щедрее), чем на первой
+const rise = (k, id = MAP.id) => trial ? 1 : 1 + MAP_IDS.indexOf(id) * C.rise[k]; // во сколько раз враги этой карты сильнее (или щедрее), чем на первой
 const late = () => (1 + C.tough.grow) ** Math.max(0, S.wave - C.tough.late); // после волны late враги крепнут гораздо быстрее
 function spawn(type, x, z) {
   if (x === undefined) { let i = 0; do { // кольцо вокруг героя; за берегом точка сдвигается к кромке воды
@@ -268,7 +271,7 @@ function spawn(type, x, z) {
       const a = Math.atan2(z, x), lim = shore(a) + 1.1, l = Math.hypot(x, z); if (l > lim) { x *= lim / l; z *= lim / l; }
     } while (++i < 12 && Math.hypot(x - S.x, z - S.z) < 12); }
   const c = C.enemies[type] || C.bosses[type], f = { type, c, x, z, hp: c.hp, sp: c.speed * rnd(0.85, 1.2), kx: 0, kz: 0, yaw: Math.atan2(-x, -z), phase: rnd(6), flash: 0, hitT: 0, state: 'go', t: rnd(1, 2.5), size: (c.size || 1) * (c.big ? 1 : rnd(0.94, 1.12)), armor: c.armor || 0, clang: 0, side: rnd() < 0.5 ? -1 : 1, sway: rnd(6), born: 0, dx: 0, dz: 0, chk: 2, cx: x, cz: z, ghost: 0, max: c.hp, turn: 0 };
-  const T = C.tough; if (!c.boss && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + Math.max(0, S.wave - T.from + 1) * T.per) * rise('hp') * late(); // с волной и с каждой картой враги крепче
+  const T = C.tough; if (trial) { if (!c.boss) { f.hp = f.max = c.hp * (type === 'bomber' ? 1 : trial.hp || 1); f.sp *= trial.speed || 1; } } else if (!c.boss && !T.not.includes(type)) f.hp = f.max = c.hp * (1 + Math.max(0, S.wave - T.from + 1) * T.per) * rise('hp') * late(); // с волной и с каждой картой враги крепче
   if (c.boss) rig(type); S.foes.push(f); const y = groundY(x, z); burst(x, y < -0.3 ? -0.5 : 0.1, z, y < -0.3 ? MAP.foam : MAP.dirt, y < -0.3 ? 5 : 8, 3); FX.dust(x, z, MAP.dirt, 5, 0.85); return f;
 }
 function burst(x, y, z, color, n, power, size = 0.16) {
@@ -288,7 +291,7 @@ function hit(f, dmg, dx, dz, power, byAxe) {
   kill(f, dx, dz, byAxe ? 9 : 5); if (byAxe) { S.axeKills++; QUESTS.add('axe'); if (f.c.blast) QUESTS.add('defuse'); } else if (cause) QUESTS.add(cause); if (!byAxe && f.c.blast) S.fuses.push({ x: f.x, z: f.z, c: f.c, t: 0.09, cause });
 }
 function kill(f, dx, dz, power) { if (f.fake) { burst(f.x, 1.6, f.z, '#a98af0', 26, 7, 0.3); SOUND.play('splat', { at: f }); return; } /* двойник босса рассеивается */ gore(f, dx, dz, power);
-  S.kills++; S.combo++; S.comboT = 2.2; QUESTS.add('kills'); QUESTS.add(f.c.boss ? 'boss' : f.type); QUESTS.best('combo', S.combo); S.score += Math.round(f.c.points * (1 + Math.min(S.combo, 50) / 10)); SOUND.kill(f); if (PARTY.on && !S.teach) festive(f); if (f.c.boss) { bossDown(f); return; } if (!f.free) dropCoins(f, dx, dz);
+  S.kills++; S.combo++; S.comboT = 2.2; QUESTS.add('kills'); QUESTS.add(f.c.boss ? 'boss' : f.type); QUESTS.best('combo', S.combo); S.score += Math.round(f.c.points * (1 + Math.min(S.combo, 50) / 10)); SOUND.kill(f); if (PARTY.on && !S.teach) festive(f); if (f.c.boss) { bossDown(f); return; } if (!f.free && !trial) dropCoins(f, dx, dz); if (trial?.pop && !f.c.blast) later(0, () => strike(f.x, f.z, trial.pop.radius, trial.pop.time, trial.pop.damage, 'pop'));
   if (f.c.big) { shake = Math.max(shake, 0.6); stop = 0.07; }
   if ((f.c.big || (S.hp < S.max && rnd() < C.heartChance)) && S.hearts.length < 5 && Math.hypot(f.x, f.z) < R * 0.9) dropHeart(f.x, f.z, 14);
 }
@@ -324,8 +327,9 @@ const cure = v => Math.round(v * H.cure); // кого-то лечит лучше
 function heal(v) { S.hp = Math.min(S.max, S.hp + cure(v)); SOUND.play('heart'); }
 // ---------- боссы ----------
 // боссов держат только большие преграды (walls): деревья и камни им не помеха
+const bossNow = n => { if (!trial) return C.bossOf(n, MAP.bosses); const k = trial.waves[n - 1]?.boss; return k === undefined ? null : { id: MAP.bosses[k], lap: 0 }; }; // кто приходит в волну n
 function callBoss() {
-  const { id, lap } = C.bossOf(S.wave, MAP.bosses), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
+  const { id, lap } = bossNow(S.wave), c = C.bosses[id], p = C.bossPlan; let x, z, i = 0;
   do { const a = Math.hypot(S.x, S.z) > 12 ? Math.atan2(-S.z, -S.x) + rnd(-0.7, 0.7) : rnd(6.283); x = S.x + Math.cos(a) * 14; z = S.z + Math.sin(a) * 14; } while (++i < 30 && (Math.hypot(x, z) > R * 0.85 || walls.some(o => Math.hypot(x - o.x, z - o.z) < o.r + (o.flat || barrels.length ? 2.5 : 4.5))));
   const f = S.boss = spawn(id, x, z); f.hp = f.max = Math.round(c.hp * (MAP.bossHp?.[id] || 1) * (1 + p.lapHp * lap) * Math.max(1, C.weapons[S.own].power / c.ref) ** p.gunHp * rise('hp') * late()); f.t = 0.4; f.last = '';
   banner(c.name, c.hint); SOUND.roar(f); shake = 0.9; buzz(120); burst(x, 0.3, z, MAP.dirt, 34, 8, 0.4);
@@ -333,10 +337,10 @@ function callBoss() {
 function bossDown(f) {
   const c = f.c; S.boss = null; S.bosses++; S.marks = []; S.lanes = []; S.orbs = []; S.todo = []; S.queue = []; S.rout = true; BRAWL.clean(); // остальные зомби гибнут вместе с боссом
   for (let i = 0; i < 4; i++) S.blasts.push({ x: f.x + rnd(-1.5, 1.5), z: f.z + rnd(-1.5, 1.5), r: rnd(2.5, 4.5), t: -i * 0.08 });
-  const n = 26, pay = Math.round(c.coins * rise('coins')); for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(pay / n) + (i < pay % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
+  const n = trial ? 0 : 26, pay = Math.round(c.coins * rise('coins')); for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(pay / n) + (i < pay % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
   for (const s of [-1, 1]) dropHeart(f.x + s * 1.6, f.z, 20);
   shake = 1.1; stop = 0.3; SOUND.play('boom'); SOUND.play('win'); buzz(200); banner(tr('Победа!'), tr(c.she ? '{0} повержена' : '{0} повержен', c.name));
-  if (f.type === 'captain' && MAP.id === MAP_IDS.at(-1)) S.final = INTRO.win(); // Спрут побеждён у Чёрного маяка: когда монеты собраны, идёт финал
+  if (!trial && f.type === 'captain' && MAP.id === MAP_IDS.at(-1)) S.final = INTRO.win(); // Спрут побеждён у Чёрного маяка: когда монеты собраны, идёт финал
   if (!beaten.has(f.type)) { beaten.add(f.type); store.set('mayak-bosses', [...beaten].join(',')); QUESTS.best('kinds', beaten.size); }
 }
 const later = (t, fn) => S.todo.push({ t, fn });
@@ -379,7 +383,7 @@ function bossStep(dt) {
   if (S.rout) { for (const f of S.foes.slice(0, 2)) { f.hp = 0; kill(f, 0, 0, 6); } S.foes = S.foes.filter(f => f.hp > 0); if (!S.foes.length) S.rout = false; }
   BRAWL.step(dt);
   S.marks = S.marks.filter(p => { if ((p.t += dt) < p.time) return true;
-    if (BRAWL.land(p)) {} else if (p.kind === 'bolt') { S.rays.push({ x: p.x, z: p.z, t: 0, zap: true, sky: true }); burst(p.x, 0.3, p.z, '#8fe6ff', 8, 5, 0.18); SOUND.play('zap', { at: p }); } else if (p.kind === 'tent') { S.tents.push({ x: p.x, z: p.z, t: 0, r: rnd(6.283) }); burst(p.x, 0.2, p.z, '#7a5a38', 9, 6, 0.25); SOUND.play('splat', { at: p }); }
+    if (BRAWL.land(p)) {} else if (p.kind === 'pop') explode(p.x, p.z, p.r, trial?.pop?.foeDamage || 0, 6); else if (p.kind === 'bolt') { S.rays.push({ x: p.x, z: p.z, t: 0, zap: true, sky: true }); burst(p.x, 0.3, p.z, '#8fe6ff', 8, 5, 0.18); SOUND.play('zap', { at: p }); } else if (p.kind === 'tent') { S.tents.push({ x: p.x, z: p.z, t: 0, r: rnd(6.283) }); burst(p.x, 0.2, p.z, '#7a5a38', 9, 6, 0.25); SOUND.play('splat', { at: p }); }
     else if (/^(rock|sky|geyser)$/.test(p.kind)) rockHit(p);
     else if (p.kind === 'ball') { S.blasts.push({ x: p.x, z: p.z, r: p.r, t: 0 }); burst(p.x, 0.4, p.z, '#4a4650', 8, 6, 0.26); SOUND.play('boom', { at: p }); } else { burst(p.x, 0.2, p.z, '#7a5a38', 18, 7, 0.3); SOUND.play('boom', { at: p }); }
     shake = Math.max(shake, 0.35); if (Math.hypot(S.x - p.x, S.z - p.z) < p.r + 0.2) hurt(p.x, p.z, p.dmg, /^(rock|sky|geyser)$/.test(p.kind) ? 'rock' : ''); return false; });
@@ -449,7 +453,7 @@ function reachable(p) {
   for (let d = 0.4; d < 12; d += 0.4) for (let i = 0, a = Math.atan2(-p.x, -p.z); i < 16; i++) { const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.3927, x = p.x + Math.sin(q) * d, z = p.z + Math.cos(q) * d; if (free(x, z)) { p.x = x; p.z = z; return p; } }
   return p;
 }
-const dropHeart = (x, z, t) => S.hearts.push(reachable({ x, z, t }));
+const dropHeart = (x, z, t) => trial?.hearts !== false && S.hearts.push(reachable({ x, z, t }));
 function solid(o, r, list = obstacles) { // выталкивание из препятствий
   for (const b of list) { const dx = o.x - b.x, dz = o.z - b.z, m = b.r + r, d2 = dx * dx + dz * dz; if (d2 < m * m && d2 > 1e-6) { const d = Math.sqrt(d2); o.x = b.x + dx / d * m; o.z = b.z + dz / d * m; if (o.side) { o.x += -dz / d * o.side * 0.045; o.z += dx / d * o.side * 0.045; } } }
 }
@@ -498,8 +502,9 @@ function reload() { if (S.reload <= 0 && S.ammo < S.gun.magazine) { S.reload = S
 // ================= шаг игры =================
 function step(dt) {
   S.time += dt; const inp = S.dead ? { mx: 0, mz: 0, aim: S.yaw, fire: false } : input(); if (S.teach) { if (!LESSONS.gun) inp.fire = false; if (!LESSONS.hit) axeAsk = false; else if (!LESSONS.gun) { const n = nearest(); if (n) inp.aim = Math.atan2(n.x - S.x, n.z - S.z); } } // в уроке про ближний бой герой сам поворачивается к зомби
+  if (trial && !trial.gun) { inp.fire = false; const n = nearest(); if (n) inp.aim = Math.atan2(n.x - S.x, n.z - S.z); } // стрелять нельзя: герой сам поворачивается к ближайшему зомби
   // герой
-  const k = 1 - Math.exp(-dt * (slippery(S.x, S.z) ? MAP.grip : 13)); S.boost -= dt; for (const p of pads) if (Math.hypot(p.x - S.x, p.z - S.z) < 1.7 && Math.hypot(S.vx, S.vz) > 2) { if (S.boost < MAP.boost.time - 0.4) SOUND.play('whoosh'); S.boost = MAP.boost.time; }
+  const k = 1 - Math.exp(-dt * (slippery(S.x, S.z) ? MAP.grip || C.maps.ice.grip : 13)); S.boost -= dt; for (const p of pads) if (Math.hypot(p.x - S.x, p.z - S.z) < 1.7 && Math.hypot(S.vx, S.vz) > 2) { if (S.boost < MAP.boost.time - 0.4) SOUND.play('whoosh'); S.boost = MAP.boost.time; }
   if (S.boost > 0 && rnd() < dt * 40) burst(S.x, 0.2, S.z, '#8fe6ff', 1, 2, 0.14); const run = H.speed * S.gun.slow * S.mire * sticky(S.x, S.z) * (S.boost > 0 ? MAP.boost.speed : 1); S.vx += (inp.mx * run - S.vx) * k; S.vz += (inp.mz * run - S.vz) * k; S.x += S.vx * dt; S.z += S.vz * dt;
   solid(S, C.hero.radius); { const a = Math.atan2(S.z, S.x), lim = shore(a) * 0.95, d = Math.hypot(S.x, S.z); if (d > lim) { S.x *= lim / d; S.z *= lim / d; } }
   S.yaw += angDiff(inp.aim, S.yaw) * (1 - Math.exp(-dt * 30)); S.safe -= dt; S.cool -= dt; S.axe -= dt; S.kick = Math.max(0, S.kick - dt * 9);
@@ -547,23 +552,23 @@ function step(dt) {
   S.hearts = S.hearts.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3 && S.hp < S.max) { heal(C.heal.heart); burst(h.x, 1, h.z, '#ff8a95', 10, 4); return false; } return h.t > 0; });
   S.comboT -= dt; if (S.comboT <= 0) S.combo = 0;
   // волны
-  if (S.teach) LESSONS.step(dt); else if (!S.dead) { LESSONS.watch(dt); if (S.rest > 0) { S.rest -= dt; if ((S.warm = (S.warm || 0) - dt) < 0) { S.warm = 0.2; warmBoss(); } if (S.wave && !S.money.length) S.rest = Math.min(S.rest, C.rest); if (S.rest <= 0) { S.rest = 0; if (S.final) { S.final = false; S.rest = 1.2; curtain = true; } else nextWave(); } }
+  if (S.teach) LESSONS.step(dt); else if (!S.dead) { LESSONS.watch(dt); if (S.rest > 0) { S.rest -= dt; if ((S.warm = (S.warm || 0) - dt) < 0) { S.warm = 0.2; warmBoss(); } if (S.wave && !S.money.length) S.rest = Math.min(S.rest, C.rest); if (S.rest <= 0) { S.rest = 0; if (S.won) trialOver(true); else if (S.final) { S.final = false; S.rest = 1.2; curtain = true; } else nextWave(); } }
     else { S.spawnT -= dt; const w = S.plan; while (S.spawnT <= 0 && S.queue.length && S.foes.length < w.alive) { S.spawnT += w.every; spawn(S.queue.pop()); } S.spawnT = Math.max(S.spawnT, 0);
-      if (!S.queue.length && !S.foes.length && S.bossT <= 0) { const won = !!C.bossOf(S.wave); QUESTS.add('waves'); if (PARTY.on && MAP.id === MAP_IDS[0]) QUESTS.add('nySnow'); if (MAP.id !== MAP_IDS[0]) QUESTS.add('on-' + MAP.id); if (!S.bled) QUESTS.best('clean', ++S.clean); S.rest = !S.money.length ? C.rest : won ? C.restBoss : C.restCoins; if (!won || !S.money.length) banner(tr('Волна отбита'), S.money.length ? tr('Соберите монеты') : S.hp < S.max ? tr('Здоровье +{0}', Math.min(cure(C.heal.wave), S.max - S.hp)) : ''); save(); if (!won) SOUND.play('cleared'); checkMap(); if (S.hp < S.max) S.hp = Math.min(S.max, S.hp + cure(C.heal.wave)); S.ammo = S.gun.magazine; S.reload = 0; } } }
+      if (!S.queue.length && !S.foes.length && S.bossT <= 0) if (trial && S.wave >= trial.waves.length) trialWon(); else { const won = !!bossNow(S.wave); if (!trial) QUESTS.add('waves'); if (trial) {} else if (MAP.id !== MAP_IDS[0]) QUESTS.add('on-' + MAP.id); else if (PARTY.on) QUESTS.add('nySnow'); if (!trial && !S.bled) QUESTS.best('clean', ++S.clean); S.rest = !S.money.length ? C.rest : won ? C.restBoss : C.restCoins; if (!won || !S.money.length) banner(tr('Волна отбита'), S.money.length ? tr('Соберите монеты') : S.hp < S.max ? tr('Здоровье +{0}', Math.min(cure(C.heal.wave), S.max - S.hp)) : ''); save(); if (!won) SOUND.play('cleared'); if (!trial) checkMap(); if (S.hp < S.max) S.hp = Math.min(S.max, S.hp + cure(C.heal.wave)); S.ammo = S.gun.magazine; S.reload = 0; } } }
   else { S.dead += dt; if (S.dead > 1.5 && mode === 'play') gameOver(); }
 }
 // Состав волны на этой карте
-function planWave(n) { const w = C.wave(n); for (const t in MAP.mix) if (w[t]) w[t] = Math.max(1, Math.round(w[t] * MAP.mix[t])); return w; }
+function planWave(n) { if (trial) return { ...Object.fromEntries(Object.keys(C.enemies).map(t => [t, 0])), ...trial.waves[n - 1], alive: trial.alive, every: trial.every }; const w = C.wave(n); for (const t in MAP.mix) if (w[t]) w[t] = Math.max(1, Math.round(w[t] * MAP.mix[t])); return w; }
 function nextWave() {
-  S.wave++; if (S.wave > (waves[MAP.id] || 0)) { waves[MAP.id] = S.wave; store.set('mayak-waves', JSON.stringify(waves)); }
-  S.bled = false; QUESTS.best('wave', S.wave); QUESTS.best('tens', tens());
+  S.wave++; if (!trial && S.wave > (waves[MAP.id] || 0)) { waves[MAP.id] = S.wave; store.set('mayak-waves', JSON.stringify(waves)); }
+  S.bled = false; if (!trial) { QUESTS.best('wave', S.wave); QUESTS.best('tens', tens()); }
   for (const b of barrels) if (!b.live && Math.hypot(b.x - S.x, b.z - S.z) > 2) setBarrel(b, true);
-  if (S.wave >= C.airdrop.fromWave && (S.wave - C.airdrop.fromWave) % C.airdrop.every === 0) S.boxT = rnd(C.airdrop.delayMin, C.airdrop.delayMax); const w = S.plan = planWave(S.wave); S.queue = [];
+  if (!trial && S.wave >= C.airdrop.fromWave && (S.wave - C.airdrop.fromWave) % C.airdrop.every === 0) S.boxT = rnd(C.airdrop.delayMin, C.airdrop.delayMax); const w = S.plan = planWave(S.wave); S.queue = [];
   for (const t in C.enemies) for (let i = 0; i < w[t]; i++) S.queue.push(t);
   for (let i = S.queue.length - 1; i > 0; i--) { const j = Math.floor(rnd(i + 1)); [S.queue[i], S.queue[j]] = [S.queue[j], S.queue[i]]; }
-  const was = C.wave(S.wave - 1), fresh = S.wave > 1 && Object.keys(C.enemies).find(t => w[t] && !was[t]);
-  if (C.bossOf(S.wave)) { const talk = LESSONS.boss(); S.bossT = talk || C.bossPlan.delay; if (!talk) banner(tr('Волна {0}', S.wave), tr('Приближается босс')); SOUND.play('horn', { rate: 0.8 }); return; }
-  banner(tr('Волна {0}', S.wave), S.wave === 1 ? MAP.hint : fresh ? C.enemies[fresh].hint : ''); SOUND.play('horn');
+  const was = C.wave(S.wave - 1), fresh = !trial && S.wave > 1 && Object.keys(C.enemies).find(t => w[t] && !was[t]);
+  if (bossNow(S.wave)) { const talk = LESSONS.boss(); S.bossT = talk || C.bossPlan.delay; if (!talk) banner(tr('Волна {0}', S.wave), tr('Приближается босс')); SOUND.play('horn', { rate: 0.8 }); return; }
+  banner(trial && S.wave === 1 ? trial.name : tr('Волна {0}', S.wave), trial ? S.wave === 1 ? trial.text : '' : S.wave === 1 ? MAP.hint : fresh ? C.enemies[fresh].hint : ''); SOUND.play('horn');
 }
 function foes(dt) {
   const F = S.foes, live = mode === 'play' && !S.dead;
@@ -593,7 +598,7 @@ function foes(dt) {
     f.yaw += angDiff(want, f.yaw) * (1 - Math.exp(-dt * (f.armor > 0 ? 2.2 : c.big ? 5 : 9)));
     f.clang = Math.max(0, f.clang - dt * 9);
     if (live && d < c.reach * 0.75 && f.state !== 'charge' && f.state !== 'act') sp = 0;
-    f.x += (Math.sin(f.yaw) * sp + f.kx) * dt; f.z += (Math.cos(f.yaw) * sp + f.kz) * dt; const q = Math.exp(-dt * (MAP.ponds && (f.kx || f.kz) && slippery(f.x, f.z) ? 3 : 8)); f.kx *= q; f.kz *= q; f.phase += sp * dt * (c.big ? 1.7 : f.type === 'bomber' ? 2.2 : 3);
+    f.x += (Math.sin(f.yaw) * sp + f.kx) * dt; f.z += (Math.cos(f.yaw) * sp + f.kz) * dt; const q = Math.exp(-dt * ((MAP.ponds || trial?.ice) && (f.kx || f.kz) && slippery(f.x, f.z) ? 3 : 8)); f.kx *= q; f.kz *= q; f.phase += sp * dt * (c.big ? 1.7 : f.type === 'bomber' ? 2.2 : 3);
     if (live && d < c.reach && f.born > 0.7 && f.state !== 'stun' && !f.gone && !f.air) { if (f.hitT < -0.18) f.hitT = 0.3; else if (f.hitT < 0 || f.state === 'charge') hurt(f.x, f.z, c.damage, f.type); }
   }
   for (let i = 0; i < F.length; i++) { const a = F[i]; for (let j = i + 1; j < F.length; j++) { const b = F[j], dx = b.x - a.x; if (dx > 3.1 || dx < -3.1 || a.gone || b.gone) continue; const dz = b.z - a.z, m = a.c.radius + b.c.radius, d2 = dx * dx + dz * dz; if (d2 < m * m && d2 > 1e-6) { const d = Math.sqrt(d2), p = (m - d) * 0.5, wa = b.c.mass / (a.c.mass + b.c.mass); a.x -= dx / d * p * wa * 1.2; a.z -= dz / d * p * wa * 1.2; b.x += dx / d * p * (1 - wa) * 1.2; b.z += dz / d * p * (1 - wa) * 1.2; } } if (a.gone || a.air) {} else if (a.c.boss) solid(a, a.c.radius, walls); else if (a.ghost <= 0) solid(a, a.c.radius * 0.8);
@@ -744,7 +749,7 @@ function drawHero(dt) {
   hero.legs.rotation.y = S.legYaw; { const go = Math.min(1, sp / 4), k0 = Math.cos(S.phase) * go * (S.back ? -1 : 1), a = S.back ? 0.65 : 0.9; h.legL.rotation.x = s * a - 0.05; h.legR.rotation.x = -s * a - 0.05; hero.bend.legL.value.x = 0.1 + Math.max(0, -k0) * 1.25; hero.bend.legR.value.x = 0.1 + Math.max(0, k0) * 1.25; }
   let twist = 0; const sw = S.swing;
   if (sw >= 0) { const e = 1 - (1 - sw) ** 3; twist = 1.9 - e * 3.8; h.armR.rotation.set(-1.5, 0.1, 0); h.armL.rotation.set(-1.4, 0.65, 0); hero.bend.armR.value.x = -0.15; hero.bend.armL.value.x = -0.3; axeM.position.set(-0.3, 1.3, 0.55); axeM.rotation.set(0, 0, Math.PI); gunM.visible = false; }
-  else { const rl = S.reload > 0 ? Math.sin(S.reload / S.gun.reload * Math.PI) : 0; h.armR.rotation.set(-0.78 + S.kick * 0.18, 0.4, 0); h.armL.rotation.set(-1.0 + rl * 0.6, -0.7, 0); hero.bend.armR.value.x = -0.95 - S.kick * 0.2; hero.bend.armL.value.x = -0.75 - rl * 0.5; gunM.visible = true; gunM.position.z = 0.55 - S.kick * (S.gun.rate < 5 ? 0.3 : 0.14); if (S.gun.id === 'minigun') gunM.rotation.z = S.kick > 0 ? clock * 30 % 6.283 * 0.02 : 0; else gunM.rotation.z = 0; gunM.rotation.x = rl * 0.6; axeM.position.set(0.15, 0.85, -0.82); axeM.rotation.set(-1.4, 0.5, 0); }
+  else { const rl = S.reload > 0 ? Math.sin(S.reload / S.gun.reload * Math.PI) : 0; h.armR.rotation.set(-0.78 + S.kick * 0.18, 0.4, 0); h.armL.rotation.set(-1.0 + rl * 0.6, -0.7, 0); hero.bend.armR.value.x = -0.95 - S.kick * 0.2; hero.bend.armL.value.x = -0.75 - rl * 0.5; gunM.visible = !trial || !!trial.gun; gunM.position.z = 0.55 - S.kick * (S.gun.rate < 5 ? 0.3 : 0.14); if (S.gun.id === 'minigun') gunM.rotation.z = S.kick > 0 ? clock * 30 % 6.283 * 0.02 : 0; else gunM.rotation.z = 0; gunM.rotation.x = rl * 0.6; axeM.position.set(0.15, 0.85, -0.82); axeM.rotation.set(-1.4, 0.5, 0); if (!gunM.visible) { axeM.position.set(-0.38, 1.05, 0.6); axeM.rotation.set(-0.5, 0.15, Math.PI); } }
   { const fwd = (S.vx * Math.sin(S.yaw) + S.vz * Math.cos(S.yaw)) / 6, str = (S.vx * Math.cos(S.yaw) - S.vz * Math.sin(S.yaw)) / 6, q = 1 - Math.exp(-dt * 10); S.tip = (S.tip || 0) + (fwd * 0.13 - (S.tip || 0)) * q; S.side = (S.side || 0) + (-str * 0.11 - (S.side || 0)) * q; // корпус наклоняется в сторону бега
     hero.top.rotation.order = 'YXZ'; hero.top.rotation.set(S.tip - S.kick * 0.05, S.yaw + twist + s * 0.07, S.side + Math.cos(S.phase) * Math.min(1, sp / 4) * 0.035); h.head.rotation.x = -S.tip * 0.6; } hero.top.position.y = Math.sin(clock * 3) * 0.015; h.head.rotation.y = -twist * 0.6;
   const lit = S.kick > 0.55 && sw < 0 && (!S.gun.shot || S.gun.shot === 'cannon'); muzzle.visible = false; { const fired = S.shots !== S.drawn && S.drawn !== undefined; S.drawn = S.shots; if (fired && !S.dead && !S.gun.wave) FX.shot(S.x + Math.sin(S.yaw) * 1.95 - Math.cos(S.yaw) * 0.12, S.z + Math.cos(S.yaw) * 1.95 + Math.sin(S.yaw) * 0.12, S.yaw, 0.75 + Math.min(0.9, S.gun.kick * 1.4), HUE[S.gun.shot] || (S.gun.shot ? 'air' : 'gun')); } muzzle.scale.set(rnd(0.6, 1), rnd(0.6, 1), rnd(1, 1.9)); boomLight = Math.max(0, boomLight - dt * 4); if (boomLight > 0) flash.intensity = 90 * boomLight * boomLight; else { flash.color.set('#ffc95a'); flash.intensity = lit ? 30 : 0; flash.position.set(S.x + Math.sin(S.yaw) * 2, 1.7, S.z + Math.cos(S.yaw) * 2); }
@@ -767,7 +772,7 @@ function drawSky() {
 }
 function drawWorld(dt) {
   drawSky();
-  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt); PARTY.tick(clock, { story: mode === 'intro', still: OPT().fx === 'low', clear: towerMat.opacity < 0.7, circle: mode === 'play' && !S.dead && !S.teach && QUESTS.wants('nyTree') });
+  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); if (trial?.look === 'night' && !idle()) { const q = groundY(S.x, S.z); spot.intensity = S.dead ? 0 : 190; spot.angle = 0.62; spot.penumbra = 0.7; spot.distance = 34; spot.position.set(S.x - Math.sin(S.yaw) * 2.5, q + 5, S.z - Math.cos(S.yaw) * 2.5); spot.target.position.set(S.x + Math.sin(S.yaw) * 7, q, S.z + Math.cos(S.yaw) * 7); FX.floor(S.x, S.z, 4.2, '#ffd9a0', 0.3); } // ночью светит фонарь героя { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt); PARTY.tick(clock, { story: mode === 'intro', still: OPT().fx === 'low', clear: towerMat.opacity < 0.7, circle: mode === 'play' && !S.dead && !S.teach && QUESTS.wants('nyTree') });
   const play = idle() ? 0 : 1; camK += (play - camK) * (1 - Math.exp(-dt * 3.2)); const e = camK * camK * (3 - 2 * camK); beams.children.forEach(b => b.material.opacity = (0.3 - e * 0.24) * (FX.on ? 1.6 : 1));
   const on = mode === 'play' && !touchMode, tx = on ? (pointer.x / innerWidth - 0.5) * 4.5 : Math.sin(S.yaw) * 1.2, tz = on ? (pointer.y / innerHeight - 0.5) * 3.5 : Math.cos(S.yaw) * 1.2, B = S.boss, gx = B ? clamp((B.x - S.x) * 0.4, -5, 5) : 0, gz = B ? clamp((B.z - S.z) * 0.4 - 1, -5, 2.5) : 0, q = 1 - Math.exp(-dt * 5); bossK += ((B ? 1 : 0) - bossK) * (1 - Math.exp(-dt * 2)); lx += (tx * (B ? 0.4 : 1) + gx - lx) * q * (B ? 0.6 : 1); lz += (tz * (B ? 0.4 : 1) + gz - lz) * q * (B ? 0.6 : 1); // в бою с боссом камера отъезжает и смещается к нему
   const w = 1 - Math.exp(-dt * 9); fx += (S.x - fx) * w; fz += (S.z - fz) * w;
@@ -792,7 +797,7 @@ set('hp', S.hp, (v, old) => { const e = $('hp'), k = `scaleX(${v / S.max})`; for
   set('so', S.coins, v => $('coins').innerHTML = COIN + num(v)); set('sc', S.score, v => $('score').textContent = num(v));
   const p = S.plan, all = p ? Object.keys(C.enemies).reduce((n, t) => n + p[t], 0) : 1, left = S.queue.length + S.foes.length;
   const boss = S.boss; set('bo', !!boss, v => $('mid').classList.toggle('boss', v)); set('bh', boss ? Math.ceil(boss.hp / boss.max * 200) / 2 : 100, v => { for (const q of $('bossBar').firstElementChild.children) q.style.transform = `translateX(${Math.max(0, v) - 100}%)`; }); set('br', !!boss?.rage, v => $('bossBar').classList.toggle('rage', v));
-  set('inf', boss ? boss.c.name : S.teach ? tr('Обучение') : tr('Волна {0}', Math.max(1, S.wave)), v => $('info').textContent = v); set('wb', S.teach ? Math.round(LESSONS.part * 100) : S.wave ? Math.round(clamp(left / all, 0, 1) * 100) : 100, v => $('waveBar').firstElementChild.firstElementChild.style.transform = `translateX(${v - 100}%)`);
+  set('inf', boss ? boss.c.name : S.teach ? tr('Обучение') : trial ? tr('Волна {0} из {1}', Math.max(1, S.wave), trial.waves.length) : tr('Волна {0}', Math.max(1, S.wave)), v => $('info').textContent = v); set('wb', S.teach ? Math.round(LESSONS.part * 100) : S.wave ? Math.round(clamp(left / all, 0, 1) * 100) : 100, v => $('waveBar').firstElementChild.firstElementChild.style.transform = `translateX(${v - 100}%)`);
   set('co', S.combo > 4 ? tr('Серия {0}', S.combo) : '', v => { const e = $('combo'); e.textContent = v; if (S.combo % 10 === 0) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } });
   if (touchMode) set('ax', S.axe > 0.05, v => $('tAxe').classList.toggle('wait', v));
   hurtA = +$('hurt').style.opacity || 0; if (hurtA) $('hurt').style.opacity = Math.max(0, hurtA - dt * 2);
@@ -867,9 +872,9 @@ function greet() { const t = new Date().toDateString(); if (!best || store.get('
 function fillDeals() {
   const w = nextGem(), can = w && rich(w), soon = `<small>${tr('Скоро')}</small>`;
   const deal = (to, id, pic, name, more) => `<button class="f bid" data-stand="${to}" data-id="${id}">${ico(pic)}<span>${name}${more}</span></button>`;
-  $('deals').innerHTML = deal('donate', 'magnet', 'dealMagnet', tr('Магнит'), soon) + (w ? deal('donate', w.id, 'dealGun', tr('Оружие'), `<small>${GEM}${num(w.gems)}</small>`).replace('</button>', can ? '<span class="new">!</span></button>' : '</button>') : '') + deal('gems', 'bucket', 'dealGems', tr('Алмазы'), soon);
+  $('deals').innerHTML = (best ? TRIAL.button() : '') + deal('donate', 'magnet', 'dealMagnet', tr('Магнит'), soon) + (w ? deal('donate', w.id, 'dealGun', tr('Оружие'), `<small>${GEM}${num(w.gems)}</small>`).replace('</button>', can ? '<span class="new">!</span></button>' : '</button>') : '') + deal('gems', 'bucket', 'dealGems', tr('Алмазы'), soon);
 }
-$('deals').onclick = e => { const b = e.target.closest('button'); if (!b) return; openArmory(); openStand(b.dataset.stand); showGun(b.dataset.id); showSel(); };
+$('deals').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'openTrial') { openTrial(); return; } openArmory(); openStand(b.dataset.stand); showGun(b.dataset.id); showSel(); };
 // ================= выбор карты =================
 function openAtlas() { mapNew = false; save(); fillAtlas(); setMode('atlas'); $('atlas').querySelector('.sel').scrollIntoView({ block: 'nearest', inline: 'center' }); }
 function fillAtlas() {
@@ -881,25 +886,40 @@ function pickMap(id) {
   if (!isOpen(id)) { SOUND.play('deny'); const e = $('cards').querySelector(`[data-id=${id}]`); if (e) { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); } return false; }
   if (id !== ground) { ground = id; store.set('mayak-map', id); buildMap(id); reset(); menuScene(); fx = MENU.x; fz = MENU.z; SOUND.play('ready'); labels(); fillAtlas(); $('cards').querySelector('.sel').focus({ preventScroll: true }); } return true;
 }
-function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('hud').hidden = idle() || m === 'over' || m === 'intro'; if (m !== 'intro') light(idle() || INTRO.saw('end')); $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
+function setMode(m) { mode = m; document.body.classList.toggle('play', m === 'play'); $('menu').hidden = m !== 'menu'; $('pause').hidden = m !== 'pause'; $('over').hidden = m !== 'over'; $('armory').hidden = m !== 'armory'; $('atlas').hidden = m !== 'atlas'; $('crew').hidden = m !== 'crew'; $('trial').hidden = m !== 'trial'; $('hud').hidden = idle() || m === 'over' || m === 'intro'; if (m !== 'intro') light(idle() || INTRO.saw('end')); $('touch').hidden = m !== 'play' || !touchMode; for (const k in keys) keys[k] = false; pointer.down = false; axeAsk = false; sticks[0] = sticks[1] = null; placeSticks(); }
 // Выход из боя через паузу: сначала предупреждение, что монеты боя пропадут. В обучении терять нечего, а погибшему герою бой засчитывается
 let leaving = null;
 function leave(go, again) {
   if (mode !== 'pause' || S.teach) { go(); return; } if (S.dead) { gameOver(); return; }
   leaving = go; $('leaveTitle').textContent = tr(again ? 'Начать бой заново?' : 'Выйти из боя?'); $('leaveGo').textContent = tr(again ? 'Всё равно начать' : 'Всё равно выйти');
-  $('leaveLoot').hidden = !S.loot; $('leaveLoot').innerHTML = COIN + tr('Пропадут монеты: {0}', num(S.loot)); $('leave').hidden = false; $('leaveStay').focus({ preventScroll: true });
+  $('leaveText').classList.toggle('trialText', !!trial); $('leaveLoot').hidden = !S.loot; $('leaveLoot').innerHTML = COIN + tr('Пропадут монеты: {0}', num(S.loot)); $('leave').hidden = false; $('leaveStay').focus({ preventScroll: true });
 }
 function closeLeave() { $('leave').hidden = true; leaving = null; }
-function toMenu() { S.loot = 0; save(); QUESTS.fresh(); buildMap(ground); reset(); menuScene(); labels(); setMode('menu'); }
+function toMenu() { setTrial(null); S.loot = 0; save(); QUESTS.fresh(); buildMap(ground); reset(); menuScene(); labels(); setMode('menu'); }
 // Сценка: 'start' (вступление), имя карты (плавание к ней) или 'end' (финал). В ней всегда Тихон, водяной пистолет и кухонный нож
-function tale(id, next, loot = 0) { SOUND.init(); SOUND.play('go'); LESSONS.hide(); buildMap(INTRO.map(id)); reset(); dropRigs(['captain']); rig('captain'); S.loot = loot; save(); wide(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(id, next); }
+function tale(id, next, loot = 0) { setTrial(null); SOUND.init(); SOUND.play('go'); LESSONS.hide(); buildMap(INTRO.map(id)); reset(); dropRigs(['captain']); rig('captain'); S.loot = loot; save(); wide(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(id, next); }
 // финал посреди боя: бой ждёт в стороне и потом продолжается с того же места
 let curtain = false;
 function finale() { const was = S, id = MAP.id; tale('end', () => { buildMap(id); S = was; dress(CREW.id); wield(edge); showInHands(S.gun.id); fx = S.x; fz = S.z; setMode('play'); }, was.loot); }
 function start() {
   if (INTRO.due) { tale('start', start); return; } if (INTRO.won) { tale('end', start); return; } if (!LESSONS.due && ground !== MAP_IDS[0] && !INTRO.saw(ground)) { tale(ground, start); return; }
-  SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); dropRigs(MAP.bosses || C.bossPlan.usual); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
+  setTrial(null); SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); dropRigs(MAP.bosses || C.bossPlan.usual); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
+// ---------- испытание дня ----------
+// Бой с условиями из trials (config.js): оружие дают, монеты не падают, рекорды, волны и карты не засчитываются. Экран и награда в trial.js
+function openTrial() { save(); setMode('trial'); TRIAL.open(); }
+function startTrial() {
+  const t = TRIAL.now(); if (TRIAL.done(t.day)) { toMenu(); openTrial(); return; }
+  SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); TRIAL.forget(); setTrial(t); buildMap(t.map, t.look); reset(); dropRigs(MAP.bosses); LESSONS.hide(); $('tAxe').firstElementChild.src = pics[t.blade]; fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur();
+}
+function trialWon() { // последняя волна отбита: награда сразу, экран чуть позже
+  S.won = true; S.rest = 2.6; S.safe = 1e9; TRIAL.win(trial); banner(tr('Испытание пройдено!')); SOUND.play('win'); buzz(200); for (let i = 0; i < 3; i++) burst(S.x, 2.4, S.z, ['#ffd24a', '#8fe6ff', '#ff8fb0'][i], 20, 7, 0.22);
+}
+function trialOver(won) {
+  if (!won) { const c = C.enemies[S.by] || C.bosses[S.by]; TRIAL.lose(Math.max(1, S.wave), S.by === 'rock' ? MAP.hint : c ? c.tip || c.hint : ''); }
+  toMenu(); openTrial(); QUESTS.fresh(); if (won) SOUND.play('record');
+}
 function gameOver() {
+  if (trial) { trialOver(false); return; }
   bank += S.loot; S.loot = 0; save(); const rec = S.score > best; if (rec) { best = S.score; store.set('mayak-best', best); } const t = Math.floor(S.time), place = LEADERS.add({ s: S.score, w: S.wave, k: S.kills, m: MAP.id, g: chosen });
   $('total').textContent = num(S.score); $('totalNote').textContent = rec ? tr('Новый рекорд!') : tr('Рекорд: {0}', best) + (place > 1 ? ' · ' + tr('этот бой на {0}-м месте', place) : ''); $('totalNote').classList.toggle('rec', rec);
   $('stats').innerHTML = [['flag', S.wave, 'волна'], ['skull', S.kills, 'врагов'], ['axe', S.axeKills, 'вблизи'], ['coin', S.coins, 'монет'], ...(S.bosses ? [['trophy', S.bosses, S.bosses === 1 ? 'босс' : S.bosses < 5 ? 'босса' : 'боссов']] : []), ['clock', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'), 'время']].map(([k, v, n], i) => `<div class="plaque" style="--i:${i}">${ico(k)}<small>${tr(n)}</small><b class="${String(v).length > (k === 'clock' ? 4 : 3) ? 'long' : ''}">${typeof v === 'number' ? num(v) : v}</b></div>`).join('');
@@ -921,6 +941,7 @@ const labels = () => { // главное меню: кошелёк, рекорд 
   $('heroes').innerHTML = `${ico('trophy')}<span>${tr('Рекорды')}<small>${tr('Лучшие бои')}</small></span>`;
   fillDeals();
 };
+TRIAL.init({ maps: () => MAP_IDS.filter(id => isOpen(id) && (id === MAP_IDS[0] || INTRO.saw(id))), step: () => QUESTS.step, gems: () => QUESTS.gemsLeft(), pics, purse: wallet, go: startTrial, leave() { TRIAL.forget(); labels(); setMode('menu'); }, pay(v, g) { bank += v; gems += QUESTS.takeGems(g); save(); } });
 document.body.classList.toggle('party', PARTY.on);
 function partyButton() { const b = $('openParty'); b.hidden = !PARTY.on; if (!PARTY.on) return; const n = QUESTS.partyReady; b.innerHTML = `${ico('fir')}<span>${tr('Новый год')}<small>${tr('до {0}', PARTY.until())}</small></span>${n ? `<span class="new">${n}</span>` : ''}`; }
 // задания: прогресс до их появления засчитывается сразу, без сообщений
@@ -944,9 +965,9 @@ function initLessons() {
 const toggleAuto = () => { SETTINGS.set({ auto: !OPT().auto }); banner(tr('Автоприцел'), tr(OPT().auto ? 'включён' : 'выключен')); };
 const click = (id, f) => { $(id).onclick = f; };
 // щелчок у кнопок, у которых нет своего звука
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.matches('#deal, #hire, .mate, #go, #go2, #go3, #start, #again, .ware, .place, .pay')) return; SOUND.play(b.matches('.closeBtn, #leaveGo, #quit2') ? 'back' : 'click'); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.matches('#deal, #hire, .mate, #go, #go2, #go3, #start, #again, #trialGo, .ware, .place, .pay')) return; SOUND.play(b.matches('.closeBtn, #leaveGo, #quit2') ? 'back' : 'click'); }, true);
 for (const b of $('stands').children) b.onclick = () => openStand(b.dataset.stand);
-click('who', openCrew); click('guns', openArmory); click('maps', openAtlas); click('shut', () => { labels(); setMode('menu'); }); click('deal', () => { const w = C.weapons[seenGun]; if (w?.donate && !mine(seenGun) && !rich(w)) { openStand('gems'); SOUND.play('click'); return; } const had = mine(seenGun), e = $('goods').querySelector('.sel'); if (take(seenGun) && !had) { e.classList.add('bought'); buzz(40); } }); click('guns2', () => { toMenu(); openArmory(); }); click('maps2', () => { toMenu(); openAtlas(); }); click('back', () => { labels(); setMode('menu'); }); click('resume', () => setMode('play')); click('quit', () => leave(toMenu)); click('restart', () => leave(start, true)); click('leaveStay', () => { closeLeave(); setMode('play'); }); click('leaveGo', () => { const go = leaving; closeLeave(); go?.(); }); click('quit2', toMenu);
+click('who', openCrew); click('guns', openArmory); click('maps', openAtlas); click('shut', () => { labels(); setMode('menu'); }); click('deal', () => { const w = C.weapons[seenGun]; if (w?.donate && !mine(seenGun) && !rich(w)) { openStand('gems'); SOUND.play('click'); return; } const had = mine(seenGun), e = $('goods').querySelector('.sel'); if (take(seenGun) && !had) { e.classList.add('bought'); buzz(40); } }); click('guns2', () => { toMenu(); openArmory(); }); click('maps2', () => { toMenu(); openAtlas(); }); click('back', () => { labels(); setMode('menu'); }); click('resume', () => setMode('play')); click('quit', () => leave(toMenu)); click('restart', () => leave(trial ? startTrial : start, true)); click('leaveStay', () => { closeLeave(); setMode('play'); }); click('leaveGo', () => { const go = leaving; closeLeave(); go?.(); }); click('quit2', toMenu);
 for (const k of ['go', 'go2', 'go3', 'start', 'again']) click(k, start);
 $('tPause').addEventListener('pointerdown', () => setMode('pause'));
 document.querySelectorAll('.openQuests').forEach(b => b.onclick = () => QUESTS.open(() => b.focus({ preventScroll: true })));
@@ -973,6 +994,7 @@ addEventListener('keydown', e => {
   else if (mode === 'armory' && e.code === 'Escape') $('back').click();
   else if (mode === 'atlas' && e.code === 'Escape') $('shut').click();
   else if (mode === 'crew' && e.code === 'Escape') $('dismiss').click();
+  else if (mode === 'trial' && e.code === 'Escape') $('trial').querySelector('.closeBtn').click();
   else if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) setMode('play');
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1071,5 +1093,5 @@ function loop(t) {
 }
 requestAnimationFrame(loop);
 // Для проверки из консоли: GAME.state, GAME.spawn('brute')
-window.GAME = { tale, rig, MOVES, draw1: draw, get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, equip, callBox, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+window.GAME = { tale, rig, MOVES, draw1: draw, get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, startTrial, equip, callBox, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
 }

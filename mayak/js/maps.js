@@ -301,5 +301,10 @@ const MAPS = (() => {
       mark: { x: -7, z: -29, geo: blackTower, hot: blackHot, lamp: 9.9, dark: true, blocks: [[0, 0, 3.2]] },
       props: [...scatter(67, 40, [], [[['deadFir'], 20, 6, 0.9, 1.3], [['grave'], 14, 4.5, 0.9, 1.15], [['wreck'], 5, 8.5, 1, 1.15], [['spikes'], 9, 5.5], [['burnt'], 5, 5.5]]), ['boat', 40, -18, 0.6, 1.2]],
     },
+  },
+  // другой вид любой карты для испытания дня (look в trials)
+  LOOKS: {
+    night: { night: true, sky: '#0a0f1e', fog: [24, 44], hemi: ['#6f86c0', '#2a2c40', 0.34], sun: ['#8fa8e8', 0.22], water: '#0b1526', foam: '#3f5378' },
+    frozen: { paint(c, x, z, k) { if (k > 0.95) c.copy(C.iceD); else c.copy(C.ice).lerp(C.snow2, noise(x, z) * 0.8); }, dirt: '#e4f3fa', weather: 'snow', tuft: { geo: shard, n: 260, colors: ['#e9f6fc', '#cfe8f4', '#b4d9ea', '#ffffff'] } },
   }, barrel, cannon, pad, vent, poolHot, poolRim };
 })();

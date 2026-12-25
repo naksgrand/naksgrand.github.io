@@ -115,6 +115,6 @@ const QUESTS = (() => {
   LANG.onChange(() => badges());
   return {
     init(o) { game = { ...game, ...o }; fresh(); badges(); }, add: (k, n = 1) => count(k, n), best: (k, v, quiet) => { if (quiet || v > 0) count(k, v, true, quiet); },
-    save, say, fresh() { fresh(); badges(); }, open, close, claim, swap, get isOpen() { return !$('quests').hidden; }, get data() { return d; }, get ready() { return ready(); }, get partyReady() { return partyReady(); }, wants: k => !!d.party && d.party.list.some(t => t.k === k && !done(t)),
+    save, say, fresh() { fresh(); badges(); }, open, close, claim, swap, get isOpen() { return !$('quests').hidden; }, get data() { return d; }, get ready() { return ready(); }, get partyReady() { return partyReady(); }, get step() { return step(); }, gemsLeft, takeGems(n) { n = takeGems(n); save(); return n; }, wants: k => !!d.party && d.party.list.some(t => t.k === k && !done(t)),
   };
 })();

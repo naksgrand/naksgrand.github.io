@@ -255,9 +255,44 @@ const CONFIG = {
       nyBoss: { text: 'Победите в праздники {n|босса|боссов}', pic: 'bells', goals: [1, 2, 3, 4, 6], pay: 2 },
     },
   },
+  // Испытание дня (js/trial.js): каждый день следующее из списка, first: день, когда выпало первое. Оружие на бой дают, поэтому условия равны и у новичка, и у богатого игрока; монеты с зомби не падают, вся награда за победу.
+  // coins и chest: монеты за победу и за каждую седьмую победу, по ступеням из quests.steps; gems: алмазы за победу, входят в общий дневной предел gemsDay
+  // list: gun (нет = стрелять нельзя) и blade: что дают; waves: кто приходит в каждой волне (boss: 0..3, место босса на этой карте); alive: сколько врагов сразу на поле; every: пауза между появлениями, сек
+  // hp: во сколько раз крепче зомби (по волнам не растёт); speed: во сколько раз они быстрее; life: сколько здоровья у героя; hearts: false = сердечек нет; pop: каждый зомби взрывается; ice: скользко везде; look: своё освещение из LOOKS (maps.js); calm: не на картах с камнями, гейзерами и молниями
+  trials: {
+    first: '2026-12-25', coins: [50, 90, 120, 150, 180], chest: [150, 250, 350, 450, 550], gems: 1, week: 7,
+    list: {
+      blades: { name: 'Без единого выстрела', text: 'Стрелять нельзя, только холодное оружие.', blade: 'saber', alive: 30, every: 0.3,
+        waves: [{ walker: 20 }, { walker: 24, runner: 6 }, { walker: 26, runner: 12 }, { walker: 26, runner: 12, piglet: 3 }, { walker: 30, runner: 16, piglet: 5 }] },
+      runners: { name: 'Нашествие шустриков', text: 'Приходят одни шустрики, зато толпами.', gun: 'minismg', blade: 'cleaver', alive: 70, every: 0.09, hp: 1.7,
+        waves: [{ runner: 36 }, { runner: 54 }, { runner: 74 }, { runner: 96 }, { runner: 120 }] },
+      glass: { name: 'Хрустальное сердце', text: 'Один удар, и вы проиграли.', gun: 'pistol', blade: 'hook', alive: 45, every: 0.2, hp: 1.5, life: 1, hearts: false, calm: true,
+        waves: [{ walker: 26 }, { walker: 34, runner: 8 }, { walker: 40, runner: 16 }, { walker: 46, runner: 24, piglet: 2 }] },
+      pop: { name: 'Гремучие зомби', text: 'Каждый побеждённый зомби взрывается. Не стойте рядом.', gun: 'rifle', blade: 'hook', alive: 60, every: 0.13, hp: 1.4, pop: { time: 0.7, radius: 2.1, damage: 20, foeDamage: 2 },
+        waves: [{ walker: 32 }, { walker: 42, runner: 10 }, { walker: 50, runner: 18, piglet: 2 }, { walker: 58, runner: 24, piglet: 4 }, { walker: 66, runner: 30, piglet: 6, brute: 1 }] },
+      bosses: { name: 'Три босса', text: 'Волн с толпой нет: три босса, один за другим.', gun: 'heavy', blade: 'axe', alive: 12, every: 0.8, calm: true,
+        waves: [{ boss: 0, walker: 8 }, { boss: 1, walker: 10 }, { boss: 2, walker: 12 }] },
+      herd: { name: 'Стадо боровов', text: 'Только боровы и подсвинки. Уходите вбок от рывка.', gun: 'heavy', blade: 'katana', alive: 24, every: 0.35, hp: 1.6,
+        waves: [{ piglet: 9 }, { piglet: 11, brute: 3 }, { piglet: 15, brute: 5 }, { piglet: 18, brute: 7 }, { piglet: 22, brute: 10 }] },
+      night: { name: 'Ночная вахта', text: 'Темно, видно только в луче фонаря.', gun: 'flame', blade: 'machete', alive: 100, every: 0.08, hp: 2.4, look: 'night',
+        waves: [{ walker: 40 }, { walker: 54, runner: 20 }, { walker: 64, runner: 30, bomber: 4 }, { walker: 74, runner: 40, bomber: 6, piglet: 6 }, { walker: 84, runner: 50, bomber: 8, piglet: 8, brute: 3 }] },
+      ice: { name: 'Всё во льду', text: 'Вся земля замёрзла: вас заносит на каждом шагу.', gun: 'minismg', blade: 'hook', alive: 70, every: 0.1, hp: 1.6, look: 'frozen', ice: true,
+        waves: [{ walker: 34 }, { walker: 44, runner: 14 }, { walker: 54, runner: 22, piglet: 2 }, { walker: 62, runner: 30, piglet: 5 }, { walker: 70, runner: 38, piglet: 8 }] },
+      crowd: { name: 'Несметная толпа', text: 'Зомби слабые, но их очень много.', gun: 'minigun', blade: 'scythe', alive: 150, every: 0.03, hp: 3,
+        waves: [{ walker: 110 }, { walker: 150, runner: 20 }, { walker: 180, runner: 50 }, { walker: 200, runner: 80, bomber: 4 }, { walker: 230, runner: 110, bomber: 8 }] },
+      spit: { name: 'Ядовитый дождь', text: 'Плевуны и водолазы. Ревун сбивает плевки на лету.', gun: 'horn', blade: 'axe', alive: 24, every: 0.4,
+        waves: [{ spitter: 8 }, { spitter: 10, diver: 3 }, { spitter: 14, diver: 5 }, { spitter: 17, diver: 8 }, { spitter: 20, diver: 10 }] },
+      bombers: { name: 'Осторожно, взрывуны', text: 'Одни взрывуны. Удар вблизи убирает их без взрыва.', gun: 'revolver', blade: 'saber', alive: 14, every: 0.3,
+        waves: [{ bomber: 12 }, { bomber: 20 }, { bomber: 28 }, { bomber: 38 }, { bomber: 50 }] },
+      rush: { name: 'Быстрая перемотка', text: 'Все зомби бегают в полтора раза быстрее.', gun: 'frost', blade: 'machete', alive: 90, every: 0.09, hp: 1.9, speed: 1.5,
+        waves: [{ walker: 40 }, { walker: 52, runner: 14 }, { walker: 62, runner: 22, piglet: 4 }, { walker: 72, runner: 30, piglet: 7 }, { walker: 82, runner: 38, piglet: 9, brute: 2 }] },
+    },
+  },
   // Почта: письма игрокам, новые сверху. id не менять: по нему игра помнит, что прочитано и забрано.
   // news и fixed: что нового и что исправили; gems: подарок алмазами (0 = без подарка), until: последний день, когда его можно забрать.
   letters: [
+    { id: '2026-12-25-trial', date: '2026-12-25', title: 'Испытание дня', text: 'Каждый день вас ждёт новый бой со своим условием. Кнопка в главном меню.', gems: 0,
+      news: ['Двенадцать разных испытаний: ночь, лёд, три босса подряд, бой без единого выстрела и другие.', 'Оружие на бой дают всем одинаковое, а попыток сколько угодно.', 'За победу монеты и алмаз, за каждую седьмую ещё и сундук с монетами.'], fixed: [] },
     { id: '2026-12-25-guns', date: '2026-12-25', title: 'Оружие: вторая проверка', text: 'Мы ещё раз проверили всё оружие, теперь и на новых боссах.', gems: 0,
       news: ['Сигналка, Дисковый ПП, Дробовик, Морозильник и Пожарный топор стали сильнее.', 'Огнемёт, Ракетница, Молниемёт, Воронка и Ревун больнее бьют боссов.'],
       fixed: ['Снайперка и Гарпун больше не бьют боссов сильнее, чем дорогое оружие.', 'Штормовая пушка побеждает боссов не так быстро.'] },

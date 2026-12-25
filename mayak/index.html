@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=842dcec73e">
+<link rel="stylesheet" href="css/fonts-lang.css?v=96b568c868">
 <link rel="stylesheet" href="css/ui.css?v=d049ce7c1a">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/leaders.css?v=7ca2df61ea">
 <link rel="stylesheet" href="css/lang.css?v=19a89fff10">
 <link rel="stylesheet" href="css/intro.css?v=916c732f97">
+<link rel="stylesheet" href="css/trial.css?v=87cc7a5a49">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Маяк">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6339699709">
@@ -83,6 +84,15 @@
   </div>
 </section>
 
+<section class="screen dim" id="trial" hidden>
+  <div class="bar"><h2>Испытание дня</h2><div id="trialPurse" class="f chip"></div><button class="f sq closeBtn" aria-label="В меню"><i data-icon="close"></i></button></div>
+  <div id="trialBox">
+    <div id="trialPic"></div>
+    <div id="trialInfo"><h3 id="trialName"></h3><p id="trialRule"></p><ul id="trialFacts"></ul></div>
+    <div id="trialPay"><div id="trialSay" role="status"></div><div id="trialWeek"></div><button id="trialGo" class="f gold go mid"></button></div>
+  </div>
+</section>
+
 <section class="screen dim center" id="pause" hidden>
   <h2>Пауза</h2>
   <button id="resume" class="f gold go mid">Продолжить</button>
@@ -92,7 +102,7 @@
 <section class="screen center" id="leave" role="alertdialog" aria-labelledby="leaveTitle" aria-describedby="leaveText" hidden>
   <div class="panel">
     <h2 id="leaveTitle"></h2>
-    <div id="leaveText"><p>Прогресс этого боя не сохранится. Монеты засчитаются, только если доиграть до гибели героя.</p><p id="leaveLoot"></p><small>Успехи в заданиях и открытые карты останутся.</small></div>
+    <div id="leaveText"><p>Прогресс этого боя не сохранится. Монеты засчитаются, только если доиграть до гибели героя.</p><p id="leaveLoot"></p><p class="ofTrial">Испытание придётся начать сначала. Попыток сколько угодно.</p><small>Успехи в заданиях и открытые карты останутся.</small></div>
     <div class="row"><button id="leaveStay" class="f gold">Остаться в бою</button><button id="leaveGo" class="f red"></button></div>
   </div>
 </section>
@@ -146,9 +156,9 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=94ad66a15f"></script>
+<script src="js/config.js?v=d6c28e1b7f"></script>
 <script src="js/party.js?v=6ba2483e95"></script>
-<script src="js/words.js?v=1fbb12ce33"></script>
+<script src="js/words.js?v=006a881f85"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=8e40fa1d23"></script>
@@ -159,29 +169,30 @@
 <script src="js/bosses-1.js?v=da3c85db1f"></script>
 <script src="js/bosses-2.js?v=460c661414"></script>
 <script src="js/bosses-3.js?v=a3ceb608de"></script>
-<script src="js/maps.js?v=0311bae197"></script>
+<script src="js/maps.js?v=1510c48342"></script>
 <script src="js/map-pics.js?v=81268e54b3"></script>
 <script src="js/synth.js?v=1e65d9dc4c"></script>
 <script src="js/sfx.js?v=358c5d8dbf"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=dfab622e43"></script>
-<script src="js/icon-pics.js?v=57796bee9e"></script>
+<script src="js/icon-pics.js?v=ed354c27c4"></script>
 <script src="js/icons.js?v=4cbfe90372"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
 <script src="js/settings.js?v=d2a115e0a3"></script>
 <script src="js/hero-pics.js?v=224310df85"></script>
 <script src="js/pack-pics.js?v=bd1caa28bb"></script>
 <script src="js/crew.js?v=f8041943eb"></script>
-<script src="js/quests.js?v=d582d8abff"></script>
+<script src="js/quests.js?v=bd41f57142"></script>
 <script src="js/promo.js?v=4d717fecee"></script>
 <script src="js/mail.js?v=0e5a42da4b"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
+<script src="js/trial.js?v=af9c9ba32f"></script>
 <script src="js/lessons.js?v=2e7f9706f3"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=ef41433634"></script>
 <script src="js/intro.js?v=9a891d303a"></script>
 <script src="js/tales.js?v=a536ae3d4f"></script>
-<script src="js/game.js?v=6e1ea7b29b"></script>
+<script src="js/game.js?v=bec70672b7"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
