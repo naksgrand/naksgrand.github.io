@@ -290,12 +290,12 @@ function hit(f, dmg, dx, dz, power, byAxe) {
 function kill(f, dx, dz, power) { if (f.fake) { burst(f.x, 1.6, f.z, '#a98af0', 26, 7, 0.3); SOUND.play('splat', { at: f }); return; } /* двойник босса рассеивается */ gore(f, dx, dz, power);
   S.kills++; S.combo++; S.comboT = 2.2; QUESTS.add('kills'); QUESTS.add(f.c.boss ? 'boss' : f.type); QUESTS.best('combo', S.combo); S.score += Math.round(f.c.points * (1 + Math.min(S.combo, 50) / 10)); SOUND.kill(f); if (PARTY.on && !S.teach) festive(f); if (f.c.boss) { bossDown(f); return; } if (!f.free) dropCoins(f, dx, dz);
   if (f.c.big) { shake = Math.max(shake, 0.6); stop = 0.07; }
-  if ((f.c.big || (S.hp < S.max && rnd() < C.heartChance)) && S.hearts.length < 5 && Math.hypot(f.x, f.z) < R * 0.9) { const h = { x: f.x, z: f.z, t: 14 }; solid(h, 0.4); S.hearts.push(h); }
+  if ((f.c.big || (S.hp < S.max && rnd() < C.heartChance)) && S.hearts.length < 5 && Math.hypot(f.x, f.z) < R * 0.9) dropHeart(f.x, f.z, 14);
 }
 // новогоднее событие: задания и ёлочные шары. Шары падают, только пока их просит задание
 function festive(f) {
   if (f.c.boss) { QUESTS.add('nyBoss'); return; } if (PARTY.near(f.x, f.z)) QUESTS.add('nyTree'); if (!PARTY.warm(f.type)) return; QUESTS.add('nyHat');
-  const p = C.party.toy; if (rnd() < p.chance && S.toys.length < p.most && QUESTS.wants('nyToy') && Math.hypot(f.x, f.z) < R * 0.9) { const w = { x: f.x + rnd(-0.6, 0.6), z: f.z + rnd(-0.6, 0.6), t: p.life }; solid(w, 0.45); S.toys.push(w); }
+  const p = C.party.toy; if (rnd() < p.chance && S.toys.length < p.most && QUESTS.wants('nyToy') && Math.hypot(f.x, f.z) < R * 0.9) S.toys.push(reachable({ x: f.x + rnd(-0.6, 0.6), z: f.z + rnd(-0.6, 0.6), t: p.life }));
 }
 function gore(f, dx, dz, power) { // кровь, пятно и разлетающиеся части
   const big = f.c.big, col = MODELS.goo; burst(f.x, big ? 1.5 : 0.9, f.z, col, big ? 40 : 9, big ? 8 : 5, big ? 0.3 : 0.18); FX.mist(f.x, big ? 1.4 : 0.8, f.z, '#b0141a', big ? 9 : 3, big ? 1.9 : 1);
@@ -316,7 +316,7 @@ function money(dt) { // монеты: выпрыгивают и лежат, по
     w.t += dt; const dx = S.x - w.x, dz = S.z - w.z, d = Math.hypot(dx, dz) || 0.01; w.pull = !S.dead && (w.pull || (w.t > 0.4 && d < Math.max(C.coins.pick, C.coins.magnet)));
     if (w.pull) { w.sp = Math.min(70, w.sp + 45 * dt); const m = w.sp * dt; if (d < m + 0.7) { gain(w.v); S.chain++; S.chainT = 0.6; SOUND.coin(S.chain); burst(S.x, 1.3, S.z, '#ffdc62', 1, 2.5, 0.1); return false; } w.x += dx / d * m; w.z += dz / d * m; w.y += (1.1 - w.y) * Math.min(1, dt * 8); }
     else { const g = Math.max(groundY(w.x, w.z), -0.5) + 0.5; w.vy -= 18 * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; if (w.y < g) { w.y = g; w.vy = 0; const q = Math.exp(-dt * 7); w.vx *= q; w.vz *= q; }
-      const lim = shore(Math.atan2(w.z, w.x)) * 0.92, l = Math.hypot(w.x, w.z); if (l > lim) { const q = 1 - (1 - lim / l) * Math.min(1, dt * 6); w.x *= q; w.z *= q; } solid(w, 0.35); } // монета не остаётся в воде и под камнем
+      const lim = shore(Math.atan2(w.z, w.x)) * 0.92, l = Math.hypot(w.x, w.z); if (l > lim) { const q = 1 - (1 - lim / l) * Math.min(1, dt * 6); w.x *= q; w.z *= q; } solid(w, 0.35); if (!w.lies && w.t > 1.5 && Math.abs(w.vx) + Math.abs(w.vz) < 0.4 && l <= lim * 1.02) { w.lies = true; reachable(w); } } // монета не остаётся в воде и под камнем
     return true;
   });
 }
@@ -334,7 +334,7 @@ function bossDown(f) {
   const c = f.c; S.boss = null; S.bosses++; S.marks = []; S.lanes = []; S.orbs = []; S.todo = []; S.queue = []; S.rout = true; BRAWL.clean(); // остальные зомби гибнут вместе с боссом
   for (let i = 0; i < 4; i++) S.blasts.push({ x: f.x + rnd(-1.5, 1.5), z: f.z + rnd(-1.5, 1.5), r: rnd(2.5, 4.5), t: -i * 0.08 });
   const n = 26, pay = Math.round(c.coins * rise('coins')); for (let i = 0; i < n; i++) { const a = rnd(6.283), p = rnd(3, 11); S.money.push({ x: f.x, y: 2, z: f.z, vx: Math.cos(a) * p, vy: rnd(6, 11), vz: Math.sin(a) * p, v: Math.floor(pay / n) + (i < pay % n ? 1 : 0), t: 0, sp: 0, pull: false, w: rnd(6) }); }
-  for (const s of [-1, 1]) S.hearts.push({ x: f.x + s * 1.6, z: f.z, t: 20 });
+  for (const s of [-1, 1]) dropHeart(f.x + s * 1.6, f.z, 20);
   shake = 1.1; stop = 0.3; SOUND.play('boom'); SOUND.play('win'); buzz(200); banner(tr('Победа!'), tr(c.she ? '{0} повержена' : '{0} повержен', c.name));
   if (f.type === 'captain' && MAP.id === MAP_IDS.at(-1)) S.final = INTRO.win(); // Спрут побеждён у Чёрного маяка: когда монеты собраны, идёт финал
   if (!beaten.has(f.type)) { beaten.add(f.type); store.set('mayak-bosses', [...beaten].join(',')); QUESTS.best('kinds', beaten.size); }
@@ -362,12 +362,12 @@ const MOVES = {
 };
 function bossMind(f, dt, d, toHero) { // возвращает [скорость, куда идти]
   const c = f.c; if (!f.fake && !f.rage && f.hp < f.max * C.bossPlan.rage) { f.rage = true; SOUND.roar(f); shake = 0.6; burst(f.x, 3, f.z, '#ff3b2a', 24, 7, 0.25);
-    for (let i = 0; i < C.bossPlan.rageHearts; i++) { const a = toHero + 3.14 + rnd(-0.8, 0.8), h = { x: f.x + Math.sin(a) * 3, z: f.z + Math.cos(a) * 3, t: 14 }, q = Math.hypot(h.x, h.z) / (R * 0.85); if (q > 1) { h.x /= q; h.z /= q; } solid(h, 0.4); S.hearts.push(h); } }
+    for (let i = 0; i < C.bossPlan.rageHearts; i++) { const a = toHero + 3.14 + rnd(-0.8, 0.8); dropHeart(f.x + Math.sin(a) * 3, f.z + Math.cos(a) * 3, 14); } }
   const quick = f.rage ? 1.25 : 1, m = f.move && MOVES[f.move];
   if (f.state === 'go') {
     if (f.t < 0 && f.born > 1.8 && d < 20) { const can = (f.moves || c.moves).filter((k, i, all) => (k !== f.last || all.length < 2) && d < (MOVES[k].max || 99)), k = can[Math.floor(rnd(can.length))];
       if (k) { f.move = f.last = k; f.state = 'wind'; f.windT = f.t = MOVES[k].wind; f.a = toHero; f.again = (f.rage ? MOVES[k].rage : MOVES[k].again) || 0; MOVES[k].begin?.(f, f.t); return [0, toHero]; } }
-    let want = toHero; if (d < c.near) want += Math.PI; else if (d < c.far) want += f.side * 1.4; if (Math.hypot(f.x, f.z) > R * 0.85 && d < c.far) want = Math.atan2(-f.x, -f.z) + f.side * 0.6;
+    let want = toHero; if (d < c.near) want += Math.PI; else if (d < c.far) want += f.side * 1.4; if (Math.hypot(f.x, f.z) > shore(Math.atan2(f.z, f.x)) * 0.85 && d < c.far) want = Math.atan2(-f.x, -f.z) + f.side * 0.6;
     return [c.speed * quick * (f.born < 1.6 ? 0 : 1), want]; }
   if (f.state === 'wind') { if (f.t < 0) { f.state = 'act'; f.t = m.act; m.go?.(f); } return [0, m.lock ? f.a : toHero]; }
   if (f.state === 'act' || f.state === 'charge') { const sp = m.run?.(f, d, dt) || 0; if (f.t < 0) { m.end?.(f); if (f.again-- > 0) { f.state = 'wind'; f.windT = f.t = m.wind * 0.65; f.a = toHero; m.begin?.(f, f.t); return [0, toHero]; } /* приём повторяется сразу */ f.state = m.open ? 'stun' : 'go'; f.t = m.open || c.pause / quick; f.move = ''; if (rnd() < 0.5) f.side *= -1; } return [sp, m.lock || m.free ? f.a : toHero]; }
@@ -419,7 +419,7 @@ function hornWave(G) {
 function callBox(id) {
   const A = C.airdrop, me = IDS.indexOf(S.own), up = IDS.slice(me + A.stepMin, me + A.stepMax + 1), better = (up.length > 1 ? up : IDS.slice(me + 1)).filter(k => k !== S.gun.id), pool = better.length ? better : [S.own]; // сильнее ничего нет: в ящике своё оружие с двойным уроном
   let x = S.x, z = S.z;
-  for (let i = 0; i < 40; i++) { const a = rnd(6.283), d = rnd(A.distMin, A.distMax); x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.75; if (Math.hypot(x, z) < R * 0.86 && obstacles.every(o => Math.hypot(o.x - x, o.z - z) > o.r + 1.4)) break; x = S.x; z = S.z; }
+  for (let i = 0; i < 40; i++) { const a = rnd(6.283), d = rnd(A.distMin, A.distMax); x = S.x + Math.sin(a) * d; z = S.z + Math.cos(a) * d * 0.75; if (Math.hypot(x, z) < shore(Math.atan2(z, x)) * 0.86 && obstacles.every(o => Math.hypot(o.x - x, o.z - z) > o.r + 1.4)) break; x = S.x; z = S.z; }
   S.box = { x, z, id: id || pool[Math.floor(rnd(pool.length))], t: 0, land: false }; banner(tr('Летит ящик с оружием'), tr('Подбегите к жёлтому кругу')); SOUND.play('crate');
 }
 function boxStep(dt) {
@@ -442,6 +442,14 @@ function hurt(x, z, dmg, by) { // by: кто ударил, для совета �
   for (const f of S.foes) { const q = Math.hypot(f.x - S.x, f.z - S.z); if (q < 3.5) { f.kx += (f.x - S.x) / (q || 1) * 9 * f.c.push; f.kz += (f.z - S.z) / (q || 1) * 9 * f.c.push; } }
   if (S.hp <= 0) { S.dead = 0.001; SOUND.play('fallen'); hero.g.visible = false; for (const k of JOINTS) burst(S.x, 1.2, S.z, H.color, 5, 6, 0.25); }
 }
+// ближайшее к p место, куда герой точно может подойти: не за берегом и не внутри препятствия. Для всего, что надо подобрать
+function reachable(p) {
+  const r = C.hero.radius + 0.05, free = (x, z) => Math.hypot(x, z) < shore(Math.atan2(z, x)) * 0.93 && !obstacles.some(b => Math.hypot(b.x - x, b.z - z) < b.r + r);
+  if (free(p.x, p.z)) return p;
+  for (let d = 0.4; d < 12; d += 0.4) for (let i = 0, a = Math.atan2(-p.x, -p.z); i < 16; i++) { const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.3927, x = p.x + Math.sin(q) * d, z = p.z + Math.cos(q) * d; if (free(x, z)) { p.x = x; p.z = z; return p; } }
+  return p;
+}
+const dropHeart = (x, z, t) => S.hearts.push(reachable({ x, z, t }));
 function solid(o, r, list = obstacles) { // выталкивание из препятствий
   for (const b of list) { const dx = o.x - b.x, dz = o.z - b.z, m = b.r + r, d2 = dx * dx + dz * dz; if (d2 < m * m && d2 > 1e-6) { const d = Math.sqrt(d2); o.x = b.x + dx / d * m; o.z = b.z + dz / d * m; if (o.side) { o.x += -dz / d * o.side * 0.045; o.z += dx / d * o.side * 0.045; } } }
 }
@@ -589,7 +597,7 @@ function foes(dt) {
     if (live && d < c.reach && f.born > 0.7 && f.state !== 'stun' && !f.gone && !f.air) { if (f.hitT < -0.18) f.hitT = 0.3; else if (f.hitT < 0 || f.state === 'charge') hurt(f.x, f.z, c.damage, f.type); }
   }
   for (let i = 0; i < F.length; i++) { const a = F[i]; for (let j = i + 1; j < F.length; j++) { const b = F[j], dx = b.x - a.x; if (dx > 3.1 || dx < -3.1 || a.gone || b.gone) continue; const dz = b.z - a.z, m = a.c.radius + b.c.radius, d2 = dx * dx + dz * dz; if (d2 < m * m && d2 > 1e-6) { const d = Math.sqrt(d2), p = (m - d) * 0.5, wa = b.c.mass / (a.c.mass + b.c.mass); a.x -= dx / d * p * wa * 1.2; a.z -= dz / d * p * wa * 1.2; b.x += dx / d * p * (1 - wa) * 1.2; b.z += dz / d * p * (1 - wa) * 1.2; } } if (a.gone || a.air) {} else if (a.c.boss) solid(a, a.c.radius, walls); else if (a.ghost <= 0) solid(a, a.c.radius * 0.8);
-    const lim = shore(Math.atan2(a.z, a.x)) + 1.2, r = Math.hypot(a.x, a.z); if (r > lim) { a.x *= lim / r; a.z *= lim / r; } }
+    const edge = shore(Math.atan2(a.z, a.x)), lim = a.c.boss ? edge * 0.9 : edge + 1.2, r = Math.hypot(a.x, a.z); /* зомби выходят из воды, а босс с карты не выпрыгивает */ if (r > lim) { a.x *= lim / r; a.z *= lim / r; } }
   S.foes = F.filter(f => f.hp > 0);
 }
 
