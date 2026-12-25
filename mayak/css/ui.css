@@ -79,11 +79,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 #bossBar.rage b{background:linear-gradient(#ff7a4a 50%,#e2301c 50%)}
 #mid.boss{width:clamp(200px,34vw,420px)}
 #mid.boss #waveBar{display:none}#mid.boss #bossBar{display:block}
-#right{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:right}
+#right{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:right;min-width:0}
+#right>div{display:flex;flex-direction:column;align-items:flex-end;min-width:0;white-space:nowrap}
+#score.long{font-size:clamp(17px,2.6vw,30px)} /* шесть цифр и больше: не заходит на кнопку паузы */
+@media(orientation:portrait) and (max-width:700px){#score.long{font-size:14px}}
 #score{font-size:26px;font-variant-numeric:tabular-nums}
 #coins{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:19px;margin-top:3px;color:#ffd75e;font-variant-numeric:tabular-nums}
 #coins .ico{width:20px;height:20px}
-#tPause{pointer-events:auto;--c:9px}
+#tPause{pointer-events:auto;flex:none;--c:9px}
 #tPause i{width:22px;height:22px}
 #combo{font-size:24px;color:var(--coat);margin-top:6px;white-space:nowrap}
 #combo.pop{animation:pop .18s}

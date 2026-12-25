@@ -766,7 +766,7 @@ const clouds = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBa
 { const g = clouds.geometry, p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, v = 0.8 + 0.2 * y - 0.08 * x; for (let k = 0; k < 3; k++) c.set([v, v, v * 1.01], (i + k) * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); }
 function drawSky() {
   const on = idle() || camK < 0.35; clouds.visible = on && !MAP.deep; if (!on) { scene.background = skyPlain; return; }
-  if (skyFor !== MAP.id) { skyFor = MAP.id; const c = document.createElement('canvas'), x = c.getContext('2d'), base = new T.Color(MAP.sky), mix = (to, k) => '#' + base.clone().lerp(new T.Color(to), k).getHexString(); c.width = 2; c.height = 256; const g = x.createLinearGradient(0, 0, 0, 256);
+  if (skyFor !== MAP.id + MAP.skin) { skyFor = MAP.id + MAP.skin; const c = document.createElement('canvas'), x = c.getContext('2d'), base = new T.Color(MAP.sky), mix = (to, k) => '#' + base.clone().lerp(new T.Color(to), k).getHexString(); c.width = 2; c.height = 256; const g = x.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0, mix('#0d2e4a', 0.55)); g.addColorStop(0.34, mix('#2d6f96', 0.2)); g.addColorStop(0.56, mix('#ffc27d', 0.6)); g.addColorStop(0.68, mix('#ffe0a6', 0.88)); g.addColorStop(1, mix('#ffe0a6', 0.88)); x.fillStyle = g; x.fillRect(0, 0, 2, 256); skyPic?.dispose(); skyPic = new T.CanvasTexture(c); skyPic.colorSpace = T.SRGBColorSpace;
     clouds.material.color.set(MAP.sky).lerp(new T.Color('#fff1da'), base.r + base.g + base.b < 0.25 ? 0.12 : 0.86); }
   scene.background = skyPic; clouds.count = 0;
@@ -794,11 +794,11 @@ const shown = {}; const set = (k, v, f) => { if (shown[k] !== v) { const old = s
 const buzz = ms => { if (touchMode && OPT().vibro) try { navigator.vibrate?.(ms); } catch (e) {} };
 function hud(dt) {
   if (mode !== 'play' && mode !== 'pause') return;
-set('hp', S.hp, (v, old) => { const e = $('hp'), k = `scaleX(${v / S.max})`; for (const q of $('hpBar').firstElementChild.children) q.style.transform = k; e.lastElementChild.textContent = v; e.classList.toggle('low', v <= S.max * 0.3); e.classList.remove('lost'); if (v < old) { void e.offsetWidth; e.classList.add('lost'); } });
-  const re = S.reload > 0, temp = S.left < Infinity; AMMO.draw(S.gun, S.ammo, re ? clamp(1 - S.reload / S.gun.reload, 0, 1) : -1, innerWidth < 700 ? 120 : innerHeight < 500 ? 156 : 220);
+set('hpMax', S.max, () => { delete shown.hp; }); set('hp', S.hp, (v, old) => { const e = $('hp'), k = `scaleX(${v / S.max})`; for (const q of $('hpBar').firstElementChild.children) q.style.transform = k; e.lastElementChild.textContent = v; e.classList.toggle('low', v <= S.max * 0.3); e.classList.remove('lost'); if (v < old) { void e.offsetWidth; e.classList.add('lost'); } });
+  const re = S.reload > 0, temp = S.left < Infinity; AMMO.draw(S.gun, S.ammo, re ? clamp(1 - S.reload / S.gun.reload, 0, 1) : -1, innerWidth < 780 ? 120 : innerHeight < 500 ? 156 : 220);
   set('an', S.power.ammo > 0 ? '∞' : (re ? Math.floor(clamp(1 - S.reload / S.gun.reload, 0, 1) * S.gun.magazine) : S.ammo) + '/' + S.gun.magazine, v => { const [a, b] = v.split('/'); $('ammoN').innerHTML = b ? `${a}<small>/${b}</small>` : '<span class="endless">∞</span>'; }); BONUS.hud(); set('re', re, v => $('gunBox').classList.toggle('re', v));
   set('at', (re ? tr('Перезарядка') : S.gun.name) + (temp ? tr(', ещё {0} с', Math.max(0, Math.ceil(S.left))) : ''), v => $('ammoText').textContent = v); set('tmp', temp, v => $('ammoText').classList.toggle('drop', v));
-  set('so', S.coins, v => $('coins').innerHTML = COIN + num(v)); set('sc', S.score, v => $('score').textContent = num(v));
+  set('so', S.coins, v => $('coins').innerHTML = COIN + num(v)); set('sc', S.score, v => { $('score').textContent = num(v); $('score').classList.toggle('long', v > 99999); });
   const p = S.plan, all = p ? Object.keys(C.enemies).reduce((n, t) => n + p[t], 0) : 1, left = S.queue.length + S.foes.length;
   const boss = S.boss; set('bo', !!boss, v => $('mid').classList.toggle('boss', v)); set('bh', boss ? Math.ceil(boss.hp / boss.max * 200) / 2 : 100, v => { for (const q of $('bossBar').firstElementChild.children) q.style.transform = `translateX(${Math.max(0, v) - 100}%)`; }); set('br', !!boss?.rage, v => $('bossBar').classList.toggle('rage', v));
   set('inf', boss ? boss.c.name : S.teach ? tr('Обучение') : trial ? tr('Волна {0} из {1}', Math.max(1, S.wave), trial.waves.length) : tr('Волна {0}', Math.max(1, S.wave)), v => $('info').textContent = v); set('wb', S.teach ? Math.round(LESSONS.part * 100) : S.wave ? Math.round(clamp(left / all, 0, 1) * 100) : 100, v => $('waveBar').firstElementChild.firstElementChild.style.transform = `translateX(${v - 100}%)`);
@@ -904,10 +904,10 @@ function toMenu() { setTrial(null); S.loot = 0; save(); QUESTS.fresh(); buildMap
 function tale(id, next, loot = 0) { setTrial(null); SOUND.init(); SOUND.play('go'); LESSONS.hide(); buildMap(INTRO.map(id)); reset(); dropRigs(['captain']); rig('captain'); S.loot = loot; save(); wide(); dress('keeper'); equip('water'); wield('knife'); $('banner').classList.remove('on'); $('hurt').style.opacity = 0; quiet = slow = 0; setMode('intro'); camK = 1; fx = S.x; fz = S.z; document.activeElement?.blur(); INTRO.begin(id, next); }
 // финал посреди боя: бой ждёт в стороне и потом продолжается с того же места
 let curtain = false;
-function finale() { const was = S, id = MAP.id; tale('end', () => { buildMap(id); S = was; dress(CREW.id); wield(edge); showInHands(S.gun.id); fx = S.x; fz = S.z; setMode('play'); }, was.loot); }
+function finale() { const was = S, id = MAP.id; tale('end', () => { buildMap(id); S = was; BRAWL.resume(S); dress(CREW.id); wield(edge); showInHands(S.gun.id); fx = S.x; fz = S.z; setMode('play'); }, was.loot); }
 function start() {
   if (INTRO.due) { tale('start', start); return; } if (INTRO.won) { tale('end', start); return; } if (!LESSONS.due && ground !== MAP_IDS[0] && !INTRO.saw(ground)) { tale(ground, start); return; }
-  setTrial(null); SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); dropRigs(MAP.bosses || C.bossPlan.usual); if (teach) LESSONS.begin(); else LESSONS.hide(); fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
+  setTrial(null); SOUND.init(); SOUND.play('go'); S.loot = 0; save(); QUESTS.fresh(); const teach = LESSONS.due; buildMap(teach ? MAP_IDS[0] : ground); reset(); dropRigs(MAP.bosses || C.bossPlan.usual); if (teach) LESSONS.begin(); else LESSONS.hide(); $('tAxe').firstElementChild.src = pics[edge]; fx = fz = 0; quiet = slow = 0; $('banner').classList.remove('on'); $('hurt').style.opacity = 0; wide(); setMode('play'); document.activeElement?.blur(); }
 // ---------- испытание дня ----------
 // Бой с условиями из trials (config.js): оружие дают, монеты не падают, рекорды, волны и карты не засчитываются. Экран и награда в trial.js
 function openTrial() { save(); setMode('trial'); TRIAL.open(); }

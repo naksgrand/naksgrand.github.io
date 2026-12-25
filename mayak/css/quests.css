@@ -3,6 +3,7 @@
 #quests{display:flex;flex-direction:column;gap:10px;z-index:4;background:rgba(9,36,44,.96)}
 #qTabs{display:flex;gap:8px;flex:1}
 #qTabs button{border:0;background:none;padding:0 4px;min-height:48px;font:400 clamp(17px,2.9vw,32px)/1 "Dela Gothic One",var(--cjk),"Arial Black",sans-serif;opacity:.6;border-bottom:4px solid transparent;margin-right:10px}
+#qTabs:has(:nth-child(3)) button{font-size:clamp(13px,2.2vw,32px);margin-right:4px;white-space:nowrap} /* в праздник вкладок три */
 #qTabs button[aria-selected=true]{opacity:1;border-color:var(--coat)}
 #qPurse{font-size:20px;color:#ffd75e;min-height:46px}
 #board{flex:1;min-height:0;overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e0b878 transparent;padding:16px 18px 18px;--cut:14px;color:var(--brown);
@@ -56,7 +57,7 @@ body:not(.play) #toast{bottom:auto;top:calc(8px + var(--st))}
 @media(max-height:480px){#quests{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb));gap:6px}#board{padding:12px 14px 14px}#quests .f.sq{width:50px;min-height:50px}}
 @media(orientation:portrait) and (max-width:700px){
   .cols,.medals{grid-template-columns:1fr}.col+.col{margin-top:10px}
-  #quests .bar{flex-wrap:wrap}#qTabs{order:9;flex:1 0 100%}#qPurse{margin-right:auto}
+  #quests .bar{flex-wrap:wrap}#qTabs{order:9;flex:1 0 100%}#qPurse{margin-right:auto}#qTabs:has(:nth-child(3)) button{font-size:clamp(13px,4vw,24px)}
   .openQuests.top>span:not(.new){display:none}.openQuests.top{padding:0 14px 5px}
   .play #toast{bottom:calc(250px + var(--sb))}
 }

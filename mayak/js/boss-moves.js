@@ -79,6 +79,7 @@ const BRAWL = (() => {
 
   // ---------- каждый кадр ----------
   function fresh(s) { S = s; Object.assign(S, { pools: [], beams: [], lashes: [], spikes: [], tug: null, mired: 0, mire: 1 }); }
+  function resume(s) { S = s; } // бой продолжается после сценки: приёмы снова работают с ним, а не с состоянием сценки
   function clean() { S.pools = []; S.beams = []; S.lashes = []; S.tug = null; }
   function step(dt) {
     S.mired -= dt; if (S.mired <= 0) S.mire = 1;
@@ -148,5 +149,5 @@ const BRAWL = (() => {
       if (arm) g.pushLimb(R[k], J, col, L.elbow ? L.elbow[1] * (on || f.state === 'wind' ? 0.3 : 1) : 0, L.elbow ? L.elbow[0] : -99); else if (leg) g.pushLimb(R[k], J, col, L.knee && walk ? Math.max(0, -rx) * 1.1 + 0.08 : 0, L.knee || -99); else g.push(R[k], J, col); }
     if (on && m.zone) return m.zone; if (f.state === 'wind' && m?.zone) return m.zone * -wind; return 0;
   }
-  return { F, P, add, link, fresh, clean, step, fly, land, spill, caught, draw, seal, orb, pose };
+  return { F, P, add, link, fresh, resume, clean, step, fly, land, spill, caught, draw, seal, orb, pose };
 })();
