@@ -120,6 +120,10 @@ const SFX = (() => {
     crack: { gap: 0.3, v: 1, top: true, f: s => { const b = make(1.3, s).noise({ d: 0.5, f: [2400, 120], v: 2, pow: 2.4 }).osc({ d: 0.35, f: [170, 38], v: 1.5 }); for (let i = 0; i < 9; i++) b.noise({ t: b.r() * 0.35, d: 0.05, f: 900 + b.r() * 1800, type: 'bp', q: 4, v: 1.6 }); return b.noise({ t: 0.15, d: 1.1, f: [3200, 500], v: 0.6, a: 0.1 }).drive(1.8).level(0.3); } }, // лодка в щепки
     hammer: { n: 3, gap: 0.1, v: 0.9, top: true, f: s => make(0.3, s).osc({ d: 0.09, f: [240 + s * 15, 120], v: 1.3 }).noise({ d: 0.03, f: 3200, v: 0.9 }).ring({ d: 0.14, f: 1500 + s * 90, v: 0.25 }).level(0.2) }, // молоток по лодке
     bonk: { gap: 0.2, v: 1, top: true, f: s => make(0.4, s).osc({ d: 0.22, f: [520, 300], v: 1.2, pow: 2 }).osc({ d: 0.3, f: [270, 210], v: 0.7 }).noise({ d: 0.02, f: 2500, v: 0.7 }).level(0.2) },
+    // расходники: пузырь появился или лопнул, бонус взят, щит отбил удар
+    blub: { n: 2, gap: 0.1, v: 1, f: s => make(0.4, s).osc({ d: 0.12, f: [260 + s * 40, 900], v: 0.8, a: 0.01 }).osc({ t: 0.1, d: 0.14, f: [380 + s * 40, 1300], v: 0.8, a: 0.01 }).noise({ t: 0.22, d: 0.03, f: 5000, type: 'hp', v: 0.4 }).level(0.13) },
+    bonus: { gap: 0.1, v: 1, top: true, f: () => tune(['g5', 'c6', ['e6', 'g6']], { step: 0.06, last: 0.5, lv: 0.14, fm: [2, [1, 0.05]] }) },
+    guard: { gap: 0.1, v: 1, top: true, f: s => make(0.8, s).ring({ d: 0.7, f: 920, parts: [1, 1.5, 2.3, 3.6], v: 1 }).osc({ d: 0.2, f: [500, 120], v: 0.8 }).noise({ d: 0.12, f: [7000, 2000], v: 0.8 }).level(0.18) },
     click: { gap: 0.03, v: 0.8, f: s => make(0.07, s).osc({ d: 0.045, f: [620, 330], v: 1 }).noise({ d: 0.012, f: 2600, v: 0.5 }).level(0.1) },
     back: { gap: 0.03, v: 0.8, f: s => make(0.08, s).osc({ d: 0.06, f: [420, 220], v: 1 }).noise({ d: 0.012, f: 1800, v: 0.5 }).level(0.1) },
     go: { gap: 0.2, v: 1, top: true, f: () => tune(['a4', ['d5', 'f#5', 'a5']], { step: 0.08, last: 0.5, type: 'pulse', v: 0.25, lv: 0.16 }) },

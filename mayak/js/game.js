@@ -246,7 +246,7 @@ function reset() {
     wave: 0, queue: [], spawnT: 0, rest: 1.2, score: 0, kills: 0, axeKills: 0, combo: 0, comboT: 0, time: 0, dead: 0,
     foes: [], bullets: [], bits: [], debris: [], decals: [], hearts: [], toys: [],
     coins: 0, loot: 0, money: [], chain: 0, chainT: 0, boxT: -1, box: null, blasts: [], spits: [], fuses: [], boom: [], gun: null, own: trial ? trial.gun || FIRST : owned.has(chosen) ? chosen : FIRST, rays: [], wells: [], waves: [], left: Infinity,
-    boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '', final: false }; BRAWL.fresh(S);
+    boss: null, bossT: 0, bosses: 0, rout: false, marks: [], lanes: [], orbs: [], tents: [], todo: [], rockT: rnd(4, 7), opened: '', news: 0, boost: 0, shells: [], jets: [], clean: 0, bled: false, teach: null, by: '', final: false }; BRAWL.fresh(S); BONUS.fresh(S);
   for (const b of barrels) setBarrel(b, true);
   if (trial?.life) S.hp = S.max = trial.life; equip(S.own); wield(trial ? trial.blade : edge);
 }
@@ -316,7 +316,7 @@ function gain(v) { S.coins += v; if (LESSONS.free) return; if (S.teach) bank += 
 function money(dt) { // монеты: выпрыгивают и лежат, пока герой не подбежит вплотную; magnet в config.js включает притяжение
   S.chainT -= dt; if (S.chainT <= 0) S.chain = 0;
   S.money = S.money.filter(w => {
-    w.t += dt; const dx = S.x - w.x, dz = S.z - w.z, d = Math.hypot(dx, dz) || 0.01; w.pull = !S.dead && (w.pull || (w.t > 0.4 && d < Math.max(C.coins.pick, C.coins.magnet)));
+    w.t += dt; const dx = S.x - w.x, dz = S.z - w.z, d = Math.hypot(dx, dz) || 0.01; w.pull = !S.dead && (w.pull || (w.t > 0.4 && d < Math.max(C.coins.pick, C.coins.magnet, BONUS.pull())));
     if (w.pull) { w.sp = Math.min(70, w.sp + 45 * dt); const m = w.sp * dt; if (d < m + 0.7) { gain(w.v); S.chain++; S.chainT = 0.6; SOUND.coin(S.chain); burst(S.x, 1.3, S.z, '#ffdc62', 1, 2.5, 0.1); return false; } w.x += dx / d * m; w.z += dz / d * m; w.y += (1.1 - w.y) * Math.min(1, dt * 8); }
     else { const g = Math.max(groundY(w.x, w.z), -0.5) + 0.5; w.vy -= 18 * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; if (w.y < g) { w.y = g; w.vy = 0; const q = Math.exp(-dt * 7); w.vx *= q; w.vz *= q; }
       const lim = shore(Math.atan2(w.z, w.x)) * 0.92, l = Math.hypot(w.x, w.z); if (l > lim) { const q = 1 - (1 - lim / l) * Math.min(1, dt * 6); w.x *= q; w.z *= q; } solid(w, 0.35); if (!w.lies && w.t > 1.5 && Math.abs(w.vx) + Math.abs(w.vz) < 0.4 && l <= lim * 1.02) { w.lies = true; reachable(w); } } // монета не остаётся в воде и под камнем
@@ -439,9 +439,10 @@ function chain(x, z, G, from) { // молния перескакивает на 
     const d = Math.sqrt(bd) || 1; S.rays.push({ x0: x, z0: z, x: n.x, z: n.z, t: 0, zap: true }); seen.add(n); const nx = n.x, nz = n.z; hit(n, dmg, (nx - x) / d, (nz - z) / d, G.push * 0.4); x = nx; z = nz; dmg *= 0.85; }
 }
 function hurt(x, z, dmg, by) { // by: кто ударил, для совета в итогах боя
-  if (S.safe > 0 || S.dead || mode !== 'play') return;
+  if (S.safe > 0 || S.dead || mode !== 'play') return; const saved = BONUS.block();
   if (by !== 'rock') dmg = Math.round(dmg * rise('damage')); // камни, гейзеры и молнии настроены у каждой карты отдельно
-  S.by = by || S.boss?.type || ''; S.hp = Math.max(S.teach ? C.enemies.walker.damage : 0, S.hp - dmg); S.safe = C.hero.safeTime; S.combo = 0; S.clean = 0; S.bled = true; shake = 0.8; stop = 0.08; if (S.hp > 0) SOUND.play('hurt'); buzz(70); $('hurt').style.opacity = 0.9; burst(S.x, 1.2, S.z, '#ff4b5c', 14, 5);
+  if (saved) { S.safe = C.hero.safeTime; shake = Math.max(shake, 0.4); buzz(30); }
+  else { S.by = by || S.boss?.type || ''; S.hp = Math.max(S.teach ? C.enemies.walker.damage : 0, S.hp - dmg); S.safe = C.hero.safeTime; S.combo = 0; S.clean = 0; S.bled = true; shake = 0.8; stop = 0.08; if (S.hp > 0) SOUND.play('hurt'); buzz(70); $('hurt').style.opacity = 0.9; burst(S.x, 1.2, S.z, '#ff4b5c', 14, 5); }
   const d = Math.hypot(S.x - x, S.z - z) || 1; S.vx += (S.x - x) / d * 14; S.vz += (S.z - z) / d * 14;
   for (const f of S.foes) { const q = Math.hypot(f.x - S.x, f.z - S.z); if (q < 3.5) { f.kx += (f.x - S.x) / (q || 1) * 9 * f.c.push; f.kz += (f.z - S.z) / (q || 1) * 9 * f.c.push; } }
   if (S.hp <= 0) { S.dead = 0.001; SOUND.play('fallen'); hero.g.visible = false; for (const k of JOINTS) burst(S.x, 1.2, S.z, H.color, 5, 6, 0.25); }
@@ -497,7 +498,7 @@ function target(aim) { // лёгкая помощь в прицеливании
   if (aim === null) return null; const cone = S.gun.assistDeg * Math.PI / 180;
   return pickShot(S.gun.range, f => Math.abs(angDiff(Math.atan2(f.x - S.x, f.z - S.z), aim)) < cone);
 }
-function reload() { if (S.reload <= 0 && S.ammo < S.gun.magazine) { S.reload = S.gun.reload; SOUND.reload(S.gun.id); } }
+function reload() { if (S.reload <= 0 && !(S.power.ammo > 0) && S.ammo < S.gun.magazine) { S.reload = S.gun.reload; SOUND.reload(S.gun.id); } }
 
 // ================= шаг игры =================
 function step(dt) {
@@ -505,7 +506,7 @@ function step(dt) {
   if (trial && !trial.gun) { inp.fire = false; const n = nearest(); if (n) inp.aim = Math.atan2(n.x - S.x, n.z - S.z); } // стрелять нельзя: герой сам поворачивается к ближайшему зомби
   // герой
   const k = 1 - Math.exp(-dt * (slippery(S.x, S.z) ? MAP.grip || C.maps.ice.grip : 13)); S.boost -= dt; for (const p of pads) if (Math.hypot(p.x - S.x, p.z - S.z) < 1.7 && Math.hypot(S.vx, S.vz) > 2) { if (S.boost < MAP.boost.time - 0.4) SOUND.play('whoosh'); S.boost = MAP.boost.time; }
-  if (S.boost > 0 && rnd() < dt * 40) burst(S.x, 0.2, S.z, '#8fe6ff', 1, 2, 0.14); const run = H.speed * S.gun.slow * S.mire * sticky(S.x, S.z) * (S.boost > 0 ? MAP.boost.speed : 1); S.vx += (inp.mx * run - S.vx) * k; S.vz += (inp.mz * run - S.vz) * k; S.x += S.vx * dt; S.z += S.vz * dt;
+  if (S.boost > 0 && rnd() < dt * 40) burst(S.x, 0.2, S.z, '#8fe6ff', 1, 2, 0.14); const run = H.speed * S.gun.slow * S.mire * sticky(S.x, S.z) * Math.max(BONUS.fast(), S.boost > 0 ? MAP.boost.speed : 1); if (S.power.speed > 0 && Math.hypot(S.vx, S.vz) > 3 && rnd() < dt * 40) burst(S.x, 0.3, S.z, '#ffe84a', 1, 2, 0.13); S.vx += (inp.mx * run - S.vx) * k; S.vz += (inp.mz * run - S.vz) * k; S.x += S.vx * dt; S.z += S.vz * dt;
   solid(S, C.hero.radius); { const a = Math.atan2(S.z, S.x), lim = shore(a) * 0.95, d = Math.hypot(S.x, S.z); if (d > lim) { S.x *= lim / d; S.z *= lim / d; } }
   S.yaw += angDiff(inp.aim, S.yaw) * (1 - Math.exp(-dt * 30)); S.safe -= dt; S.cool -= dt; S.axe -= dt; S.kick = Math.max(0, S.kick - dt * 9);
   if (S.reload > 0) { S.reload -= dt; if (S.reload <= 0) { S.ammo = S.gun.magazine; SOUND.play('ready'); } }
@@ -520,7 +521,7 @@ function step(dt) {
   let turning = false; if (inp.auto && inp.fire && !S.gun.wave && Math.abs(angDiff(inp.aim, S.yaw)) > 0.05) { // автоприцел ещё поворачивается, а перед стволом стена и ни одного зомби: подождать долю секунды
     const q = firstWall(S.x, S.z, S.yaw, S.gun.range), sx = Math.sin(S.yaw), sz = Math.cos(S.yaw); turning = !!q.wall && !S.foes.some(f => enter(S.x, S.z, sx, sz, f, f.c.radius + S.gun.fat) < q.t); }
   if (inp.fire && !turning && S.swing < 0 && S.reload <= 0 && S.cool <= 0) {
-    if (S.ammo <= 0) reload(); else { S.cool = Math.max(S.cool, -dt) + 1 / S.gun.rate; S.ammo--; S.shots++; S.kick = 1; const G = S.gun; shake = Math.max(shake, G.kick); SOUND.shot(G.id);
+    if (S.ammo <= 0) reload(); else { S.cool = Math.max(S.cool, -dt) + 1 / S.gun.rate; if (!(S.power.ammo > 0)) S.ammo--; S.shots++; S.kick = 1; const G = S.gun; shake = Math.max(shake, G.kick); SOUND.shot(G.id);
       const sx = Math.sin(S.yaw), sz = Math.cos(S.yaw), ox = S.x - Math.cos(S.yaw) * 0.12, oz = S.z + Math.sin(S.yaw) * 0.12;
       if (G.wave) { cause = G.lent ? 'lent' : ''; hornWave(G); cause = ''; } else for (let i = 0; i < G.pellets; i++) { const a = S.yaw + (G.pellets > 1 ? (i / (G.pellets - 1) * 2 - 1) * G.spread + rnd(-0.04, 0.04) : rnd(-1, 1) * G.spread);
         S.bullets.push({ x: ox + sx * 0.5, z: oz + sz * 0.5, dx: Math.sin(a), dz: Math.cos(a), a, left: G.range * (G.pellets > 1 ? rnd(0.85, 1) : 1), gun: G, pierce: G.pierce, seen: [], x0: ox + sx, z0: oz + sz }); }
@@ -546,7 +547,7 @@ function step(dt) {
     if (tgt) { hit(tgt, G.damage * (tgt.c.boss ? G.boss : 1), b.dx, b.dz, G.push); if (G.chain) { S.rays.push({ x0: b.x0, z0: b.z0, x: tgt.x, z: tgt.z, t: 0, zap: true }); chain(tgt.x, tgt.z, G, tgt); } if (b.pierce-- <= 0) return false; b.seen.push(tgt); continue; } if (wall) { burst(b.x, 1.1, b.z, '#cdd6d8', 3, 3, 0.1); return false; } return b.left > 0.001; }
   };
   S.bullets = S.bullets.filter(b => { cause = b.gun.lent ? 'lent' : ''; const on = flyOn(b); cause = ''; if (!on && b.gun.beam) S.rays.push({ x0: b.x0, z0: b.z0, x: b.x, z: b.z, t: 0, c: b.gun.beam, wide: b.gun.sound === 'laser' }); return on; });
-  wellStep(dt); foes(dt); if (!S.dead) bossStep(dt); hazards(dt); barrelStep(dt); rockStep(dt); cannonStep(dt); if (S.news > 0 && (S.news -= dt) <= 0) { banner(tr('Открыта новая карта'), C.maps[S.opened].name); SOUND.play('unlock'); } money(dt); boxStep(dt);
+  wellStep(dt); foes(dt); if (!S.dead) bossStep(dt); hazards(dt); barrelStep(dt); rockStep(dt); cannonStep(dt); if (S.news > 0 && (S.news -= dt) <= 0) { banner(tr('Открыта новая карта'), C.maps[S.opened].name); SOUND.play('unlock'); } money(dt); boxStep(dt); if (!trial && !S.teach) BONUS.step(dt);
   // сердечки
   S.toys = S.toys.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3) { QUESTS.add('nyToy'); SOUND.play('ready'); burst(h.x, 1, h.z, '#ffd24a', 10, 4); return false; } return h.t > 0; });
   S.hearts = S.hearts.filter(h => { h.t -= dt; if (!S.dead && Math.hypot(h.x - S.x, h.z - S.z) < 1.3 && S.hp < S.max) { heal(C.heal.heart); burst(h.x, 1, h.z, '#ff8a95', 10, 4); return false; } return h.t > 0; });
@@ -566,6 +567,7 @@ function nextWave() {
   if (!trial && S.wave >= C.airdrop.fromWave && (S.wave - C.airdrop.fromWave) % C.airdrop.every === 0) S.boxT = rnd(C.airdrop.delayMin, C.airdrop.delayMax); const w = S.plan = planWave(S.wave); S.queue = [];
   for (const t in C.enemies) for (let i = 0; i < w[t]; i++) S.queue.push(t);
   for (let i = S.queue.length - 1; i > 0; i--) { const j = Math.floor(rnd(i + 1)); [S.queue[i], S.queue[j]] = [S.queue[j], S.queue[i]]; }
+  if (!trial) BONUS.wave(!!bossNow(S.wave));
   const was = C.wave(S.wave - 1), fresh = !trial && S.wave > 1 && Object.keys(C.enemies).find(t => w[t] && !was[t]);
   if (bossNow(S.wave)) { const talk = LESSONS.boss(); S.bossT = talk || C.bossPlan.delay; if (!talk) banner(tr('Волна {0}', S.wave), tr('Приближается босс')); SOUND.play('horn', { rate: 0.8 }); return; }
   banner(trial && S.wave === 1 ? trial.name : tr('Волна {0}', S.wave), trial ? S.wave === 1 ? trial.text : '' : S.wave === 1 ? MAP.hint : fresh ? C.enemies[fresh].hint : ''); SOUND.play('horn');
@@ -637,7 +639,7 @@ function draw(dt) {
   S.blasts = S.blasts.filter(b => { if ((b.t += dt) < 0) return true; FX.boom(b.x, b.z, b.r, b.cold); boomLight = 1; flash.position.set(b.x, 2.4, b.z); flash.color.set(b.cold ? '#7fe8ff' : '#ffa040'); return false; }); blast3.count = 0;
   for (const w of S.wells) { const k = w.t / C.vortexTime; place(M, w.x, 0.9, w.z, clock * 5, clock * 7, 0, 0.5 + k * 0.5 + Math.sin(clock * 24) * 0.08); col.setRGB(0.3, 0.12, 0.62); push(blast3, M, col); FX.glow(w.x, 1, w.z, 2.6 + k, '#8a4cff', 0.7); } done(blast3);
   coins3.count = coinRims.count = 0; coinRims.material.color.set(DARK_MAPS.includes(MAP.id) ? '#fff6d8' : '#5a2c00'); col.setRGB(1.7, 1.7, 1.7); for (const w of S.money) { place(M, w.x, w.y + Math.sin(clock * 4 + w.w) * 0.08, w.z, -0.35, clock * 3.2 + w.w, 0, (w.v > 1 ? 1.4 : 1.15) * Math.min(1, w.t * 6)); push(coins3, M, col); push(coinRims, M, WHITE); } done(coins3); done(coinRims);
-  drawBox();
+  drawBox(); BONUS.draw(clock);
   S.decals = S.decals.filter(d => (d.t += dt) < 14); decals.count = 0; for (const d of S.decals) { place(M, d.x, d.y, d.z, 0, d.r, 0, d.s * Math.min(1, 0.35 + d.t * 6) * Math.min(1, (14 - d.t) / 2)); push(decals, M, d.c); } done(decals);
   toys3.count = toyRims.count = 0; for (const h of S.toys) if (h.t > 3 || h.t * 6 % 1 > 0.4) { place(M, h.x, 0.85 + Math.sin(clock * 4 + h.x) * 0.12, h.z, -0.3, clock * 1.6 + h.x, 0, 1.25); push(toys3, M, WHITE); push(toyRims, M, RIM); FX.shade(h.x, h.z, 0.5, 0.5); } done(toys3); done(toyRims);
   // на снегу белая обводка сердечка не видна, там она тёмная
@@ -756,6 +758,7 @@ function drawHero(dt) {
   slashG.position.set(S.x, 1.15, S.z); slash.material.opacity = sw >= 0 ? 0.6 * Math.sin(Math.min(1, sw * 1.2) * Math.PI) : 0; slashG.visible = sw >= 0; if (sw >= 0) slashG.rotation.y = S.yaw + twist - Math.PI / 2;
   ring.visible = mode === 'play' && !S.dead; ring.position.set(S.x, groundY(S.x, S.z) + 0.04, S.z);
 }
+BONUS.link({ get S() { return S; }, get fight() { return mode === 'play' || mode === 'pause'; }, scene, rnd, shore, reachable, groundY, burst, heal, cure, banner });
 BRAWL.link({ MOVES, get S() { return S; }, get clock() { return clock; }, get walls() { return walls; }, JOINTS, FX, mat, strike, later, minions, burst, hurt, spawn, shore, groundY, angDiff, rig, newPool: pool, place, push, pushLimb, done, jolt(v) { shake = Math.max(shake, v); }, sound(k, f) { if (k) SOUND.play(k, f ? { at: f } : {}); else SOUND.roar(f); } });
 const cp = new T.Vector3(), cl = new T.Vector3(); let bossK = 0, lx = 0, lz = 0, fx = MENU.x, fz = MENU.z;
 // Небо меню: переход от тёмного верха к тёплому горизонту и гранёные облака. Цвета берутся из неба карты, поэтому подходят любой карте.
@@ -772,7 +775,8 @@ function drawSky() {
 }
 function drawWorld(dt) {
   drawSky();
-  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); if (trial?.look === 'night' && !idle()) { const q = groundY(S.x, S.z); spot.intensity = S.dead ? 0 : 190; spot.angle = 0.62; spot.penumbra = 0.7; spot.distance = 34; spot.position.set(S.x - Math.sin(S.yaw) * 2.5, q + 5, S.z - Math.cos(S.yaw) * 2.5); spot.target.position.set(S.x + Math.sin(S.yaw) * 7, q, S.z + Math.cos(S.yaw) * 7); FX.floor(S.x, S.z, 4.2, '#ffd9a0', 0.3); } // ночью светит фонарь героя { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt); PARTY.tick(clock, { story: mode === 'intro', still: OPT().fx === 'low', clear: towerMat.opacity < 0.7, circle: mode === 'play' && !S.dead && !S.teach && QUESTS.wants('nyTree') });
+  beams.rotation.y = clock * 0.55; const a = beams.rotation.y; spot.target.position.set(spot.position.x + Math.sin(a) * 18, 0, spot.position.z + Math.cos(a) * 18); if (trial?.look === 'night' && !idle()) { const q = groundY(S.x, S.z); spot.intensity = S.dead ? 0 : 190; spot.angle = 0.62; spot.penumbra = 0.7; spot.distance = 34; spot.position.set(S.x - Math.sin(S.yaw) * 2.5, q + 5, S.z - Math.cos(S.yaw) * 2.5); spot.target.position.set(S.x + Math.sin(S.yaw) * 7, q, S.z + Math.cos(S.yaw) * 7); FX.floor(S.x, S.z, 4.2, '#ffd9a0', 0.3); } /* ночью светит фонарь героя */
+  { const g = (1.05 + 0.1 * Math.sin(clock * 1.7)) * (FX.on ? 1.22 : 1); hotMat.color.setRGB(g, g, g); lamp.material.color.set('#fff2b0').multiplyScalar(FX.on ? 2.2 : 1); } drawWeather(fx, fz); drawToys(dt); PARTY.tick(clock, { story: mode === 'intro', still: OPT().fx === 'low', clear: towerMat.opacity < 0.7, circle: mode === 'play' && !S.dead && !S.teach && QUESTS.wants('nyTree') });
   const play = idle() ? 0 : 1; camK += (play - camK) * (1 - Math.exp(-dt * 3.2)); const e = camK * camK * (3 - 2 * camK); beams.children.forEach(b => b.material.opacity = (0.3 - e * 0.24) * (FX.on ? 1.6 : 1));
   const on = mode === 'play' && !touchMode, tx = on ? (pointer.x / innerWidth - 0.5) * 4.5 : Math.sin(S.yaw) * 1.2, tz = on ? (pointer.y / innerHeight - 0.5) * 3.5 : Math.cos(S.yaw) * 1.2, B = S.boss, gx = B ? clamp((B.x - S.x) * 0.4, -5, 5) : 0, gz = B ? clamp((B.z - S.z) * 0.4 - 1, -5, 2.5) : 0, q = 1 - Math.exp(-dt * 5); bossK += ((B ? 1 : 0) - bossK) * (1 - Math.exp(-dt * 2)); lx += (tx * (B ? 0.4 : 1) + gx - lx) * q * (B ? 0.6 : 1); lz += (tz * (B ? 0.4 : 1) + gz - lz) * q * (B ? 0.6 : 1); // в бою с боссом камера отъезжает и смещается к нему
   const w = 1 - Math.exp(-dt * 9); fx += (S.x - fx) * w; fz += (S.z - fz) * w;
@@ -792,7 +796,7 @@ function hud(dt) {
   if (mode !== 'play' && mode !== 'pause') return;
 set('hp', S.hp, (v, old) => { const e = $('hp'), k = `scaleX(${v / S.max})`; for (const q of $('hpBar').firstElementChild.children) q.style.transform = k; e.lastElementChild.textContent = v; e.classList.toggle('low', v <= S.max * 0.3); e.classList.remove('lost'); if (v < old) { void e.offsetWidth; e.classList.add('lost'); } });
   const re = S.reload > 0, temp = S.left < Infinity; AMMO.draw(S.gun, S.ammo, re ? clamp(1 - S.reload / S.gun.reload, 0, 1) : -1, innerWidth < 700 ? 120 : innerHeight < 500 ? 156 : 220);
-  set('an', (re ? Math.floor(clamp(1 - S.reload / S.gun.reload, 0, 1) * S.gun.magazine) : S.ammo) + '/' + S.gun.magazine, v => { const [a, b] = v.split('/'); $('ammoN').innerHTML = `${a}<small>/${b}</small>`; }); set('re', re, v => $('gunBox').classList.toggle('re', v));
+  set('an', S.power.ammo > 0 ? '∞' : (re ? Math.floor(clamp(1 - S.reload / S.gun.reload, 0, 1) * S.gun.magazine) : S.ammo) + '/' + S.gun.magazine, v => { const [a, b] = v.split('/'); $('ammoN').innerHTML = b ? `${a}<small>/${b}</small>` : '<span class="endless">∞</span>'; }); BONUS.hud(); set('re', re, v => $('gunBox').classList.toggle('re', v));
   set('at', (re ? tr('Перезарядка') : S.gun.name) + (temp ? tr(', ещё {0} с', Math.max(0, Math.ceil(S.left))) : ''), v => $('ammoText').textContent = v); set('tmp', temp, v => $('ammoText').classList.toggle('drop', v));
   set('so', S.coins, v => $('coins').innerHTML = COIN + num(v)); set('sc', S.score, v => $('score').textContent = num(v));
   const p = S.plan, all = p ? Object.keys(C.enemies).reduce((n, t) => n + p[t], 0) : 1, left = S.queue.length + S.foes.length;
@@ -1093,5 +1097,5 @@ function loop(t) {
 }
 requestAnimationFrame(loop);
 // Для проверки из консоли: GAME.state, GAME.spawn('brute')
-window.GAME = { tale, rig, MOVES, draw1: draw, get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, startTrial, equip, callBox, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+window.GAME = { tale, rig, MOVES, draw1: draw, get state() { return S; }, get mode() { return mode; }, get bank() { return bank; }, set bank(v) { bank = v; save(); labels(); }, get gems() { return gems; }, set gems(v) { gems = v; save(); labels(); }, spawn, callBoss, pickMap, buildMap, strike, get map() { return MAP; }, get obstacles() { return obstacles; }, camera, scene, frame, startTrial, equip, callBox, BONUS, take, pointer, keys, start, axe() { axeAsk = true; }, halt() { raf = false; }, blast(x, z, r, d) { explode(x, z, r, d, 8); }, render() { FX.render(); }, calls: () => renderer.info.render, project(x, z) { const v = new T.Vector3(x, 1.1, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
 }

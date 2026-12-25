@@ -57,6 +57,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .re #ammoN{opacity:.7}
 #ammoText{font-size:14px;font-weight:700;margin-top:4px}
 #ammoText.drop{color:#ffd75e}
+#ammoN .endless{font-size:1.5em;line-height:.7;color:#ffd75e}
+/* действующие бонусы: рамка вокруг значка убывает вместе со временем */
+#powers{display:flex;gap:7px;margin-top:7px}
+#powers:empty{display:none}
+.power{--p:100%;width:42px;height:42px;padding:4px;border-radius:50%;background:conic-gradient(var(--c) var(--p),rgba(9,36,44,.85) 0);animation:pop .25s}
+.power .ic{display:block;width:34px;height:34px;border-radius:50%;background-color:#12414f;background-size:27px;background-position:center;background-repeat:no-repeat}
+.power.ends{animation:low .35s infinite alternate}
+@media(max-height:480px){.power{width:36px;height:36px;padding:3px}.power .ic{width:30px;height:30px;background-size:24px}}
 #mid{text-align:center;width:clamp(130px,22vw,230px)}
 #info{font-size:20px}
 /* у остроконечных полосок внутренняя фигура повторяет внешнюю с ровным ободком */

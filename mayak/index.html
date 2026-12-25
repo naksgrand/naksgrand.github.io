@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css?v=0e45237c30">
-<link rel="stylesheet" href="css/fonts-lang.css?v=96b568c868">
-<link rel="stylesheet" href="css/ui.css?v=d049ce7c1a">
+<link rel="stylesheet" href="css/fonts-lang.css?v=649d43a4e9">
+<link rel="stylesheet" href="css/ui.css?v=a1465ddc03">
 <link rel="stylesheet" href="css/menu.css?v=b86448edd7">
 <link rel="stylesheet" href="css/crew.css?v=1f5930ed59">
 <link rel="stylesheet" href="css/quests.css?v=997f8bae53">
@@ -35,6 +35,7 @@
     <div id="hp"><i data-icon="heart"></i><div id="hpBar"><s><u></u><b></b></s></div><span class="big"></span></div>
     <div id="gunBox"><i data-icon="ammo"></i><canvas id="mag" aria-hidden="true"></canvas><div id="ammoN" class="big"></div></div>
     <div id="ammoText"></div>
+    <div id="powers"></div>
     <div id="tally" aria-hidden="true"></div>
   </div>
   <div id="mid"><div id="info" class="big"></div><div id="waveBar"><s><i></i></s></div><div id="bossBar"><s><u></u><b></b></s></div></div>
@@ -156,9 +157,9 @@
 <div id="toast" role="status"></div>
 <div id="fps" hidden></div>
 <script src="js/three.min.js?v=170c6789f4"></script>
-<script src="js/config.js?v=d6c28e1b7f"></script>
+<script src="js/config.js?v=c4b93fb90c"></script>
 <script src="js/party.js?v=6ba2483e95"></script>
-<script src="js/words.js?v=006a881f85"></script>
+<script src="js/words.js?v=e3c988281b"></script>
 <script src="js/lang.js?v=e5b0f5653d"></script>
 <script src="js/models.js?v=4d43bf906d"></script>
 <script src="js/zombies.js?v=8e40fa1d23"></script>
@@ -172,10 +173,10 @@
 <script src="js/maps.js?v=1510c48342"></script>
 <script src="js/map-pics.js?v=81268e54b3"></script>
 <script src="js/synth.js?v=1e65d9dc4c"></script>
-<script src="js/sfx.js?v=358c5d8dbf"></script>
+<script src="js/sfx.js?v=15c0bb6c5d"></script>
 <script src="js/music.js?v=d1e08537bb"></script>
 <script src="js/sound.js?v=dfab622e43"></script>
-<script src="js/icon-pics.js?v=ed354c27c4"></script>
+<script src="js/icon-pics.js?v=10850c816b"></script>
 <script src="js/icons.js?v=4cbfe90372"></script>
 <script src="js/ammo.js?v=0d24a493bc"></script>
 <script src="js/settings.js?v=d2a115e0a3"></script>
@@ -187,12 +188,13 @@
 <script src="js/mail.js?v=0e5a42da4b"></script>
 <script src="js/leaders.js?v=b2164d3210"></script>
 <script src="js/trial.js?v=af9c9ba32f"></script>
-<script src="js/lessons.js?v=2e7f9706f3"></script>
+<script src="js/lessons.js?v=e0f4c816c7"></script>
 <script src="js/fx.js?v=96bcfad290"></script>
 <script src="js/decor.js?v=ef41433634"></script>
+<script src="js/bonus.js?v=71f1e397c4"></script>
 <script src="js/intro.js?v=9a891d303a"></script>
 <script src="js/tales.js?v=a536ae3d4f"></script>
-<script src="js/game.js?v=bec70672b7"></script>
+<script src="js/game.js?v=dd0153cd6c"></script>
 <script>
 addEventListener('orientationchange', () => { for (const t of [300, 900]) setTimeout(() => dispatchEvent(new Event('resize')), t); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

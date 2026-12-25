@@ -67,6 +67,7 @@ const LESSONS = (() => {
   // when: когда показать. Каждая один раз, между ними не меньше 7 секунд
   const TIPS = {
     box: { icon: 'box', when: S => S.box?.land, text: () => tr('В ящике сильное оружие на {0} секунд. Подбегите к нему', C.airdrop.time) },
+    bonus: { icon: 'bubble', when: S => S.bonus, text: () => tr('В пузыре бонус. Пробегите сквозь него, пока он не лопнул') },
     red: { icon: 'bolt', when: S => S.spits.length || S.marks.length || S.lanes.length, text: () => tr('Красное на земле: сюда придётся удар. Уходите оттуда') },
     heart: { icon: 'heart', when: S => S.hearts.length && S.hp < S.max, text: () => tr('Подберите сердечко: оно лечит {0} здоровья', C.heal.heart) },
     hurt: { icon: 'shield', when: S => S.hp < S.max && S.safe > 0, text: () => tr('После удара вы секунду неуязвимы. Бегите из толпы') },
